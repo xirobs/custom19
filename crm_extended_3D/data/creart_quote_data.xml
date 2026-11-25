@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Solo el precio de referencia que ya usamos en el plan (funko = $1,400). Agrega los demás en Configuración. -->
+        <record id="quote_preset_funko" model="creart.quote.preset">
+            <field name="name">Funko / figura personalizada</field>
+            <field name="sequence">1</field>
+            <field name="price_unit">1400</field>
+            <field name="range_percent">15</field>
+            <field name="note">Figura pintada a mano</field>
+        </record>
+    </data>
+</odoo>

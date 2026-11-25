@@ -20,3 +20,4 @@ from . import creart_kpi
 from . import res_users
 from . import creart_team_wizard
 from . import creart_strategy
+from . import crm_lead_quote

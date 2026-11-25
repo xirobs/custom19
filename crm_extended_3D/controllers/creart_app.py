@@ -3,6 +3,7 @@
 import json
 from collections import OrderedDict
 from datetime import date, datetime, timedelta
+from urllib.parse import quote as url_quote
 
 import pytz
 from dateutil.relativedelta import relativedelta
@@ -452,8 +453,12 @@ class CreartApp(http.Controller):
                 error = str(err.args[0])
         notes = lead.message_ids.filtered(lambda m: m.message_type == "comment" and m.body)[:15]
         tasks = lead.planning_task_ids.sorted(lambda t: t.planned_date_start or datetime.max)
+        quote_url = lead._get_quote_url(request.httprequest.host_url)
+        quote_wa = "https://wa.me/?text=" + url_quote(
+            f"Hola, te comparto tu cotización de CreArt 3DP: {quote_url}") if quote_url else ""
         return self._render(
             "app_job_form", "trabajos", notes=notes, tasks=tasks, section=seccion,
+            quote_url=quote_url, quote_wa=quote_wa,
             step_progress=self._step_progress(lead),
             accessory_products=self._accessory_products(),
             **self._form_values(lead=lead, error=error, post=post if error else None),
@@ -546,6 +551,19 @@ class CreartApp(http.Controller):
             return blocked
         self._get_lead(lead_id).action_apply_quote_to_expected_revenue()
         return self._lead_post(lead_id, "cotizar", "precio")
+
+    @http.route(f"{APP_URL}/trabajos/<int:lead_id>/cotizacion", type="http", auth="user", methods=["POST"], sitemap=False)
+    def job_quote_link(self, lead_id, **post):
+        if (blocked := self._guard()):
+            return blocked
+        lead = self._get_lead(lead_id)
+        if post.get("revocar"):
+            lead.action_revoke_quote_link()
+            return self._lead_post(lead_id, "cotizar", "cotizacion_revocada")
+        if not lead.selected_total_price and not lead.creart_no_charge:
+            return self._lead_post(lead_id, "cotizar", "error_cotizar")
+        lead.action_generate_quote_link()
+        return self._lead_post(lead_id, "cotizar", "cotizacion")
 
     @http.route(f"{APP_URL}/trabajos/<int:lead_id>/accesorio", type="http", auth="user", methods=["POST"], sitemap=False)
     def job_accessory_add(self, lead_id, **post):

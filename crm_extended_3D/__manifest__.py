@@ -40,6 +40,9 @@
         "views/creart_app_menus.xml",
         "views/creart_strategy_views.xml",
         "data/creart_strategy_data.xml",
+        "views/creart_quote_templates.xml",
+        "views/creart_quote_views.xml",
+        "data/creart_quote_data.xml",
     ],
     "assets": {
         "web.assets_backend": [

@@ -50,6 +50,8 @@
             'archivado': 'Trabajo archivado', 'restaurado': 'Trabajo restaurado', 'nota': 'Nota agregada',
             'paso': 'Paso actualizado', 'pasos': 'Pasos de producción creados', 'planificado': 'Planificación actualizada',
             'precio': 'Precio cotizado aplicado', 'accesorio': 'Accesorio agregado', 'accesorio_quitado': 'Accesorio quitado',
+            'cotizacion': 'Enlace de cotización listo', 'cotizacion_revocada': 'Enlace de cotización desactivado',
+            'error_cotizar': 'Primero calcula el precio de la cotización',
             'plan': 'Plan actualizado', 'replanificado': 'Cola replanificada', 'evento': 'Evento agregado al calendario',
             'error_plan': 'No se pudo planificar: revisa pasos y fechas', 'error_num': 'Revisa los números capturados'}"/>
         <aside class="side">
@@ -509,6 +511,30 @@
                                 <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                                 <button class="btn ghost" type="submit">Aplicar precio cotizado</button>
                             </form>
+                        </div>
+                        <div class="card">
+                            <h2>Cotización para el cliente</h2>
+                            <t t-if="lead.quote_token">
+                                <p class="hint">Enlace activo desde el <t t-out="fmt_date(lead.quote_date)"/> (vigencia 15 días). No muestra costos ni márgenes.</p>
+                                <a class="btn" t-att-href="quote_url" target="_blank" rel="noopener">Ver / imprimir PDF</a>
+                                <a class="btn ghost" t-att-href="quote_wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+                                <form method="post" t-attf-action="/creart/app/trabajos/#{lead.id}/cotizacion">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <button class="btn ghost" type="submit">Actualizar fecha y precio</button>
+                                </form>
+                                <form method="post" t-attf-action="/creart/app/trabajos/#{lead.id}/cotizacion" data-confirm="¿Desactivar el enlace? El cliente ya no podrá abrirlo.">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <input type="hidden" name="revocar" value="1"/>
+                                    <button class="btn ghost danger" type="submit">Desactivar enlace</button>
+                                </form>
+                            </t>
+                            <t t-else="">
+                                <p class="hint">Calcula el precio y genera un enlace con tu marca para enviarlo al cliente.</p>
+                                <form method="post" t-attf-action="/creart/app/trabajos/#{lead.id}/cotizacion">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <button class="btn" type="submit">Generar cotización</button>
+                                </form>
+                            </t>
                         </div>
                         <div class="card" t-if="lead.total_cost">
                             <h2>¿En qué se va el costo?</h2>

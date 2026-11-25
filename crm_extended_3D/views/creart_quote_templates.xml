@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Base pública (sin menús del equipo) -->
+    <template id="quote_layout" name="CreArt: base pública de cotización">&lt;!DOCTYPE html&gt;
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="robots" content="noindex"/>
+        <title><t t-out="title or 'CreArt 3DP'"/></title>
+        <link rel="icon" href="/crm_extended_3D/static/src/app/icon-192.png"/>
+        <style>
+            :root { --ink:#17140F; --mute:#6B6357; --line:#E9E1D3; --bg:#F6F2EA; --gold:#9A7637; --ok:#2E7A47; }
+            * { box-sizing: border-box; }
+            body { margin:0; background:var(--bg); color:var(--ink); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height:1.45; }
+            .qp { max-width: 760px; margin: 0 auto; padding: 18px 14px 60px; }
+            .qp-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:14px; }
+            .qp-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+            .qp-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; }
+            .qp-brand img { width:44px; height:44px; border-radius:10px; }
+            .qp-brand em { color:var(--gold); font-style:normal; }
+            .qp-meta { text-align:right; color:var(--mute); font-size:13px; }
+            h1 { font-size:24px; margin:18px 0 4px; letter-spacing:-.01em; }
+            h2 { font-size:17px; margin:0 0 10px; }
+            .qp-sub { color:var(--mute); margin:0 0 14px; }
+            table { width:100%; border-collapse:collapse; margin:8px 0; }
+            th { text-align:left; color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--line); padding:8px 4px; }
+            td { padding:10px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+            .num { text-align:right; white-space:nowrap; }
+            .tot td { border:0; padding:4px; }
+            .tot .grand td { font-size:20px; font-weight:800; border-top:2px solid var(--ink); padding-top:10px; }
+            .pill { display:inline-block; padding:3px 10px; border-radius:20px; background:#F1E8D6; color:var(--gold); font-size:12px; font-weight:700; }
+            .ok { background:#E5F2E9; color:var(--ok); }
+            ul { margin:6px 0 0; padding-left:20px; }
+            li { margin-bottom:4px; }
+            .btn { display:block; width:100%; min-height:48px; border:0; border-radius:12px; background:var(--ink); color:#fff; font-weight:700; font-size:16px; padding:12px 16px; margin-top:10px; cursor:pointer; text-align:center; text-decoration:none; font-family:inherit; }
+            .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+            label { display:block; font-size:13px; color:var(--mute); margin-bottom:12px; }
+            input, select, textarea { display:block; width:100%; margin-top:4px; min-height:46px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:16px; font-family:inherit; color:var(--ink); background:#fff; }
+            textarea { min-height:110px; }
+            .two { display:grid; grid-template-columns: 1fr 1fr; gap:0 12px; }
+            .est { background:#F1E8D6; border-radius:12px; padding:12px 14px; font-weight:700; margin:4px 0 14px; }
+            .err { background:#F8E3E1; color:#B23A32; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+            .hp { position:absolute; left:-9999px; height:0; overflow:hidden; }
+            .foot { text-align:center; color:var(--mute); font-size:12.5px; margin-top:18px; }
+            @media (max-width: 520px) { .two { grid-template-columns: 1fr; } .qp-card { padding:16px; } }
+            @media print { body { background:#fff; } .noprint { display:none !important; } .qp-card { border:0; padding:0; } .qp { padding:0; } }
+        </style>
+    </head>
+    <body>
+        <main class="qp"><t t-out="0"/></main>
+    </body>
+</html>
+    </template>
+
+    <!-- Cotización formal para el cliente (sin costos ni márgenes) -->
+    <template id="quote_doc" name="CreArt: cotización">
+        <t t-call="crm_extended_3D.quote_layout">
+            <t t-set="title">Cotización <t t-out="lead.lead_sequence or ''"/> · CreArt 3DP</t>
+            <div class="qp-card">
+                <div class="qp-head">
+                    <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                    <div class="qp-meta">
+                        <div><b>Cotización</b><t t-if="lead.lead_sequence"> #<t t-out="lead.lead_sequence"/></t></div>
+                        <div>Fecha: <t t-out="quote_date"/></div>
+                        <div>Vigente hasta: <t t-out="valid_until"/></div>
+                    </div>
+                </div>
+
+                <p class="err noprint" t-if="expired" style="margin-top:14px">Esta cotización ya venció. Pídenos una actualización.</p>
+                <p class="pill ok noprint" t-if="ok == 'aceptada'" style="margin-top:14px">¡Gracias! Registramos tu aceptación y te contactaremos.</p>
+
+                <h1 t-out="lead.name"/>
+                <p class="qp-sub">Para: <b t-out="lead.partner_name or lead.contact_name or lead.partner_id.name or 'Cliente'"/>
+                    <t t-if="lead.contact_name and lead.partner_name"> · <t t-out="lead.contact_name"/></t></p>
+
+                <t t-if="available">
+                    <table>
+                        <thead><tr><th>Concepto</th><th class="num">Cant.</th><th class="num">P. unitario</th><th class="num">Importe</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td><b t-out="lead.name"/>
+                                    <div class="qp-sub" style="margin:2px 0 0">
+                                        <t t-if="lead.filament_id"><t t-out="lead.filament_id.name"/></t>
+                                        <t t-if="lead.filament_color"> · <t t-out="lead.filament_color"/></t>
+                                    </div></td>
+                                <td class="num" t-out="qty"/>
+                                <td class="num" t-out="'Sin cargo' if no_charge else money(unit)"/>
+                                <td class="num" t-out="'Sin cargo' if no_charge else money(subtotal)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="tot" t-if="not no_charge">
+                        <tr><td>Subtotal</td><td class="num" t-out="money(subtotal)"/></tr>
+                        <tr t-if="iva"><td>IVA (<t t-out="round(iva_pct)"/>%)</td><td class="num" t-out="money(iva)"/></tr>
+                        <tr class="grand"><td>Total</td><td class="num" t-out="money(total)"/></tr>
+                    </table>
+                </t>
+                <p t-else="" class="qp-sub">Estamos terminando el cálculo de tu precio. Te lo enviamos en breve.</p>
+
+                <h2 style="margin-top:18px">Condiciones</h2>
+                <ul>
+                    <li t-if="not no_charge">Anticipo para iniciar: <b t-out="money(advance)"/>; el saldo se liquida al entregar.</li>
+                    <li>Entrega: <t t-if="delivery"><b t-out="delivery"/></t><t t-else="">se confirma al recibir el anticipo.</t></li>
+                    <li>Los diseños personalizados se aprueban contigo antes de producir.</li>
+                    <li>Precios en pesos mexicanos. Vigencia de la cotización: <t t-out="valid_until"/>.</li>
+                </ul>
+            </div>
+
+            <div class="noprint" t-if="available and not expired and ok != 'aceptada'">
+                <form method="post" t-attf-action="/cotizacion/#{token}/aceptar">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <button class="btn" type="submit">Aceptar cotización</button>
+                </form>
+            </div>
+            <button class="btn ghost noprint" type="button" onclick="window.print()">Imprimir o guardar PDF</button>
+
+            <p class="foot">
+                <t t-out="company.name or 'CreArt 3DP'"/>
+                <t t-if="company.phone"> · <t t-out="company.phone"/></t>
+                <t t-if="company.email"> · <t t-out="company.email"/></t>
+            </p>
+        </t>
+    </template>
+
+    <!-- Solicitud pública con estimado -->
+    <template id="quote_request" name="CreArt: solicitar cotización">
+        <t t-call="crm_extended_3D.quote_layout">
+            <t t-set="title">Cotiza tu pieza · CreArt 3DP</t>
+            <div class="qp-card">
+                <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                <h1>Cotiza tu pieza</h1>
+                <p class="qp-sub">Cuéntanos qué necesitas y te mostramos un estimado. Después te enviamos la cotización final.</p>
+                <p class="err" t-if="error" role="alert" t-out="error"/>
+                <form method="post" action="/cotizar/enviar">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <div class="hp" aria-hidden="true"><label>No llenar <input name="website_url" tabindex="-1" autocomplete="off"/></label></div>
+                    <label>Tipo de pieza
+                        <select name="preset_id" id="preset">
+                            <option t-foreach="presets" t-as="p" t-att-value="p.id" t-att-data-price="p.price_unit" t-att-data-pct="p.range_percent"
+                                    t-att-selected="str(p.id) == str(post.get('preset_id')) or None"
+                                    t-out="p.name + (' · ' + p.note if p.note else '')"/>
+                            <option value="" t-att-data-price="0" t-att-data-pct="0">Otro / a la medida</option>
+                        </select>
+                    </label>
+                    <div class="two">
+                        <label>Cantidad de piezas <input name="units" id="units" type="number" min="1" max="1000" inputmode="numeric" t-att-value="post.get('units') or 1"/></label>
+                        <label>Lo necesito para el <input name="need_date" type="date" t-att-value="post.get('need_date')"/></label>
+                    </div>
+                    <div class="est" id="est" aria-live="polite">Elige el tipo de pieza para ver tu estimado.</div>
+                    <label>Cuéntanos tu idea (tamaño, colores, nombre o logo, foto de referencia por WhatsApp)
+                        <textarea name="description" maxlength="2000" t-out="post.get('description')"/></label>
+                    <div class="two">
+                        <label>Tu nombre <input name="contact_name" required="required" autocomplete="name" t-att-value="post.get('contact_name')"/></label>
+                        <label>Teléfono / WhatsApp <input name="phone" type="tel" required="required" autocomplete="tel" inputmode="tel" t-att-value="post.get('phone')"/></label>
+                    </div>
+                    <label>Correo (opcional) <input name="email_from" type="email" autocomplete="email" t-att-value="post.get('email_from')"/></label>
+                    <button class="btn" type="submit">Solicitar cotización</button>
+                </form>
+                <p class="qp-sub" style="margin-top:12px;font-size:13px">El estimado es de referencia, con IVA incluido. El precio final se confirma al revisar el diseño.</p>
+            </div>
+            <script>
+                (function () {
+                    var sel = document.getElementById('preset');
+                    var qty = document.getElementById('units');
+                    var box = document.getElementById('est');
+                    function fmt(n) { return '$ ' + (Math.round(n / 10) * 10).toLocaleString('es-MX'); }
+                    function calc() {
+                        var opt = sel.options[sel.selectedIndex];
+                        var price = parseFloat(opt.getAttribute('data-price') || '0');
+                        var pct = parseFloat(opt.getAttribute('data-pct') || '0');
+                        var q = Math.max(parseInt(qty.value || '1', 10) || 1, 1);
+                        if (!price) { box.textContent = 'Te enviamos una cotización personalizada.'; return; }
+                        box.textContent = 'Estimado: ' + fmt(price * q * (1 - pct / 100)) + ' a ' + fmt(price * q * (1 + pct / 100)) + ' (IVA incluido)';
+                    }
+                    sel.addEventListener('change', calc);
+                    qty.addEventListener('input', calc);
+                    calc();
+                })();
+            </script>
+            <p class="foot"><t t-out="company.name or 'CreArt 3DP'"/></p>
+        </t>
+    </template>
+
+    <template id="quote_thanks" name="CreArt: solicitud enviada">
+        <t t-call="crm_extended_3D.quote_layout">
+            <t t-set="title">Solicitud enviada · CreArt 3DP</t>
+            <div class="qp-card">
+                <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                <h1>¡Recibimos tu solicitud!</h1>
+                <p class="qp-sub">Te contactamos para afinar los detalles y enviarte la cotización final.</p>
+                <p class="est" t-if="info.get('high')">Tu estimado: <t t-out="money(info['low'])"/> a <t t-out="money(info['high'])"/> (IVA incluido)</p>
+                <p t-if="info.get('ref')">Tu folio: <b>#<t t-out="info['ref']"/></b></p>
+                <a class="btn ghost" href="/cotizar">Hacer otra solicitud</a>
+            </div>
+            <p class="foot"><t t-out="company.name or 'CreArt 3DP'"/><t t-if="company.phone"> · <t t-out="company.phone"/></t></p>
+        </t>
+    </template>
+</odoo>
