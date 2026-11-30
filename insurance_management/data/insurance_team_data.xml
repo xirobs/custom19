@@ -74,6 +74,27 @@
             <field name="icon">fa-child</field>
             <field name="requirements">Informe médico, acta de nacimiento o constancia del embarazo según el caso, identificación de la asegurada y facturas si es reembolso.</field>
         </record>
+        <record id="procedure_type_other" model="insurance.procedure.type">
+            <field name="name">Otro</field>
+            <field name="code">OTRO</field>
+            <field name="sequence">99</field>
+            <field name="days">5</field>
+            <field name="icon">fa-ellipsis-h</field>
+            <field name="is_other" eval="True"/>
+            <field name="requirements">Escribe qué trámite es y qué documentos pidió la aseguradora.</field>
+        </record>
+        <record id="procedure_tag_docs" model="insurance.procedure.tag">
+            <field name="name">Faltan documentos</field>
+            <field name="color">1</field>
+        </record>
+        <record id="procedure_tag_client" model="insurance.procedure.tag">
+            <field name="name">Esperando al cliente</field>
+            <field name="color">3</field>
+        </record>
+        <record id="procedure_tag_urgent" model="insurance.procedure.tag">
+            <field name="name">Urgente</field>
+            <field name="color">9</field>
+        </record>
 
         <!-- Etiquetas rápidas para el seguimiento de prospectos -->
         <record id="crm_tag_nc" model="crm.tag">

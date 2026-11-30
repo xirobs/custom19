@@ -34,12 +34,15 @@
                 <field name="partner_id"/>
                 <field name="policy_id"/>
                 <field name="type_id"/>
+                <field name="tag_ids"/>
+                <field name="insured_name"/>
                 <field name="user_id"/>
                 <filter name="mine" string="Asignados a mí" domain="[('user_id', '=', uid)]"/>
                 <filter name="open" string="Abiertos" domain="[('state', 'not in', ['done', 'cancelled'])]"/>
                 <filter name="late" string="Atrasados" domain="[('is_late', '=', True)]"/>
                 <separator/>
                 <filter name="group_type" string="Trámite" context="{'group_by': 'type_id'}"/>
+                <filter name="group_tag" string="Etiqueta" context="{'group_by': 'tag_ids'}"/>
                 <filter name="group_user" string="Asignado a" context="{'group_by': 'user_id'}"/>
                 <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
             </search>
@@ -52,10 +55,13 @@
         <field name="arch" type="xml">
             <list decoration-danger="is_late" decoration-muted="state in ('done', 'cancelled')">
                 <field name="name"/>
-                <field name="type_id"/>
+                <field name="display_type_name" string="Trámite"/>
                 <field name="partner_id"/>
+                <field name="insured_name" optional="show"/>
                 <field name="policy_id"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="date_start" optional="hide"/>
                 <field name="date_deadline"/>
                 <field name="insurer_folio" optional="hide"/>
                 <field name="is_late" column_invisible="1"/>
@@ -80,6 +86,7 @@
                         </div>
                         <field name="partner_id"/>
                         <field name="policy_id" class="small text-muted"/>
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                         <footer class="d-flex justify-content-between align-items-center">
                             <span t-att-class="record.is_late.raw_value ? 'text-danger fw-bold' : ''">
                                 <i class="fa fa-calendar me-1" title="Fecha límite"/><field name="date_deadline"/>
@@ -98,7 +105,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_start" type="object" string="Empezar" class="btn-primary"
+                    <button name="action_start" type="object" string="Recabar información" class="btn-primary"
                             invisible="state != 'new'"/>
                     <button name="action_to_insurer" type="object" string="Enviado a la aseguradora"
                             invisible="state not in ('new', 'in_progress')"/>
@@ -117,12 +124,17 @@
                     <group>
                         <group>
                             <field name="type_id" options="{'no_create': True}"/>
+                            <field name="is_other" invisible="1"/>
+                            <field name="other_name" invisible="not is_other" required="is_other"/>
                             <field name="policy_id"/>
                             <field name="partner_id"/>
+                            <field name="insured_name"/>
                             <field name="insurer_folio"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                         </group>
                         <group>
                             <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="date_start"/>
                             <field name="date_deadline"/>
                             <field name="date_done" invisible="state != 'done'"/>
                             <field name="is_late" invisible="1"/>
@@ -334,4 +346,22 @@
               parent="menu_insurance_root" action="action_insurance_procedure" sequence="28"/>
     <menuitem id="menu_insurance_procedure_type" name="Tipos de trámite"
               parent="menu_insurance_config" action="action_insurance_procedure_type" sequence="52"/>
+
+    <record id="view_insurance_procedure_tag_list" model="ir.ui.view">
+        <field name="name">insurance.procedure.tag.list</field>
+        <field name="model">insurance.procedure.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_insurance_procedure_tag" model="ir.actions.act_window">
+        <field name="name">Etiquetas de trámites</field>
+        <field name="res_model">insurance.procedure.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_insurance_procedure_tag" name="Etiquetas de trámites"
+              parent="menu_insurance_config" action="action_insurance_procedure_tag" sequence="53"/>
 </odoo>

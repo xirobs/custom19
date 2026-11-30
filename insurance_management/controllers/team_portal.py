@@ -29,15 +29,18 @@ SLUGS = {
     "aniversarios": "anniversary",
 }
 BLOCK_URL = {v: "/equipo/" + k for k, v in SLUGS.items()}
+# Hospitalizaciones / programaciones: siniestros de pago directo o programación de cirugía
+BLOCK_URL["hospital"] = "/equipo/siniestros?modo=pd"
 NAV = [
-    ("collection", "Cobranza", "fa-money"),
     ("portfolio", "Mi cartera", "fa-briefcase"),
-    ("emission", "Emisiones", "fa-file-text-o"),
-    ("procedure", "Trámites", "fa-tasks"),
-    ("claim", "Siniestros", "fa-medkit"),
     ("crm", "CRM", "fa-handshake-o"),
+    ("collection", "Cobranza", "fa-money"),
     ("renewal", "Renovación", "fa-refresh"),
     ("anniversary", "Aniversario", "fa-gift"),
+    ("procedure", "Trámites", "fa-clipboard"),
+    ("claim", "Siniestros", "fa-ambulance"),
+    ("emission", "Emisiones", "fa-pencil-square-o"),
+    ("hospital", "Hospitalizaciones / Programaciones", "fa-hospital-o"),
 ]
 CLAIM_STATE_LABELS = {
     "draft": "Aviso", "documents": "Documentos", "review": "En evaluación", "authorized": "Autorizado",
@@ -74,7 +77,8 @@ class InsuranceTeamPortal(http.Controller):
     def _render(self, template, page="home", **values):
         svc = self._svc()
         base = CustomerPortal()._prepare_portal_layout_values()
-        blocks = svc.blocks()
+        blocks = dict(svc.blocks())
+        blocks["hospital"] = blocks.get("claim")
         base.update({
             "page_name": "insurance_team",
             "team_page": page,
@@ -336,32 +340,65 @@ class InsuranceTeamPortal(http.Controller):
 
     # ------------------------------------------------------------------ trámites
     @http.route(["/equipo/tramites"], type="http", auth="user", website=True)
-    def team_procedures(self, tipo=None, **kw):
+    def team_procedures(self, tipo=None, etiqueta=None, **kw):
         if redirect := self._guard("procedure"):
             return redirect
         svc = self._svc()
+        type_id = int(tipo) if tipo and tipo.isdigit() else 0
+        tag_id = int(etiqueta) if etiqueta and etiqueta.isdigit() else 0
         return self._render("insurance_management.team_procedures", "procedure",
-                            columns=svc.procedure_board(self._scope(), tipo if tipo and tipo.isdigit() else None),
-                            cat=svc.catalogs(), current_type=int(tipo) if tipo and tipo.isdigit() else 0)
+                            columns=svc.procedure_board(self._scope(), type_id or None, tag_id or None),
+                            cat=svc.catalogs(), current_type=type_id, current_tag=tag_id)
+
+    def _procedure_form(self, proc=None, values=None):
+        svc = self._svc()
+        tipo = request.params.get("tipo")
+        return self._render("insurance_management.team_procedure_new", "procedure", cat=svc.catalogs(),
+                            policies=svc.policy_choices("procedure"), proc=proc, form=values or {},
+                            current_type=(proc.type_id.id if proc else (int(tipo) if tipo and tipo.isdigit() else 0)))
 
     @http.route(["/equipo/tramites/nuevo"], type="http", auth="user", website=True, methods=["GET"])
-    def team_procedure_new(self, tipo=None, **kw):
+    def team_procedure_new(self, **kw):
         if redirect := self._guard("procedure"):
             return redirect
-        svc = self._svc()
-        return self._render("insurance_management.team_procedure_new", "procedure", cat=svc.catalogs(),
-                            policies=svc.policy_choices("procedure"),
-                            current_type=int(tipo) if tipo and tipo.isdigit() else 0)
+        return self._procedure_form()
 
     @http.route(["/equipo/tramites/nuevo"], type="http", auth="user", website=True, methods=["POST"])
     def team_procedure_create(self, **post):
         if redirect := self._guard("procedure"):
             return redirect
         try:
-            proc = self._svc().procedure_create(post, self._files())
+            proc = self._svc().procedure_create(self._post_with_tags(), self._files())
         except ERRORS as e:
             return self._back("/equipo/tramites/nuevo", error=_msg(e))
         return self._back("/equipo/tramites/%s" % proc.id, ok=_("Trámite %s registrado.") % proc.name)
+
+    @http.route(["/equipo/tramites/<int:proc_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
+    def team_procedure_edit(self, proc_id, **kw):
+        if redirect := self._guard("procedure"):
+            return redirect
+        try:
+            proc = self._svc()._record("procedure", proc_id)
+        except ERRORS:
+            return request.redirect("/equipo/tramites")
+        return self._procedure_form(proc)
+
+    @http.route(["/equipo/tramites/<int:proc_id>/editar"], type="http", auth="user", website=True, methods=["POST"])
+    def team_procedure_save(self, proc_id, **post):
+        url = "/equipo/tramites/%s" % proc_id
+        try:
+            self._svc().procedure_update(proc_id, self._post_with_tags(), self._files())
+        except ERRORS as e:
+            return self._back(url + "/editar", error=_msg(e))
+        return self._back(url, ok=_("Trámite actualizado."))
+
+    @http.route(["/equipo/tramites/<int:proc_id>/eliminar"], type="http", auth="user", website=True, methods=["POST"])
+    def team_procedure_delete(self, proc_id, **post):
+        try:
+            name = self._svc().procedure_delete(proc_id)
+        except ERRORS as e:
+            return self._back("/equipo/tramites/%s" % proc_id, error=_msg(e))
+        return self._back("/equipo/tramites", ok=_("Trámite eliminado: %s") % name)
 
     @http.route(["/equipo/tramites/<int:proc_id>"], type="http", auth="user", website=True)
     def team_procedure(self, proc_id, **kw):
@@ -389,7 +426,7 @@ class InsuranceTeamPortal(http.Controller):
     def team_claims(self, modo=None, **kw):
         if redirect := self._guard("claim"):
             return redirect
-        return self._render("insurance_management.team_claims", "claim",
+        return self._render("insurance_management.team_claims", "hospital" if modo == "pd" else "claim",
                             columns=self._svc().claim_board(self._scope(), modo), mode=modo or "")
 
     @http.route(["/equipo/siniestros/nuevo"], type="http", auth="user", website=True, methods=["GET"])

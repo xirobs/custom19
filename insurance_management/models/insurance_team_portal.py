@@ -48,6 +48,12 @@ BLOCK_MODELS = {
 MAX_FILE = 15 * 1024 * 1024
 
 
+def request_list(post, key):
+    """Valores de un campo repetido (casillas): el controlador los pasa como lista en post[key]."""
+    raw = post.get(key) or []
+    return [raw] if isinstance(raw, str) else list(raw)
+
+
 class InsuranceTeamPortal(models.AbstractModel):
     _name = "insurance.team.portal"
     _description = "Portal del equipo de seguros"
@@ -253,6 +259,9 @@ class InsuranceTeamPortal(models.AbstractModel):
             )
             cards["claim"] = {"count": len(claims), "hot": len(claims.filtered(lambda c: c.state == "documents")),
                               "hot_label": _("piden documentos")}
+            hosp = claims.filtered(lambda c: c.claim_type_id.code == "PD")
+            cards["hospital"] = {"count": len(hosp), "hot": len(hosp.filtered(lambda c: c.state in ("draft", "documents"))),
+                                 "hot_label": _("por autorizar"), "count_label": _("en curso")}
         if blocks["collection"]:
             Policy = self.env["insurance.policy"].sudo()
             pending = Policy.search(Policy._coll_domain() + [("coll_status", "in", ["overdue", "urgent", "month"])])
@@ -300,6 +309,7 @@ class InsuranceTeamPortal(models.AbstractModel):
             "currencies": env["res.currency"].sudo().search([("name", "in", ["MXN", "USD", "UDI"])]),
             "premium_types": env["insurance.policy"]._fields["premium_type"]._description_selection(env),
             "procedure_types": env["insurance.procedure.type"].sudo().search([]),
+            "procedure_tags": env["insurance.procedure.tag"].sudo().search([]),
             "claim_types": env["insurance.claim.type"].sudo().search([]),
             "origins": env["crm.lead"]._fields["insurance_origin"]._description_selection(env),
             "delivery_methods": env["insurance.policy"]._fields["delivery_method"]._description_selection(env),
@@ -441,7 +451,7 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     # ------------------------------------------------------------------ trámites
     @api.model
-    def procedure_board(self, scope="mine", type_id=None):
+    def procedure_board(self, scope="mine", type_id=None, tag_id=None):
         self._check("procedure")
         domain = self._mine_domain("procedure", scope) + [
             "|", ("state", "not in", ["done", "cancelled"]),
@@ -449,34 +459,85 @@ class InsuranceTeamPortal(models.AbstractModel):
         ]
         if type_id:
             domain.append(("type_id", "=", int(type_id)))
+        if tag_id:
+            domain.append(("tag_ids", "in", [int(tag_id)]))
         procs = self.env["insurance.procedure"].sudo().search(domain)
         columns = [(k, l) for k, l in PROCEDURE_STATES if k != "cancelled"]
         return [(key, label, procs.filtered(lambda p, k=key: p.state == k)) for key, label in columns]
 
-    @api.model
-    def procedure_create(self, post, files=None):
-        self._check("procedure")
+    def _procedure_tags(self, post):
+        """Etiquetas marcadas + nuevas escritas a mano (separadas por coma)."""
+        Tag = self.env["insurance.procedure.tag"].sudo()
+        raw = request_list(post, "tag_ids")
+        tags = Tag.browse([int(x) for x in raw if str(x).isdigit()]).exists()
+        for name in (post.get("new_tag") or "").split(","):
+            name = " ".join(name.split())[:60]
+            if name:
+                tags |= Tag.search([("name", "=ilike", name)], limit=1) or Tag.create({"name": name, "color": (len(Tag.search([])) % 11) + 1})
+        return tags
+
+    def _procedure_vals(self, post, creating=False):
         type_id = self._int(post.get("type_id"))
         if not type_id:
             raise UserError(_("Elige el tipo de trámite."))
+        ptype = self.env["insurance.procedure.type"].sudo().browse(type_id).exists()
+        if not ptype:
+            raise UserError(_("Elige el tipo de trámite."))
+        other = " ".join((post.get("other_name") or "").split())
+        if ptype.is_other and not other:
+            raise UserError(_("Escribe qué trámite es (opción «Otro»)."))
         policy = self.env["insurance.policy"].sudo().browse(self._int(post.get("policy_id")) or [])
         vals = {
-            "type_id": type_id,
+            "type_id": ptype.id,
+            "other_name": other if ptype.is_other else False,
             "policy_id": policy.id or False,
-            "user_id": self._user().id,
             "description": post.get("description") or False,
             "insurer_folio": post.get("insurer_folio") or False,
+            "insured_name": " ".join((post.get("insured_name") or "").split()) or False,
+            "date_start": post.get("date_start") or fields.Date.context_today(self),
+            "date_deadline": post.get("date_deadline") or False,
+            "tag_ids": [(6, 0, self._procedure_tags(post).ids)],
         }
-        if not policy:
+        if not policy and (post.get("client") or "").strip():
             vals["partner_id"] = self._find_or_create_partner(post.get("client"), post.get("phone")).id
-        if post.get("date_deadline"):
-            vals["date_deadline"] = post["date_deadline"]
+        elif not policy and creating:
+            raise UserError(_("Elige la póliza o escribe el nombre del contratante."))
+        if not vals["date_deadline"]:
+            vals.pop("date_deadline")
+            if not creating:
+                start = fields.Date.to_date(vals["date_start"])
+                vals["date_deadline"] = start + relativedelta(days=ptype.days or 5)
+        return vals
+
+    @api.model
+    def procedure_create(self, post, files=None):
+        self._check("procedure")
+        vals = self._procedure_vals(post, creating=True)
+        vals["user_id"] = self._user().id
         proc = self.env["insurance.procedure"].sudo().create(vals)
         attachments = self._attachments(proc, files)
         if attachments:
             proc.message_post(body=_("Documentos recibidos"), attachment_ids=attachments.ids,
                               author_id=self._author().id, subtype_xmlid="mail.mt_note")
         return proc
+
+    @api.model
+    def procedure_update(self, proc_id, post, files=None):
+        proc = self._record("procedure", proc_id)
+        vals = self._procedure_vals(post)
+        proc.write(vals)
+        attachments = self._attachments(proc, files)
+        proc.message_post(body=_("Trámite editado por %s.") % self._user().name,
+                          attachment_ids=attachments.ids if attachments else [],
+                          author_id=self._author().id, subtype_xmlid="mail.mt_note")
+        return proc
+
+    @api.model
+    def procedure_delete(self, proc_id):
+        proc = self._record("procedure", proc_id)
+        name = "%s · %s" % (proc.name, proc.display_type_name)
+        proc.unlink()
+        return name
 
     @api.model
     def procedure_move(self, proc_id, state, post=None):

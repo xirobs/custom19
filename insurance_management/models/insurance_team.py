@@ -25,7 +25,7 @@ DELIVERY_METHODS = [
 ]
 PROCEDURE_STATES = [
     ("new", "Nuevo"),
-    ("in_progress", "En proceso"),
+    ("in_progress", "Recabación de información"),
     ("insurer", "En aseguradora"),
     ("done", "Terminado"),
     ("cancelled", "Cancelado"),
@@ -132,7 +132,20 @@ class InsuranceProcedureType(models.Model):
     days = fields.Integer(string="Plazo (días)", default=5, help="Días para resolverlo; propone la fecha límite.")
     icon = fields.Char(string="Icono", default="fa-file-text-o", help="Icono de Font Awesome para el portal.")
     requirements = fields.Text(string="Requisitos", help="Qué hay que pedir al cliente; se muestra en el portal.")
+    is_other = fields.Boolean(string="Es «Otro»", help="Pide escribir a mano qué trámite es.")
     active = fields.Boolean(default=True)
+
+
+class InsuranceProcedureTag(models.Model):
+    _name = "insurance.procedure.tag"
+    _description = "Etiqueta de trámite"
+    _order = "name"
+
+    name = fields.Char(string="Etiqueta", required=True)
+    color = fields.Integer(string="Color", default=4)
+    active = fields.Boolean(default=True)
+
+    _name_uniq = models.Constraint("UNIQUE(name)", "Ya existe una etiqueta con ese nombre.")
 
 
 class InsuranceProcedure(models.Model):
@@ -143,11 +156,17 @@ class InsuranceProcedure(models.Model):
 
     name = fields.Char(string="Folio", default=lambda self: _("Nuevo"), copy=False, readonly=True, index=True)
     type_id = fields.Many2one("insurance.procedure.type", string="Trámite", required=True, tracking=True)
+    other_name = fields.Char(string="¿Qué trámite es?", tracking=True,
+                             help="Cuando el tipo es «Otro», qué trámite es, escrito a mano.")
+    is_other = fields.Boolean(related="type_id.is_other")
     policy_id = fields.Many2one("insurance.policy", string="Póliza", tracking=True, index=True)
     partner_id = fields.Many2one(
-        "res.partner", string="Cliente", compute="_compute_partner_id", store=True, readonly=False,
+        "res.partner", string="Contratante", compute="_compute_partner_id", store=True, readonly=False,
         tracking=True, index=True,
     )
+    insured_name = fields.Char(string="Asegurado", tracking=True)
+    tag_ids = fields.Many2many("insurance.procedure.tag", string="Etiquetas")
+    display_type_name = fields.Char(string="Trámite (nombre)", compute="_compute_display_type_name")
     user_id = fields.Many2one(
         "res.users", string="Asignado a", default=lambda self: self.env.user, tracking=True, index=True,
     )
@@ -155,6 +174,7 @@ class InsuranceProcedure(models.Model):
         PROCEDURE_STATES, string="Estado", default="new", required=True, tracking=True, index=True,
         group_expand="_expand_states",
     )
+    date_start = fields.Date(string="Fecha de inicio", default=fields.Date.context_today, tracking=True)
     date_deadline = fields.Date(string="Fecha límite", tracking=True, index=True)
     date_done = fields.Date(string="Terminado el", copy=False)
     insurer_folio = fields.Char(string="Folio de la aseguradora", tracking=True)
@@ -169,6 +189,19 @@ class InsuranceProcedure(models.Model):
         for proc in self:
             if proc.policy_id:
                 proc.partner_id = proc.policy_id.partner_id
+
+    @api.depends("type_id", "other_name")
+    def _compute_display_type_name(self):
+        for proc in self:
+            if proc.type_id.is_other and proc.other_name:
+                proc.display_type_name = proc.other_name
+            else:
+                proc.display_type_name = proc.type_id.name or ""
+
+    @api.onchange("policy_id")
+    def _onchange_policy_insured(self):
+        if self.policy_id and not self.insured_name:
+            self.insured_name = self.policy_id._insurance_principal_insured()
 
     def _compute_is_late(self):
         today = fields.Date.context_today(self)
@@ -193,7 +226,10 @@ class InsuranceProcedure(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("insurance.procedure") or _("Nuevo")
             if not vals.get("date_deadline") and vals.get("type_id"):
                 days = Type.browse(vals["type_id"]).days or 5
-                vals["date_deadline"] = fields.Date.context_today(self) + relativedelta(days=days)
+                start = fields.Date.to_date(vals.get("date_start")) or fields.Date.context_today(self)
+                vals["date_deadline"] = start + relativedelta(days=days)
+            if not vals.get("insured_name") and vals.get("policy_id"):
+                vals["insured_name"] = self.env["insurance.policy"].browse(vals["policy_id"])._insurance_principal_insured() or False
         records = super().create(vals_list)
         for proc in records.filtered("user_id"):
             proc.message_subscribe(partner_ids=proc.user_id.partner_id.ids)
@@ -463,3 +499,15 @@ class InsurancePolicyFollowup(models.Model):
             for policy in self.filtered("next_anniversary"):
                 policy.anniversary_year_done = policy.next_anniversary.year
         return super().write(vals)
+
+
+class InsurancePolicyPrincipal(models.Model):
+    _inherit = "insurance.policy"
+
+    def _insurance_principal_insured(self):
+        """Nombre del asegurado titular de la póliza (o el primero de la lista)."""
+        self.ensure_one()
+        members = self.member_ids.filtered(lambda m: m.insured_role == "insured")
+        holder = members.filtered("is_holder")[:1] or members[:1]
+        return holder.name or self.partner_id.name or ""
+

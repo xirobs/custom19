@@ -141,6 +141,10 @@ function setupPolicySearch(input) {
         const option = [...list.options].find((o) => o.value === input.value);
         hidden.value = option ? option.dataset.id : "";
         input.setCustomValidity(input.required && input.value && !option ? "Elige una póliza de la lista." : "");
+        const insured = form.querySelector(".o_it_insured");
+        if (option && insured && !insured.value && option.dataset.insured) {
+            insured.value = option.dataset.insured;
+        }
     };
     input.addEventListener("input", sync);
     input.addEventListener("change", sync);
@@ -171,11 +175,21 @@ function setupRequirements(form) {
     if (!box) {
         return;
     }
+    const other = form.querySelector(".o_it_other_field");
     const show = () => {
         const checked = form.querySelector("input[name='type_id']:checked");
         const text = checked ? checked.dataset.req : "";
         box.querySelector("span").textContent = text || "";
         box.classList.toggle("d-none", !text);
+        if (other) {
+            const isOther = Boolean(checked && checked.dataset.other);
+            other.classList.toggle("d-none", !isOther);
+            const input = other.querySelector("input");
+            input.required = isOther;
+            if (isOther && document.activeElement === checked) {
+                input.focus();
+            }
+        }
     };
     form.addEventListener("change", (ev) => ev.target.name === "type_id" && show());
     show();

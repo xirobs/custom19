@@ -449,3 +449,67 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
 .o_vs_need { background: #FFE2DE; color: #B3261E; border-radius: 999px; padding: .05rem .5rem; margin-left: .3rem; font-weight: 600; }
 .o_vs_missing { color: #B3261E; font-weight: 600; }
 .o_vs_card_actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; form { margin: 0; } .btn { min-height: 38px; } }
+
+// ---------- inicio: 3 columnas, cada área con su color e ícono (se reconoce de un vistazo)
+.o_ins_team .o_it_tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.o_ins_team .o_it_tile {
+    --tile-a: #8963ca; --tile-b: #4b3fcf; --tile-soft: #f1edfb;
+    border-top: 5px solid var(--tile-b);
+    .o_it_tile_icon { background: linear-gradient(135deg, var(--tile-a), var(--tile-b)) !important;
+        box-shadow: 0 6px 14px rgba(30, 27, 58, 0.18); }
+    .o_it_tile_name { color: var(--tile-b); }
+    &::after { background: var(--tile-b) !important; }
+    .o_it_tile_go { color: var(--tile-b); opacity: .45; }
+    &:hover { background: var(--tile-soft); }
+}
+.o_ins_team .o_it_tile_portfolio   { --tile-a: #4f8df0; --tile-b: #1f5fbf; --tile-soft: #edf4ff; }   // azul: mi cartera
+.o_ins_team .o_it_tile_crm         { --tile-a: #a77bf0; --tile-b: #6a3fd1; --tile-soft: #f3eefd; }   // morado: CRM
+.o_ins_team .o_it_tile_collection  { --tile-a: #34c27a; --tile-b: #128a4f; --tile-soft: #eafaf1; }   // verde: cobranza
+.o_ins_team .o_it_tile_renewal     { --tile-a: #2fd0c0; --tile-b: #0c8f86; --tile-soft: #e6fbf8; }   // turquesa: renovación
+.o_ins_team .o_it_tile_anniversary { --tile-a: #f5a64a; --tile-b: #d6457a; --tile-soft: #fff1f4; }   // naranja-rosa: aniversario
+.o_ins_team .o_it_tile_procedure   { --tile-a: #f3c44a; --tile-b: #c07f00; --tile-soft: #fff8e6; }   // ámbar: trámites
+.o_ins_team .o_it_tile_claim       { --tile-a: #f07167; --tile-b: #c62828; --tile-soft: #fff0ef; }   // rojo: siniestros
+.o_ins_team .o_it_tile_emission    { --tile-a: #6f7bf7; --tile-b: #3b2f96; --tile-soft: #eef0ff; }   // índigo: emisiones
+.o_ins_team .o_it_tile_hospital    { --tile-a: #ff8fb1; --tile-b: #b4245c; --tile-soft: #ffeef4; }   // frambuesa: hospitalizaciones
+// la misma pista de color en las pestañas superiores
+.o_ins_team .o_it_tabs a {
+    .fa-briefcase { color: #1f5fbf; } .fa-handshake-o { color: #6a3fd1; } .fa-money { color: #128a4f; }
+    .fa-refresh { color: #0c8f86; } .fa-gift { color: #d6457a; } .fa-clipboard { color: #c07f00; }
+    .fa-ambulance { color: #c62828; } .fa-pencil-square-o { color: #3b2f96; } .fa-hospital-o { color: #b4245c; }
+    &.active .fa { color: #fff; }
+}
+@media (max-width: 767.98px) {
+    .o_ins_team .o_it_tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    .o_ins_team .o_it_tile { padding: 0.7rem 0.55rem; border-radius: 16px; gap: 0.2rem; text-align: center; align-items: center; }
+    .o_ins_team .o_it_tile_icon { width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; }
+    .o_ins_team .o_it_tile_name { font-size: 0.78rem; line-height: 1.15; margin-top: 0.15rem; }
+    .o_ins_team .o_it_tile_count b { font-size: 1.35rem; }
+    .o_ins_team .o_it_tile_count small { display: block; font-size: 0.68rem; }
+    .o_ins_team .o_it_tile_hot { align-self: center; font-size: 0.64rem; padding: 0.12rem 0.45rem; }
+    .o_ins_team .o_it_tile_go { display: none; }
+    .o_ins_team .o_it_tile_hospital { padding-left: 0.35rem; padding-right: 0.35rem; }
+    .o_ins_team .o_it_tile_hospital .o_it_tile_name { font-size: 0.6rem; letter-spacing: -0.01em; }
+}
+@media (min-width: 768px) { .o_ins_team .o_it_tabs { flex-wrap: wrap; } }
+
+
+// ---------- trámites: 9 fichas en 4 columnas, filtros por tipo y etiqueta, editar / eliminar
+.o_ins_team {
+    .o_it_pick_title { font-weight: 800; color: $it-deep; margin: 0 0 0.5rem; }
+    .o_it_pick.o_it_pick4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .o_it_pick.o_it_pick4 legend { grid-column: 1 / -1; }
+    .o_it_other_field { margin: -0.3rem 0 1rem; max-width: 520px; }
+    .o_it_filterrow { display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.35rem;
+        .o_it_chips { margin-bottom: 0.3rem; flex-wrap: wrap; overflow: visible; } }
+    .o_it_filterlabel { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: $it-muted;
+        min-width: 62px; padding-top: 0.55rem; }
+    .o_it_chip_tag { padding: 0.15rem; background: transparent; border-color: transparent;
+        .o_it_tag { padding: 0.3rem 0.7rem; }
+        &.active { box-shadow: inset 0 0 0 2px $it-primary; background: transparent; } }
+    .o_it_newtag { max-width: 190px; border-radius: 999px; }
+    .o_it_actions_edit { border-top: 1px solid $it-line; margin-top: 1rem; padding-top: 0.9rem; form { margin: 0; } }
+    .o_it_btn_danger { background: #fff; color: #b3261e; border: 1px solid #f1c4c0; border-radius: 12px; font-weight: 700; min-height: 44px;
+        &:hover { background: #fdecea; color: #8c1d18; } }
+}
+@media (max-width: 991.98px) { .o_ins_team .o_it_pick.o_it_pick4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) { .o_ins_team .o_it_filterrow { flex-direction: column; gap: 0.1rem; } .o_ins_team .o_it_filterlabel { padding-top: 0; } }
