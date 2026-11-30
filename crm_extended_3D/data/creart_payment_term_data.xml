@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Términos de pago de CreArt: el texto (note) es lo que imprime la cotización -->
+    <record id="payment_term_creart_50_50" model="account.payment.term">
+        <field name="name">50% anticipo, 50% al entregar</field>
+        <field name="note">&lt;p&gt;50% de anticipo para iniciar el trabajo y 50% restante al entregar.&lt;/p&gt;</field>
+        <field name="line_ids" eval="[Command.clear(),
+            Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 0}),
+            Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 0})]"/>
+    </record>
+</odoo>

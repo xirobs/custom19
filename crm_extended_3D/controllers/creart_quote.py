@@ -18,7 +18,7 @@ def money(value):
 
 
 def money0(value):
-    return "$ {:,.0f}".format(value or 0)
+    return "$ {:,.2f}".format(value or 0)
 
 
 class CreartQuote(http.Controller):
@@ -39,18 +39,19 @@ class CreartQuote(http.Controller):
     def quote_view(self, token, ok=None, **kw):
         lead = self._lead_by_token(token)
         company = lead.company_id or request.env["res.company"].sudo().search([], limit=1)
-        qty = lead._effective_piece_count() or 1
         no_charge = bool(lead.creart_no_charge)
-        subtotal = lead.selected_total_price or 0.0
-        total = lead.selected_total_price_tax or 0.0
+        amounts = lead._creart_quote_amounts()
+        qty, subtotal, total = amounts["qty"], amounts["subtotal"], amounts["total"]
         quote_date = lead.quote_date or fields.Date.context_today(lead)
         valid_until = quote_date + timedelta(days=QUOTE_VALID_DAYS)
         today = fields.Date.context_today(lead)
-        advance = lead.advance_payment or round(total * 0.5, 2)
+        advance = lead._creart_advance_amount(total)
         return request.render("crm_extended_3D.quote_doc", {
             "lead": lead, "company": company, "qty": qty, "no_charge": no_charge,
-            "unit": lead.selected_unit_price or 0.0, "subtotal": subtotal,
-            "iva": max(total - subtotal, 0.0), "iva_pct": lead.fiscal_charge_percent_master or 0.0,
+            "unit": amounts["unit"], "subtotal": subtotal,
+            "iva": max(total - subtotal, 0.0), "iva_pct": amounts["tax_pct"],
+            "payment_terms": lead._creart_payment_term_text(),
+            "logo": "/logo.png?company=%s" % company.id,
             "total": total, "advance": advance, "quote_date": quote_date.strftime("%d/%m/%Y"),
             "valid_until": valid_until.strftime("%d/%m/%Y"), "expired": today > valid_until,
             "delivery": lead.delivery_date.strftime("%d/%m/%Y") if lead.delivery_date else None,
@@ -79,7 +80,7 @@ class CreartQuote(http.Controller):
         company = request.env["res.company"].sudo().search([], limit=1)
         return request.render("crm_extended_3D.quote_request", {
             "presets": self._presets(), "error": error, "post": post or {},
-            "company": company, "csrf": request.csrf_token(),
+            "company": company, "logo": "/logo.png?company=%s" % company.id, "csrf": request.csrf_token(),
         })
 
     @http.route("/cotizar", type="http", auth="public", sitemap=False)
@@ -107,8 +108,8 @@ class CreartQuote(http.Controller):
         low = high = 0.0
         if preset and preset.price_unit:
             spread = (preset.range_percent or 0.0) / 100.0
-            low = round(preset.price_unit * qty * (1 - spread) / 10.0) * 10
-            high = round(preset.price_unit * qty * (1 + spread) / 10.0) * 10
+            low = round(preset.price_unit * qty * (1 - spread), 2)
+            high = round(preset.price_unit * qty * (1 + spread), 2)
         lines = [
             _("Solicitud recibida desde el formulario web."),
             _("Tipo de pieza: %s", preset_name),
@@ -141,5 +142,5 @@ class CreartQuote(http.Controller):
         info = request.session.get("creart_quote_ref") or {}
         company = request.env["res.company"].sudo().search([], limit=1)
         return request.render("crm_extended_3D.quote_thanks", {
-            "info": info, "company": company, "money": money0,
+            "info": info, "company": company, "logo": "/logo.png?company=%s" % company.id, "money": money0,
         })

@@ -133,7 +133,7 @@ class CreartApp(http.Controller):
 
     @staticmethod
     def _money(value):
-        return "$ {:,.0f}".format(value or 0)
+        return "$ {:,.2f}".format(value or 0)
 
     @staticmethod
     def _num(value, digits=2):
@@ -174,6 +174,7 @@ class CreartApp(http.Controller):
             "app_user": user,
             "user_initials": self._initials(user.name),
             "is_internal": not user.share,
+            "company_logo": "/logo.png?company=%s" % request.env.company.id,
             "flash": request.params.get("ok"),
         })
         return request.render(f"crm_extended_3D.{template}", values)
@@ -202,6 +203,11 @@ class CreartApp(http.Controller):
             allowed = dict(request.env["crm.lead"]._fields["payment_method"].selection)
             method = post.get("payment_method")
             vals["payment_method"] = method if method in allowed else False
+        if "payment_term_id" in post:
+            term = False
+            if (post.get("payment_term_id") or "").isdigit():
+                term = request.env["account.payment.term"].sudo().browse(int(post["payment_term_id"])).exists()
+            vals["payment_term_id"] = term.id if term else False
         if post.get("order_date"):
             try:
                 vals["order_date"] = datetime.strptime(post["order_date"], "%Y-%m-%d").date()
@@ -239,6 +245,7 @@ class CreartApp(http.Controller):
             "post": post or {},
             "stages": self._stages(),
             "payment_methods": request.env["crm.lead"]._fields["payment_method"].selection,
+            "payment_terms": request.env["account.payment.term"].sudo().search([]),
             "filaments": self._filaments(),
         }
 
@@ -447,6 +454,7 @@ class CreartApp(http.Controller):
         if request.httprequest.method == "POST":
             try:
                 lead.write(self._values_from_post(post))
+                lead._creart_sync_open_quotations()
                 return request.redirect(f"{APP_URL}/trabajos/{lead.id}?seccion={seccion}&ok=guardado")
             except (UserError, ValidationError) as err:
                 request.env.cr.rollback()
@@ -459,6 +467,7 @@ class CreartApp(http.Controller):
         return self._render(
             "app_job_form", "trabajos", notes=notes, tasks=tasks, section=seccion,
             quote_url=quote_url, quote_wa=quote_wa,
+            quote_amounts=lead._creart_quote_amounts(),
             step_progress=self._step_progress(lead),
             accessory_products=self._accessory_products(),
             **self._form_values(lead=lead, error=error, post=post if error else None),
@@ -549,7 +558,9 @@ class CreartApp(http.Controller):
     def job_apply_price(self, lead_id, **post):
         if (blocked := self._guard()):
             return blocked
-        self._get_lead(lead_id).action_apply_quote_to_expected_revenue()
+        lead = self._get_lead(lead_id)
+        lead.action_apply_quote_to_expected_revenue()
+        lead._creart_sync_open_quotations()
         return self._lead_post(lead_id, "cotizar", "precio")
 
     @http.route(f"{APP_URL}/trabajos/<int:lead_id>/cotizacion", type="http", auth="user", methods=["POST"], sitemap=False)
@@ -563,6 +574,7 @@ class CreartApp(http.Controller):
         if not lead.selected_total_price and not lead.creart_no_charge:
             return self._lead_post(lead_id, "cotizar", "error_cotizar")
         lead.action_generate_quote_link()
+        lead._creart_sync_open_quotations()
         return self._lead_post(lead_id, "cotizar", "cotizacion")
 
     @http.route(f"{APP_URL}/trabajos/<int:lead_id>/accesorio", type="http", auth="user", methods=["POST"], sitemap=False)

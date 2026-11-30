@@ -1,7 +1,5 @@
 """Campos financieros para el flujo de impresion 3D en CRM."""
 
-import math
-
 from odoo import models, fields, api
 from odoo.tools.sql import table_exists
 
@@ -49,12 +47,12 @@ class CrmLeadFinance(models.Model):
             self.quantity = float(self.units)
 
     def _round_unit_price_up(self, amount):
-        """Redondeo comercial hacia arriba a decenas (hoja CreArt)."""
-        return int(math.ceil((amount or 0.0) / 10.0) * 10)
+        """Precio exacto a centavos: sin redondeo comercial."""
+        return round(amount or 0.0, 2)
 
     def _round_sale_total_up(self, amount):
-        """Redondeo comercial hacia arriba a centenas (hoja CreArt)."""
-        return int(math.ceil((amount or 0.0) / 100.0) * 100)
+        """Total exacto a centavos: sin redondeo comercial."""
+        return round(amount or 0.0, 2)
 
     def action_reload_cost_config(self):
         """Recarga tarifas globales en la oportunidad y recalcula costos."""
@@ -246,37 +244,37 @@ class CrmLeadFinance(models.Model):
         string="Precio unitario 1-12 piezas",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
     )
     price_12_24 = fields.Float(
         string="Precio unitario 12-24 piezas",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
     )
     price_24_plus = fields.Float(
         string="Precio unitario 24+ piezas",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
     )
     selected_unit_price = fields.Float(
         string="Precio unitario según cantidad",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
     )
     selected_total_price = fields.Float(
         string="Precio total según cantidad",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
     )
     batch_sale_reference = fields.Float(
         string="Venta ref. sobre costo total lote",
         compute="_compute_price_tiers",
         store=True,
-        digits=(16, 0),
+        digits=(16, 2),
         help="Costo total del trabajo × multiplicador del tramo. Útil para comparar con hoja de cálculo.",
     )
     selected_unit_price_tax = fields.Float(

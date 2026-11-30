@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 {
     "name": "CRM Extended",
-    "version": "19.0.3.34.0",
+    "version": "19.0.3.35.0",
     "author": "Jhuliana Delgado",
     "maintainer": "Jhuliana Delgado",
     "website": "",
     "category": "Sales/CRM",
     "summary": "CRM CreArt 3DP: planificación, inventario, costos, dashboard y automatización por etapa.",
     "depends": [
-        "base", "web", "crm", "sale_crm", "product", "stock", "project", "calendar",
+        "base", "web", "crm", "sale_crm", "account", "product", "stock", "project", "calendar",
         "mierp_gantt",
         "base_geolocalize", "maintenance", "portal",
     ],
@@ -43,6 +43,8 @@
         "views/creart_quote_templates.xml",
         "views/creart_quote_views.xml",
         "data/creart_quote_data.xml",
+        "data/creart_payment_term_data.xml",
+        "views/crm_lead_sale_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

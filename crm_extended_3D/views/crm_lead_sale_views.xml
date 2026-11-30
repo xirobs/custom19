@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_view_form_creart_payment_term" model="ir.ui.view">
+        <field name="name">crm.lead.form.creart.payment.term</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm_extended_3D.crm_lead_form_3d_order_info"/>
+        <field name="arch" type="xml">
+            <field name="advance_payment" position="after">
+                <field name="payment_term_id" string="Términos de pago" options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>

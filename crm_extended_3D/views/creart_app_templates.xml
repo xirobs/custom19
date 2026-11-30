@@ -41,7 +41,7 @@
         <link rel="manifest" href="/creart/app/manifest.webmanifest"/>
         <link rel="icon" href="/crm_extended_3D/static/src/app/icon-192.png"/>
         <link rel="apple-touch-icon" href="/crm_extended_3D/static/src/app/icon-180.png"/>
-        <link rel="stylesheet" href="/crm_extended_3D/static/src/app/creart_app.css?v=4"/>
+        <link rel="stylesheet" href="/crm_extended_3D/static/src/app/creart_app.css?v=5"/>
         <script src="/crm_extended_3D/static/src/app/creart_app.js?v=3" defer="defer"></script>
     </head>
     <body class="app">
@@ -56,8 +56,7 @@
             'error_plan': 'No se pudo planificar: revisa pasos y fechas', 'error_num': 'Revisa los números capturados'}"/>
         <aside class="side">
             <a class="side-brand" href="/creart/app">
-                <img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/>
-                <span>CreArt <em>3DP</em></span>
+                <img class="logo" t-att-src="company_logo" alt="CreArt 3DP"/>
             </a>
             <a class="side-new" href="/creart/app/trabajos/nuevo"><t t-call="crm_extended_3D.app_icon"><t t-set="icon" t-value="'plus'"/></t>Nuevo trabajo</a>
             <nav class="side-nav" aria-label="Secciones">
@@ -79,7 +78,7 @@
         </aside>
         <div class="main">
             <header class="top">
-                <a class="brand" href="/creart/app"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></a>
+                <a class="brand" href="/creart/app"><img class="logo" t-att-src="company_logo" alt="CreArt 3DP"/></a>
                 <details class="menu">
                     <summary class="avatar" aria-label="Mi cuenta"><t t-out="user_initials"/></summary>
                     <div class="menu-pop">
@@ -422,6 +421,12 @@
                                 <option t-foreach="payment_methods" t-as="pm" t-att-value="pm[0]" t-att-selected="lead.payment_method == pm[0] or None" t-out="pm[1]"/>
                             </select>
                         </label>
+                        <label class="field">Términos de pago
+                            <select name="payment_term_id">
+                                <option value="">Sin definir</option>
+                                <option t-foreach="payment_terms" t-as="pt" t-att-value="pt.id" t-att-selected="lead.payment_term_id == pt or None" t-out="pt.name"/>
+                            </select>
+                        </label>
                         <label class="field">Prioridad
                             <select name="priority">
                                 <option value="0" t-att-selected="lead.priority == '0' or None">Baja</option>
@@ -497,10 +502,11 @@
                     <aside class="quote-side">
                         <div class="card result">
                             <h2>Resultado</h2>
-                            <div class="big-price"><span>Precio venta c/IVA</span><b t-out="money(lead.selected_total_price_tax)"/></div>
+                            <div class="big-price"><span>Precio venta c/IVA</span><b t-out="money(quote_amounts['total'])"/></div>
                             <dl class="dl">
-                                <dt>P. unitario s/IVA</dt><dd t-out="money(lead.selected_unit_price)"/>
-                                <dt>P. venta s/IVA</dt><dd t-out="money(lead.selected_total_price)"/>
+                                <dt>P. unitario s/IVA</dt><dd t-out="money(quote_amounts['unit'])"/>
+                                <dt>P. venta s/IVA</dt><dd t-out="money(quote_amounts['subtotal'])"/>
+                                <dt>IVA</dt><dd t-out="money(quote_amounts['tax'])"/>
                                 <dt>Costo total</dt><dd t-out="money(lead.total_cost)"/>
                                 <dt>Margen</dt><dd><t t-out="round(lead.margin_percent, 1)"/>%</dd>
                             </dl>
@@ -900,7 +906,7 @@
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title>Sin conexión · CreArt 3DP</title>
-        <link rel="stylesheet" href="/crm_extended_3D/static/src/app/creart_app.css?v=4"/>
+        <link rel="stylesheet" href="/crm_extended_3D/static/src/app/creart_app.css?v=5"/>
     </head>
     <body class="solo">
         <main class="page narrow">
@@ -912,11 +918,11 @@
 </html>
     </template>
 
-    <template id="app_service_worker" name="App CreArt: service worker">const CACHE = 'creart-app-v4';
+    <template id="app_service_worker" name="App CreArt: service worker">const CACHE = 'creart-app-v5';
 const OFFLINE = '/creart/app/sin-conexion';
 const SHELL = [
     OFFLINE,
-    '/crm_extended_3D/static/src/app/creart_app.css?v=3',
+    '/crm_extended_3D/static/src/app/creart_app.css?v=5',
     '/crm_extended_3D/static/src/app/creart_app.js?v=3',
     '/crm_extended_3D/static/src/app/icon-192.png',
 ];

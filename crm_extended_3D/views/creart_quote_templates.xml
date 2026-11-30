@@ -17,7 +17,7 @@
             .qp-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:14px; }
             .qp-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
             .qp-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; }
-            .qp-brand img { width:44px; height:44px; border-radius:10px; }
+            .qp-brand img { height:56px; width:auto; max-width:240px; object-fit:contain; }
             .qp-brand em { color:var(--gold); font-style:normal; }
             .qp-meta { text-align:right; color:var(--mute); font-size:13px; }
             h1 { font-size:24px; margin:18px 0 4px; letter-spacing:-.01em; }
@@ -59,7 +59,7 @@
             <t t-set="title">Cotización <t t-out="lead.lead_sequence or ''"/> · CreArt 3DP</t>
             <div class="qp-card">
                 <div class="qp-head">
-                    <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                    <div class="qp-brand"><img t-att-src="logo" t-att-alt="company.name or 'CreArt 3DP'"/></div>
                     <div class="qp-meta">
                         <div><b>Cotización</b><t t-if="lead.lead_sequence"> #<t t-out="lead.lead_sequence"/></t></div>
                         <div>Fecha: <t t-out="quote_date"/></div>
@@ -100,7 +100,8 @@
 
                 <h2 style="margin-top:18px">Condiciones</h2>
                 <ul>
-                    <li t-if="not no_charge">Anticipo para iniciar: <b t-out="money(advance)"/>; el saldo se liquida al entregar.</li>
+                    <li t-if="not no_charge and payment_terms">Términos de pago: <b t-out="payment_terms"/></li>
+                    <li t-if="not no_charge">Anticipo para iniciar: <b t-out="money(advance)"/>.</li>
                     <li>Entrega: <t t-if="delivery"><b t-out="delivery"/></t><t t-else="">se confirma al recibir el anticipo.</t></li>
                     <li>Los diseños personalizados se aprueban contigo antes de producir.</li>
                     <li>Precios en pesos mexicanos. Vigencia de la cotización: <t t-out="valid_until"/>.</li>
@@ -128,7 +129,7 @@
         <t t-call="crm_extended_3D.quote_layout">
             <t t-set="title">Cotiza tu pieza · CreArt 3DP</t>
             <div class="qp-card">
-                <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                <div class="qp-brand"><img t-att-src="logo" t-att-alt="company.name or 'CreArt 3DP'"/></div>
                 <h1>Cotiza tu pieza</h1>
                 <p class="qp-sub">Cuéntanos qué necesitas y te mostramos un estimado. Después te enviamos la cotización final.</p>
                 <p class="err" t-if="error" role="alert" t-out="error"/>
@@ -164,7 +165,7 @@
                     var sel = document.getElementById('preset');
                     var qty = document.getElementById('units');
                     var box = document.getElementById('est');
-                    function fmt(n) { return '$ ' + (Math.round(n / 10) * 10).toLocaleString('es-MX'); }
+                    function fmt(n) { return '$ ' + n.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
                     function calc() {
                         var opt = sel.options[sel.selectedIndex];
                         var price = parseFloat(opt.getAttribute('data-price') || '0');
@@ -186,7 +187,7 @@
         <t t-call="crm_extended_3D.quote_layout">
             <t t-set="title">Solicitud enviada · CreArt 3DP</t>
             <div class="qp-card">
-                <div class="qp-brand"><img src="/crm_extended_3D/static/src/app/icon-192.png" alt=""/><span>CreArt <em>3DP</em></span></div>
+                <div class="qp-brand"><img t-att-src="logo" t-att-alt="company.name or 'CreArt 3DP'"/></div>
                 <h1>¡Recibimos tu solicitud!</h1>
                 <p class="qp-sub">Te contactamos para afinar los detalles y enviarte la cotización final.</p>
                 <p class="est" t-if="info.get('high')">Tu estimado: <t t-out="money(info['low'])"/> a <t t-out="money(info['high'])"/> (IVA incluido)</p>
