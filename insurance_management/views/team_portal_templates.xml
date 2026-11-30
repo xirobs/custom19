@@ -485,12 +485,13 @@
                     <div class="o_it_col_body">
                         <article t-foreach="col[2]" t-as="t" t-attf-class="o_it_card #{'o_it_late' if t.is_late else ''}" draggable="true" t-att-data-id="t.id">
                             <a t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_card_link">
+                                <div t-if="t.policy_id" class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="t.policy_id.name"/></div>
                                 <div class="o_it_card_top"><i t-attf-class="fa #{t.type_id.icon or 'fa-file-text-o'}"/> <b t-out="t.display_type_name"/></div>
                                 <div class="o_it_card_meta"><t t-out="t.partner_id.name or 'Sin contratante'"/><t t-if="t.insured_name and t.insured_name != t.partner_id.name"> · Aseg. <t t-out="t.insured_name"/></t></div>
                                 <div t-if="t.tag_ids" class="o_it_tags">
                                     <span t-foreach="t.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
                                 </div>
-                                <div class="o_it_card_meta"><t t-out="t.name"/><t t-if="t.policy_id"> · <t t-out="t.policy_id.name"/></t></div>
+                                <div class="o_it_card_meta" t-out="t.name"/>
                                 <div t-if="t.date_deadline" class="o_it_card_meta o_it_due"><i class="fa fa-clock-o"/> <t t-if="t.date_start"><t t-out="t.date_start.strftime('%d/%m')"/> → </t><t t-out="t.date_deadline.strftime('%d/%m')"/></div>
                                 <div t-if="scope == 'all'" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="t.user_id.name"/></div>
                             </a>
@@ -532,15 +533,23 @@
                 <div class="o_it_grid">
                     <div class="o_it_field o_it_wide">
                         <label for="tr_policy">Póliza</label>
-                        <input id="tr_policy" class="form-control o_it_policy_search" list="tr_policies" placeholder="Escribe número de póliza o nombre del cliente" autocomplete="off"
-                               t-att-value="p and p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or ''"/>
-                        <datalist id="tr_policies">
-                            <option t-foreach="policies" t-as="pol" t-att-data-id="pol.id" t-att-data-insured="pol._insurance_principal_insured()" t-att-value="'%s · %s' % (pol.name, pol.partner_id.name)"/>
-                        </datalist>
-                        <input type="hidden" name="policy_id" class="o_it_policy_id" t-att-value="p and p.policy_id.id or ''"/>
-                        <small class="text-muted">Al elegir la póliza se llenan el contratante y el asegurado. Si aún no tiene póliza, escribe el contratante abajo.</small>
+                        <div class="o_it_combo" data-kind="policy" data-block="procedure"
+                             data-fill-contractor="#tr_client" data-fill-insured="#tr_insured" data-fill-phone="#tr_phone">
+                            <input id="tr_policy" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
+                                   placeholder="Toca para ver las pólizas o escribe número, contratante o asegurado"
+                                   t-att-value="p and p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or ''"/>
+                            <input type="hidden" name="policy_id" class="o_it_combo_id" t-att-value="p and p.policy_id.id or ''"/>
+                            <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
+                        </div>
+                        <small class="text-muted">Al elegir la póliza se llenan el contratante, el asegurado y el teléfono. Si aún no tiene póliza, elige o escribe el contratante abajo.</small>
                     </div>
-                    <div class="o_it_field"><label for="tr_client">Contratante</label><input id="tr_client" name="client" class="form-control" t-att-value="p and not p.policy_id and p.partner_id.name or ''" t-att-placeholder="p and p.policy_id and p.partner_id.name or 'Nombre del contratante'"/></div>
+                    <div class="o_it_field"><label for="tr_client">Contratante</label>
+                        <div class="o_it_combo" data-kind="partner" data-block="procedure" data-fill-phone="#tr_phone">
+                            <input id="tr_client" name="client" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
+                                   t-att-value="p and p.partner_id.name or ''" placeholder="Toca para ver los contratantes o escribe el nombre"/>
+                            <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
+                        </div>
+                    </div>
                     <div class="o_it_field"><label for="tr_insured">Asegurado</label><input id="tr_insured" name="insured_name" class="form-control o_it_insured" t-att-value="p and p.insured_name or ''" placeholder="Nombre del asegurado"/></div>
                     <div class="o_it_field"><label for="tr_phone">Teléfono</label><input id="tr_phone" name="phone" type="tel" class="form-control"/></div>
                     <div class="o_it_field"><label for="tr_folio">Folio de la aseguradora</label><input id="tr_folio" name="insurer_folio" class="form-control" t-att-value="p and p.insurer_folio or ''"/></div>
@@ -588,6 +597,7 @@
             </div>
             <section class="o_it_panel">
                 <div class="o_it_facts">
+                    <div><small>Póliza</small><b t-out="proc.policy_id.name or 'Sin póliza'"/></div>
                     <div><small>Contratante</small><b t-out="proc.partner_id.name or '—'"/></div>
                     <div><small>Asegurado</small><b t-out="proc.insured_name or '—'"/></div>
                     <div><small>Fecha de inicio</small><b t-out="proc.date_start and proc.date_start.strftime('%d/%m/%Y') or '—'"/></div>
@@ -650,6 +660,7 @@
                     <header class="o_it_col_head"><span t-out="col[1]"/><b t-out="len(col[2])"/></header>
                     <div class="o_it_col_body">
                         <a t-foreach="col[2]" t-as="c" t-att-href="'/equipo/siniestros/%s' % c.id" class="o_it_card o_it_card_link">
+                            <div class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="c.policy_id.name"/></div>
                             <div class="o_it_card_top"><b t-out="c.partner_id.name"/></div>
                             <div class="o_it_card_meta"><t t-out="c.claim_type_id.name or dict(c._fields['claim_kind'].selection).get(c.claim_kind)"/></div>
                             <div class="o_it_card_meta"><t t-out="c.name"/> · <t t-out="c.occurrence_date.strftime('%d/%m/%Y')"/></div>
@@ -673,11 +684,12 @@
                 <div class="o_it_grid">
                     <div class="o_it_field o_it_wide">
                         <label for="cl_policy">Póliza del cliente</label>
-                        <input id="cl_policy" class="form-control o_it_policy_search" list="cl_policies" required="required" placeholder="Escribe número de póliza o nombre del cliente" autocomplete="off"/>
-                        <datalist id="cl_policies">
-                            <option t-foreach="policies" t-as="p" t-att-data-id="p.id" t-att-value="'%s · %s' % (p.name, p.partner_id.name)"/>
-                        </datalist>
-                        <input type="hidden" name="policy_id" class="o_it_policy_id"/>
+                        <div class="o_it_combo" data-kind="policy" data-block="claim" data-required="1" data-fill-phone="#cl_phone">
+                            <input id="cl_policy" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false" required="required"
+                                   placeholder="Toca para ver las pólizas o escribe número, contratante o asegurado"/>
+                            <input type="hidden" name="policy_id" class="o_it_combo_id"/>
+                            <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
+                        </div>
                     </div>
                     <div class="o_it_field">
                         <label for="cl_type">Tipo</label>
@@ -712,6 +724,7 @@
             </div>
             <section class="o_it_panel">
                 <div class="o_it_facts">
+                    <div><small>Póliza</small><b t-out="claim.policy_id.name"/></div>
                     <div><small>Fecha del evento</small><b t-out="claim.occurrence_date.strftime('%d/%m/%Y')"/></div>
                     <div><small>Hospital / médico</small><b t-out="claim.provider_name or '—'"/></div>
                     <div><small>Diagnóstico</small><b t-out="claim.diagnosis or '—'"/></div>

@@ -173,6 +173,7 @@ class InsuranceProcedure(models.Model):
         tracking=True, index=True,
     )
     insured_name = fields.Char(string="Asegurado", tracking=True)
+    policy_number = fields.Char(related="policy_id.name", string="Número de póliza")
     tag_ids = fields.Many2many("insurance.procedure.tag", string="Etiquetas")
     display_type_name = fields.Char(string="Trámite (nombre)", compute="_compute_display_type_name")
     user_id = fields.Many2one(
@@ -330,6 +331,8 @@ class InsurancePolicy(models.Model):
 class InsuranceClaim(models.Model):
     _name = "insurance.claim"
     _inherit = ["insurance.claim", "insurance.team.assign.mixin"]
+
+    policy_number = fields.Char(related="policy_id.name", string="Número de póliza")
 
 
 class CrmLead(models.Model):
@@ -511,6 +514,13 @@ class InsurancePolicyFollowup(models.Model):
 
 class InsurancePolicyPrincipal(models.Model):
     _inherit = "insurance.policy"
+    # en los campos de póliza (trámites, siniestros…) se busca por número, contratante o asegurado
+    _rec_names_search = ["name", "partner_id.name", "insured_partner_id.name", "member_ids.name"]
+
+    @api.depends("name", "partner_id.name")
+    def _compute_display_name(self):
+        for policy in self:
+            policy.display_name = " · ".join(filter(None, [policy.name, policy.partner_id.name])) or policy.name or ""
 
     portal_status = fields.Selection(
         [("in_force", "En vigor"), ("extended", "Vigor prorrogado"), ("cancelled", "Anulado")],

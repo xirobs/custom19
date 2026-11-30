@@ -149,9 +149,11 @@
                 <templates>
                     <t t-name="card">
                         <div class="d-flex flex-column gap-1">
-                            <strong><field name="name"/></strong>
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong><field name="claim_type_id"/></strong>
+                                <field name="policy_number" class="fw-bold text-primary text-nowrap"/>
+                            </div>
                             <span><field name="partner_id"/></span>
-                            <span><field name="policy_id"/></span>
                             <span><field name="claimed_amount" widget="monetary"/></span>
                         </div>
                     </t>

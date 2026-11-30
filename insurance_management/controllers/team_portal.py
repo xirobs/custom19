@@ -185,6 +185,20 @@ class InsuranceTeamPortal(http.Controller):
             return self._back("/equipo", error=_msg(e))
         return self._back("/equipo", ok=_("Tarea marcada como hecha."))
 
+    @http.route(["/equipo/api/polizas"], type="jsonrpc", auth="user")
+    def team_api_policies(self, block, q="", **kw):
+        try:
+            return {"ok": True, "items": self._svc().policy_search(block, q)}
+        except ERRORS as e:
+            return {"ok": False, "error": _msg(e), "items": []}
+
+    @http.route(["/equipo/api/contactos"], type="jsonrpc", auth="user")
+    def team_api_partners(self, block, q="", **kw):
+        try:
+            return {"ok": True, "items": self._svc().partner_search(block, q)}
+        except ERRORS as e:
+            return {"ok": False, "error": _msg(e), "items": []}
+
     @http.route(["/equipo/api/mover"], type="jsonrpc", auth="user")
     def team_api_move(self, block, record_id, column, **kw):
         try:

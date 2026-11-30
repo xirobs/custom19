@@ -80,12 +80,11 @@
                 <field name="is_late"/>
                 <templates>
                     <t t-name="card">
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between gap-2">
                             <field name="type_id" class="fw-bold"/>
-                            <field name="name" class="text-muted small"/>
+                            <field name="policy_number" class="fw-bold text-primary text-nowrap"/>
                         </div>
                         <field name="partner_id"/>
-                        <field name="policy_id" class="small text-muted"/>
                         <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                         <footer class="d-flex justify-content-between align-items-center">
                             <span t-att-class="record.is_late.raw_value ? 'text-danger fw-bold' : ''">

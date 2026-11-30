@@ -323,6 +323,39 @@ class InsuranceTeamPortal(models.AbstractModel):
         )
 
     @api.model
+    def policy_search(self, block, query="", limit=30):
+        """Pólizas para el buscador desplegable (trámites y siniestros): por número, contratante o asegurado."""
+        self._check(block)
+        states = ["confirmed", "expired", "draft", "done"] + (["cancelled"] if block == "procedure" else [])
+        domain = [("state", "in", states)]
+        query = " ".join((query or "").split())
+        if query:
+            domain += ["|", "|", "|", ("name", "ilike", query), ("partner_id.name", "ilike", query),
+                       ("insured_partner_id.name", "ilike", query), ("member_ids.name", "ilike", query)]
+        policies = self.env["insurance.policy"].sudo().search(domain, order="name", limit=limit)
+        status = dict(policies._fields["portal_status"].selection)
+        return [{
+            "id": p.id,
+            "name": p.name,
+            "contractor": p.partner_id.name or "",
+            "insured": p._insurance_principal_insured(),
+            "phone": p.partner_id._insurance_phone() if p.partner_id else "",
+            "product": p.plan_basic or p.offer_id.name or p.policy_type_id.name or "",
+            "status": status.get(p.portal_status) or "",
+        } for p in policies]
+
+    @api.model
+    def partner_search(self, block, query="", limit=20):
+        """Contratantes ya registrados (para cuando el cliente aún no tiene póliza en el sistema)."""
+        self._check(block)
+        query = " ".join((query or "").split())
+        Partner = self.env["res.partner"].sudo()
+        domain = [("name", "ilike", query)] if query else [("insurance_policy_ids", "!=", False)] \
+            if "insurance_policy_ids" in Partner._fields else []
+        partners = Partner.search(domain + [("is_company", "in", [True, False])], order="name", limit=limit)
+        return [{"id": p.id, "name": p.name, "phone": p._insurance_phone() or ""} for p in partners]
+
+    @api.model
     def _find_or_create_partner(self, name, phone=None, email=None):
         name = (name or "").strip()
         if not name:

@@ -150,6 +150,138 @@ function setupPolicySearch(input) {
     input.addEventListener("change", sync);
 }
 
+// Buscador desplegable de pólizas / contratantes: al tocar muestra la lista y filtra mientras escribes.
+function setupCombo(box) {
+    const input = box.querySelector(".o_it_combo_input");
+    const hidden = box.querySelector(".o_it_combo_id");
+    const list = box.querySelector(".o_it_combo_list");
+    const kind = box.dataset.kind;
+    const form = box.closest("form");
+    const fill = (selector, value, force) => {
+        const el = selector && form.querySelector(selector);
+        if (el && value && (force || !el.value)) {
+            el.value = value;
+        }
+    };
+    let items = [];
+    let active = -1;
+    let timer = null;
+    let seq = 0;
+    const close = () => {
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        active = -1;
+    };
+    const validity = () => {
+        if (kind === "policy" && box.dataset.required) {
+            input.setCustomValidity(hidden.value ? "" : "Elige una póliza de la lista.");
+        }
+    };
+    const choose = (item) => {
+        if (kind === "policy") {
+            input.value = `${item.name} · ${item.contractor}`;
+            hidden.value = item.id;
+            fill(box.dataset.fillContractor, item.contractor, true);
+            fill(box.dataset.fillInsured, item.insured, false);
+            fill(box.dataset.fillPhone, item.phone, false);
+        } else {
+            input.value = item.name;
+            fill(box.dataset.fillPhone, item.phone, false);
+        }
+        validity();
+        close();
+        input.dispatchEvent(new Event("vs:chosen", { bubbles: true }));
+    };
+    const render = () => {
+        list.innerHTML = "";
+        if (!items.length) {
+            const li = document.createElement("li");
+            li.className = "o_it_combo_empty";
+            li.textContent = kind === "policy" ? "No hay pólizas con ese dato" : "Sin coincidencias: se registrará como contratante nuevo";
+            list.appendChild(li);
+        }
+        items.forEach((item, index) => {
+            const li = document.createElement("li");
+            li.setAttribute("role", "option");
+            li.className = index === active ? "active" : "";
+            if (kind === "policy") {
+                li.innerHTML = "<b></b><span></span><small></small>";
+                li.querySelector("b").textContent = item.name;
+                li.querySelector("span").textContent = item.contractor + (item.insured && item.insured !== item.contractor ? ` · Aseg. ${item.insured}` : "");
+                li.querySelector("small").textContent = [item.product, item.status].filter(Boolean).join(" · ");
+            } else {
+                li.innerHTML = "<b></b><small></small>";
+                li.querySelector("b").textContent = item.name;
+                li.querySelector("small").textContent = item.phone || "";
+            }
+            li.addEventListener("mousedown", (ev) => {
+                ev.preventDefault();
+                choose(item);
+            });
+            list.appendChild(li);
+        });
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+    };
+    const search = async () => {
+        const mine = ++seq;
+        const url = kind === "policy" ? "/equipo/api/polizas" : "/equipo/api/contactos";
+        let result;
+        try {
+            result = await rpc(url, { block: box.dataset.block, q: kind === "policy" && hidden.value ? "" : input.value });
+        } catch {
+            return;
+        }
+        if (mine !== seq || document.activeElement !== input) {
+            return;
+        }
+        items = (result && result.items) || [];
+        active = -1;
+        render();
+    };
+    input.addEventListener("focus", () => {
+        if (kind === "policy" && hidden.value) {
+            input.select();
+        }
+        search();
+    });
+    input.addEventListener("input", () => {
+        if (kind === "policy") {
+            hidden.value = "";
+            validity();
+        }
+        clearTimeout(timer);
+        timer = setTimeout(search, 200);
+    });
+    input.addEventListener("keydown", (ev) => {
+        if (list.hidden || !items.length) {
+            return;
+        }
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+            ev.preventDefault();
+            active = (active + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+            render();
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            choose(items[active >= 0 ? active : 0]);
+        } else if (ev.key === "Escape") {
+            close();
+        }
+    });
+    input.addEventListener("blur", () => {
+        setTimeout(close, 120);
+        // si escribió el número completo de una póliza, se elige sola
+        if (kind === "policy" && !hidden.value && input.value) {
+            const typed = input.value.trim().toUpperCase();
+            const exact = items.find((item) => item.name.toUpperCase() === typed);
+            if (exact) {
+                choose(exact);
+            }
+        }
+    });
+    validity();
+}
+
 function setupOffers(form) {
     const ramo = form.querySelector(".o_it_ramo");
     const offer = form.querySelector(".o_it_offer");
@@ -307,6 +439,7 @@ function init() {
     }
     root.querySelectorAll(".o_it_board[data-block]").forEach(setupBoard);
     root.querySelectorAll(".o_it_policy_search").forEach(setupPolicySearch);
+    root.querySelectorAll(".o_it_combo").forEach(setupCombo);
     root.querySelectorAll(".o_it_mic").forEach(setupMic);
     root.querySelectorAll("input[type='file'][multiple]").forEach(setupFilePicker);
     // Formularios que piden confirmación (p. ej. eliminar un prospecto)
