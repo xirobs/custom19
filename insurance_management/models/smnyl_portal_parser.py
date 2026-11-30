@@ -97,7 +97,8 @@ def detect(data):
     text = decode(data)
     low = text.lower()
     first = norm(text.lstrip("\ufeff").split("\n", 1)[0])
-    if first.startswith('"poliza"') or first.startswith("poliza,"):
+    if (first.startswith('"poliza"') or first.startswith("poliza,")
+            or (first.startswith(("name,", '"name"')) and "member_ids" in first)):
         return "csv"
     if "smnyl-bundle" in low:
         return "bundle"
@@ -230,6 +231,12 @@ CSV_COLUMNS = {
     "calle y numero": "street", "colonia": "colonia", "ciudad o municipio": "city", "estado": "state",
     "codigo postal": "zip", "pais": "country", "correo electronico": "email",
     "telefono particular": "phone", "telefono oficina": "phone_office",
+    # mismo archivo con los encabezados cambiados a nombres de campos de Odoo
+    "name": "number", "emission_state": "status", "policy_type_id": "kind", "offert_id": "plan", "offer_id": "plan",
+    "insured_amount": "insured_amount", "currency_id": "currency", "emission_date": "emission_date",
+    "premium_type": "payment_form", "direct_payment_method": "bank", "payment_term_id": "collection_day",
+    "agent_id": "agent_name", "agent_key_id": "agent_code", "partner_id": "contractor",
+    "insured_partner_id": "principal", "member_ids": "people", "insured_address": "street",
 }
 PERSON_RE = re.compile(r"^\s*(\*?)\s*(.+?)\s*(?:\(([^)]*)\))?\s*$")
 

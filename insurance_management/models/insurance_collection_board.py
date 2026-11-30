@@ -204,6 +204,9 @@ class InsurancePolicyCollection(models.Model):
                                   currency_field="currency_id")
     coll_phone = fields.Char(string="Teléfono del cliente", compute="_compute_coll_phone")
     coll_note = fields.Text(string="Observaciones de cobranza")
+    coll_medium = fields.Char(string="Medio de cobro (aseguradora)",
+                              help="Como lo muestra la aseguradora: modo directo, TDD, cargo automático a tarjeta…")
+    coll_bank = fields.Char(string="Banco de cobro")
     coll_notice_ids = fields.One2many("insurance.collection.notice", "policy_id", string="Avisos de cobranza")
     coll_last_notice_id = fields.Many2one("insurance.collection.notice", compute="_compute_coll_notice",
                                           string="Último aviso")

@@ -211,10 +211,13 @@ class InsuranceSmnylImport(models.TransientModel):
             if info and contractor:
                 address = {
                     "street": info.get("street"), "street2": info.get("colonia"), "city": info.get("city"),
-                    "zip": info.get("zip"), "state_id": self._state_id(info.get("state")),
+                    "zip": (info.get("zip") or "").strip().zfill(5) if (info.get("zip") or "").strip().isdigit() else info.get("zip"),
+                    "state_id": self._state_id(info.get("state")),
                     "country_id": self.env.ref("base.mx").id if "mex" in smnyl.norm(info.get("country") or "mexico") else False,
                     "email": info.get("email"), "phone": info.get("phone"),
                 }
+                if info.get("phone_office") and "mobile" in contractor._fields:
+                    address["mobile"] = info["phone_office"]
                 if self._fill(contractor, address):
                     notes.append(_("domicilio"))
 
@@ -245,7 +248,13 @@ class InsuranceSmnylImport(models.TransientModel):
                 vals["coverage_start_date"] = self._policy_year_start(emission)
             channel = smnyl.norm(info.get("collection_channel"))
             if channel:
-                vals["collection_channel"] = "domiciled" if any(w in channel for w in ("cargo", "domicil", "automat", "tarjeta")) else "direct"
+                vals["collection_channel"] = "domiciled" if any(
+                    w in channel.split() or w in channel
+                    for w in ("cargo", "domicil", "automat", "tarjeta", "tarj", "tdd", "tdc", "debito", "credito", "clabe")
+                ) else "direct"
+                vals["coll_medium"] = info.get("collection_channel")
+            if info.get("bank"):
+                vals["coll_bank"] = info["bank"]
             if info.get("collection_day"):
                 vals.update({"collection_date_mode": "fixed", "collection_day": info["collection_day"]})
             vals = {k: v for k, v in vals.items() if v not in (False, None, "")}
@@ -271,7 +280,7 @@ class InsuranceSmnylImport(models.TransientModel):
                              else "in_force" if state == "confirmed" else False)
             if portal_status and policy.portal_status != portal_status:
                 policy.portal_status = portal_status
-                notes.append(_("estatus: %s") % dict(policy._fields["state"].selection).get(state))
+                notes.append(_("estatus: %s") % dict(policy._fields["portal_status"].selection).get(portal_status))
 
             # asegurados con fecha de nacimiento
             for person in people:
