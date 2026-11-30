@@ -252,6 +252,54 @@ function setupMic(btn) {
     });
 }
 
+// Archivos: cada vez que eliges, se SUMAN a los ya elegidos (sin límite de cantidad); lista con «quitar».
+const MAX_FILE_MB = 15;
+function setupFilePicker(input) {
+    if (typeof DataTransfer === "undefined") {
+        return;
+    }
+    const store = new DataTransfer();
+    const list = document.createElement("ul");
+    list.className = "o_it_filelist";
+    input.insertAdjacentElement("afterend", list);
+    const render = () => {
+        list.innerHTML = "";
+        [...store.files].forEach((file, index) => {
+            const li = document.createElement("li");
+            const big = file.size > MAX_FILE_MB * 1024 * 1024;
+            li.className = big ? "o_it_file_big" : "";
+            li.innerHTML = `<i class="fa fa-file-o" aria-hidden="true"></i><span></span><small></small>
+                <button type="button" class="o_it_x" aria-label="Quitar"><i class="fa fa-times"></i></button>`;
+            li.querySelector("span").textContent = file.name;
+            li.querySelector("small").textContent = big
+                ? `pasa de ${MAX_FILE_MB} MB`
+                : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+            li.querySelector("button").addEventListener("click", () => {
+                store.items.remove(index);
+                input.files = store.files;
+                render();
+            });
+            list.appendChild(li);
+        });
+        if (store.files.length) {
+            const total = document.createElement("li");
+            total.className = "o_it_file_total";
+            total.textContent = `${store.files.length} archivo(s) listo(s). Puedes elegir más y se suman.`;
+            list.appendChild(total);
+        }
+    };
+    input.addEventListener("change", () => {
+        const known = new Set([...store.files].map((f) => `${f.name}|${f.size}`));
+        [...input.files].forEach((file) => {
+            if (!known.has(`${file.name}|${file.size}`)) {
+                store.items.add(file);
+            }
+        });
+        input.files = store.files;
+        render();
+    });
+}
+
 function init() {
     const root = document.querySelector(".o_ins_team");
     if (!root) {
@@ -260,6 +308,7 @@ function init() {
     root.querySelectorAll(".o_it_board[data-block]").forEach(setupBoard);
     root.querySelectorAll(".o_it_policy_search").forEach(setupPolicySearch);
     root.querySelectorAll(".o_it_mic").forEach(setupMic);
+    root.querySelectorAll("input[type='file'][multiple]").forEach(setupFilePicker);
     // Formularios que piden confirmación (p. ej. eliminar un prospecto)
     root.querySelectorAll("form[data-confirm]").forEach((form) =>
         form.addEventListener("submit", (ev) => {

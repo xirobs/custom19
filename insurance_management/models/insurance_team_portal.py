@@ -33,7 +33,6 @@ CLAIM_COLUMNS = [
     ("documents", "Documentos"),
     ("review", "En evaluación"),
     ("authorized", "Autorizado"),
-    ("paid", "Pagado"),
 ]
 BLOCK_MODELS = {
     "portfolio": "insurance.policy",
@@ -557,20 +556,15 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def claim_board(self, scope="mine", mode=None):
         self._check("claim")
-        domain = self._mine_domain("claim", scope) + [
-            "|", ("state", "not in", ["paid", "rejected", "closed"]),
-            ("write_date", ">=", fields.Datetime.now() - relativedelta(days=30)),
-        ]
+        domain = self._mine_domain("claim", scope) + [("state", "in", [k for k, _l in CLAIM_COLUMNS])]
         if mode == "pd":
             domain.append(("claim_type_id.code", "=", "PD"))
         elif mode == "ree":
             domain.append(("claim_type_id.code", "=", "REE"))
         claims = self.env["insurance.claim"].sudo().search(domain, order="occurrence_date desc")
-        columns = CLAIM_COLUMNS + [("rejected", _("Rechazado / cerrado"))]
         out = []
-        for key, label in columns:
-            states = ("rejected", "closed") if key == "rejected" else (key,)
-            out.append((key, label, claims.filtered(lambda c, s=states: c.state in s)))
+        for key, label in CLAIM_COLUMNS:
+            out.append((key, label, claims.filtered(lambda c, k=key: c.state == k)))
         return out
 
     @api.model

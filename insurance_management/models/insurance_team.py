@@ -50,7 +50,14 @@ class InsuranceTeamAssignMixin(models.AbstractModel):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        records._team_subscribe()
+        # mail.thread suscribe al usuario que crea (si es interno) DESPUÉS de este paso y sin revisar
+        # si ya sigue el registro; suscribirlo aquí también duplicaba al seguidor
+        # («un contacto no puede seguir dos veces un mismo tema»).
+        user = self.env.user
+        mail_adds_creator = (not self.env.context.get("mail_create_nosubscribe")
+                             and not self.env.context.get("tracking_disable")
+                             and user.active and not user.share)
+        records._team_subscribe(skip_user=user if mail_adds_creator else None)
         return records
 
     def write(self, vals):
@@ -59,10 +66,11 @@ class InsuranceTeamAssignMixin(models.AbstractModel):
             self._team_subscribe()
         return res
 
-    def _team_subscribe(self):
+    def _team_subscribe(self, skip_user=None):
         for record in self.filtered("team_user_id"):
-            if hasattr(record, "message_subscribe"):
-                record.sudo().message_subscribe(partner_ids=record.team_user_id.partner_id.ids)
+            if not hasattr(record, "message_subscribe") or record.team_user_id == skip_user:
+                continue
+            record.sudo().message_subscribe(partner_ids=record.team_user_id.partner_id.ids)
 
 
 class ResUsers(models.Model):
