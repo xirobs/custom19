@@ -512,6 +512,23 @@ class InsurancePolicyFollowup(models.Model):
 class InsurancePolicyPrincipal(models.Model):
     _inherit = "insurance.policy"
 
+    portal_status = fields.Selection(
+        [("in_force", "En vigor"), ("extended", "Vigor prorrogado"), ("cancelled", "Anulado")],
+        string="Estatus", compute="_compute_portal_status", store=True, readonly=False, index=True,
+        help="Estatus de la póliza como lo muestra la aseguradora.")
+
+    @api.depends("state")
+    def _compute_portal_status(self):
+        for policy in self:
+            if policy.state == "cancelled":
+                policy.portal_status = "cancelled"
+            elif policy.portal_status == "extended" and policy.state != "draft":
+                continue
+            elif policy.state in ("confirmed", "expired", "done"):
+                policy.portal_status = "in_force"
+            elif not policy.portal_status:
+                policy.portal_status = "in_force"
+
     def _insurance_principal_insured(self):
         """Nombre del asegurado titular de la póliza (o el primero de la lista)."""
         self.ensure_one()

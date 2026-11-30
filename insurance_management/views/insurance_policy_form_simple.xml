@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulario de póliza simplificado (pedido de RP Asesores) -->
+    <record id="view_insurance_policy_form_simple" model="ir.ui.view">
+        <field name="name">insurance.policy.form.simple</field>
+        <field name="model">insurance.policy</field>
+        <field name="inherit_id" ref="view_insurance_policy_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <!-- Estatus visible en la ficha, bajo el número de póliza -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    <span class="text-muted">Estatus</span>
+                    <field name="portal_status" widget="badge" class="fs-5"
+                           decoration-success="portal_status == 'in_force'"
+                           decoration-warning="portal_status == 'extended'"
+                           decoration-danger="portal_status == 'cancelled'"/>
+                </div>
+            </xpath>
+            <!-- «Etapa de seguimiento» se reemplaza por «Estatus» -->
+            <field name="lifecycle_stage" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="lifecycle_stage" position="after">
+                <field name="portal_status" string="Estatus" widget="selection_badge"/>
+            </field>
+            <!-- Solo se contrata individual -->
+            <field name="coverage_mode" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="next_growth_date" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="team_user_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <!-- Pestañas -->
+            <xpath expr="//page[@name='members']" position="attributes">
+                <attribute name="string">Asegurados</attribute>
+            </xpath>
+            <xpath expr="//page[@name='coverages']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='features']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='growth']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='cfdi']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='withdrawals']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Notas, primera pestaña -->
+            <xpath expr="//notebook/page[1]" position="before">
+                <xpath expr="//page[@name='notes']" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Estatus también en la lista y en los filtros -->
+    <record id="view_insurance_policy_list_status" model="ir.ui.view">
+        <field name="name">insurance.policy.list.status</field>
+        <field name="model">insurance.policy</field>
+        <field name="inherit_id" ref="view_insurance_policy_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="portal_status" widget="badge" optional="show"
+                       decoration-success="portal_status == 'in_force'"
+                       decoration-warning="portal_status == 'extended'"
+                       decoration-danger="portal_status == 'cancelled'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_insurance_policy_search_status" model="ir.ui.view">
+        <field name="name">insurance.policy.search.status</field>
+        <field name="model">insurance.policy</field>
+        <field name="inherit_id" ref="view_insurance_policy_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="st_in_force" string="En vigor" domain="[('portal_status', '=', 'in_force')]"/>
+                <filter name="st_extended" string="Vigor prorrogado" domain="[('portal_status', '=', 'extended')]"/>
+                <filter name="st_cancelled" string="Anulado" domain="[('portal_status', '=', 'cancelled')]"/>
+                <filter name="group_portal_status" string="Estatus" context="{'group_by': 'portal_status'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

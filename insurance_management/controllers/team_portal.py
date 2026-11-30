@@ -34,12 +34,12 @@ BLOCK_URL["hospital"] = "/equipo/siniestros?modo=pd"
 NAV = [
     ("portfolio", "Mi cartera", "fa-briefcase"),
     ("crm", "CRM", "fa-handshake-o"),
+    ("emission", "Emisiones", "fa-pencil-square-o"),
     ("collection", "Cobranza", "fa-money"),
-    ("renewal", "Renovación", "fa-refresh"),
     ("anniversary", "Aniversario", "fa-gift"),
+    ("renewal", "Renovación", "fa-refresh"),
     ("procedure", "Trámites", "fa-clipboard"),
     ("claim", "Siniestros", "fa-ambulance"),
-    ("emission", "Emisiones", "fa-pencil-square-o"),
     ("hospital", "Hospitalizaciones / Programaciones", "fa-hospital-o"),
 ]
 CLAIM_STATE_LABELS = {

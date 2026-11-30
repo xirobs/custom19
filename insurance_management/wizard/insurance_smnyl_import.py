@@ -267,6 +267,10 @@ class InsuranceSmnylImport(models.TransientModel):
                     notes.append(_("%s dato(s)") % len(filled))
             if state and policy.state != state:
                 policy.write({"state": state})
+            portal_status = ("extended" if "prorrog" in status else "cancelled" if state == "cancelled"
+                             else "in_force" if state == "confirmed" else False)
+            if portal_status and policy.portal_status != portal_status:
+                policy.portal_status = portal_status
                 notes.append(_("estatus: %s") % dict(policy._fields["state"].selection).get(state))
 
             # asegurados con fecha de nacimiento

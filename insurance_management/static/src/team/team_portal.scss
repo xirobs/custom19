@@ -462,20 +462,20 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
     .o_it_tile_go { color: var(--tile-b); opacity: .45; }
     &:hover { background: var(--tile-soft); }
 }
-.o_ins_team .o_it_tile_portfolio   { --tile-a: #4f8df0; --tile-b: #1f5fbf; --tile-soft: #edf4ff; }   // azul: mi cartera
-.o_ins_team .o_it_tile_crm         { --tile-a: #a77bf0; --tile-b: #6a3fd1; --tile-soft: #f3eefd; }   // morado: CRM
-.o_ins_team .o_it_tile_collection  { --tile-a: #34c27a; --tile-b: #128a4f; --tile-soft: #eafaf1; }   // verde: cobranza
-.o_ins_team .o_it_tile_renewal     { --tile-a: #2fd0c0; --tile-b: #0c8f86; --tile-soft: #e6fbf8; }   // turquesa: renovación
-.o_ins_team .o_it_tile_anniversary { --tile-a: #f5a64a; --tile-b: #d6457a; --tile-soft: #fff1f4; }   // naranja-rosa: aniversario
-.o_ins_team .o_it_tile_procedure   { --tile-a: #f3c44a; --tile-b: #c07f00; --tile-soft: #fff8e6; }   // ámbar: trámites
-.o_ins_team .o_it_tile_claim       { --tile-a: #f07167; --tile-b: #c62828; --tile-soft: #fff0ef; }   // rojo: siniestros
-.o_ins_team .o_it_tile_emission    { --tile-a: #6f7bf7; --tile-b: #3b2f96; --tile-soft: #eef0ff; }   // índigo: emisiones
-.o_ins_team .o_it_tile_hospital    { --tile-a: #ff8fb1; --tile-b: #b4245c; --tile-soft: #ffeef4; }   // frambuesa: hospitalizaciones
-// la misma pista de color en las pestañas superiores
+.o_ins_team .o_it_tile_portfolio   { --tile-a: #4f8df0; --tile-b: #1f5fbf; --tile-soft: #edf4ff; }
+.o_ins_team .o_it_tile_crm         { --tile-a: #4f8df0; --tile-b: #1f5fbf; --tile-soft: #edf4ff; }
+.o_ins_team .o_it_tile_collection  { --tile-a: #ffb15c; --tile-b: #e0670b; --tile-soft: #fff3e6; }
+.o_ins_team .o_it_tile_renewal     { --tile-a: #ffb15c; --tile-b: #e0670b; --tile-soft: #fff3e6; }
+.o_ins_team .o_it_tile_anniversary { --tile-a: #ffb15c; --tile-b: #e0670b; --tile-soft: #fff3e6; }
+.o_ins_team .o_it_tile_procedure   { --tile-a: #34c27a; --tile-b: #128a4f; --tile-soft: #eafaf1; }
+.o_ins_team .o_it_tile_claim       { --tile-a: #34c27a; --tile-b: #128a4f; --tile-soft: #eafaf1; }
+.o_ins_team .o_it_tile_emission    { --tile-a: #4f8df0; --tile-b: #1f5fbf; --tile-soft: #edf4ff; }
+.o_ins_team .o_it_tile_hospital    { --tile-a: #34c27a; --tile-b: #128a4f; --tile-soft: #eafaf1; }
+// la misma pista de color en las pestañas superiores: azul (fila 1), naranja (fila 2), verde (fila 3)
 .o_ins_team .o_it_tabs a {
-    .fa-briefcase { color: #1f5fbf; } .fa-handshake-o { color: #6a3fd1; } .fa-money { color: #128a4f; }
-    .fa-refresh { color: #0c8f86; } .fa-gift { color: #d6457a; } .fa-clipboard { color: #c07f00; }
-    .fa-ambulance { color: #c62828; } .fa-pencil-square-o { color: #3b2f96; } .fa-hospital-o { color: #b4245c; }
+    .fa-briefcase, .fa-handshake-o, .fa-pencil-square-o { color: #1f5fbf; }
+    .fa-money, .fa-gift, .fa-refresh { color: #e0670b; }
+    .fa-clipboard, .fa-ambulance, .fa-hospital-o { color: #128a4f; }
     &.active .fa { color: #fff; }
 }
 @media (max-width: 767.98px) {
