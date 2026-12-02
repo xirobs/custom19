@@ -86,6 +86,10 @@
             <t t-foreach="options" t-as="opt">
                 <option t-if="opt[0] != current" t-att-value="opt[0]" t-out="opt[1]"/>
             </t>
+            <t t-if="sortable">
+                <option value="__top">↑ Al principio de esta etapa</option>
+                <option value="__bottom">↓ Al final de esta etapa</option>
+            </t>
         </select>
     </template>
 
@@ -479,6 +483,7 @@
                        t-attf-class="o_it_chip o_it_chip_tag #{'active' if current_tag == tg.id else ''}"><span t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/></a>
                 </div>
             </div>
+            <p class="o_it_hint o_it_drag_hint"><i class="fa fa-arrows"/> Arrastra las fichas para cambiarlas de etapa o acomodarlas en el orden que quieras dentro de la misma etapa.</p>
             <div class="o_it_board" data-block="procedure">
                 <section t-foreach="columns" t-as="col" class="o_it_col" t-att-data-column="col[0]">
                     <header class="o_it_col_head"><span t-out="col[1]"/><b t-out="len(col[2])"/></header>
@@ -486,12 +491,12 @@
                         <article t-foreach="col[2]" t-as="t" t-attf-class="o_it_card #{'o_it_late' if t.is_late else ''}" draggable="true" t-att-data-id="t.id">
                             <a t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_card_link">
                                 <div t-if="t.policy_id" class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="t.policy_id.name"/></div>
-                                <div class="o_it_card_top"><i t-attf-class="fa #{t.type_id.icon or 'fa-file-text-o'}"/> <b t-out="t.display_type_name"/></div>
-                                <div class="o_it_card_meta"><t t-out="t.partner_id.name or 'Sin contratante'"/><t t-if="t.insured_name and t.insured_name != t.partner_id.name"> · Aseg. <t t-out="t.insured_name"/></t></div>
+                                <div class="o_it_card_title"><i t-attf-class="fa #{t.type_id.icon or 'fa-file-text-o'}"/> <b t-out="t.title or t.display_type_name"/></div>
+                                <t t-set="custom_title" t-value="t.title and t.title != t._auto_title()"/>
+                                <div t-if="custom_title or (t.insured_name and t.insured_name != t.partner_id.name)" class="o_it_card_meta"><t t-if="custom_title"><t t-out="t.display_type_name"/> · <t t-out="t.partner_id.name or 'Sin contratante'"/></t><t t-if="t.insured_name and t.insured_name != t.partner_id.name"><t t-if="custom_title"> · </t>Aseg. <t t-out="t.insured_name"/></t></div>
                                 <div t-if="t.tag_ids" class="o_it_tags">
                                     <span t-foreach="t.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
                                 </div>
-                                <div class="o_it_card_meta" t-out="t.name"/>
                                 <div t-if="t.date_deadline" class="o_it_card_meta o_it_due"><i class="fa fa-clock-o"/> <t t-if="t.date_start"><t t-out="t.date_start.strftime('%d/%m')"/> → </t><t t-out="t.date_deadline.strftime('%d/%m')"/></div>
                                 <div t-if="scope == 'all'" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="t.user_id.name"/></div>
                             </a>
@@ -500,6 +505,7 @@
                                 <t t-set="rec_id" t-value="t.id"/>
                                 <t t-set="options" t-value="procedure_states"/>
                                 <t t-set="current" t-value="t.state"/>
+                                <t t-set="sortable" t-value="True"/>
                             </t>
                         </article>
                         <p t-if="not col[2]" class="o_it_col_empty">Nada aquí</p>
@@ -513,7 +519,7 @@
         <t t-call="insurance_management.team_layout">
             <t t-set="p" t-value="proc"/>
             <a t-att-href="('/equipo/tramites/%s' % p.id) if p else '/equipo/tramites'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Volver al trámite' if p else 'Trámites'"/></a>
-            <h1 class="o_it_h1" t-out="('Editar trámite %s' % p.name) if p else 'Nuevo trámite'"/>
+            <h1 class="o_it_h1" t-out="('Editar trámite: %s' % (p.title or p.name)) if p else 'Nuevo trámite'"/>
             <form t-att-action="('/equipo/tramites/%s/editar' % p.id) if p else '/equipo/tramites/nuevo'" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <p class="o_it_pick_title">¿Qué trámite es?</p>
@@ -531,6 +537,11 @@
                 </div>
                 <div class="alert alert-info o_it_req d-none" role="status"><b>Pide al cliente:</b> <span/></div>
                 <div class="o_it_grid">
+                    <div class="o_it_field o_it_wide">
+                        <label for="tr_title">Título</label>
+                        <input id="tr_title" name="title" class="form-control" maxlength="160" t-att-value="p and p.title or ''"
+                               placeholder="De qué trata, ej. «Cambio a pago mensual por domiciliación». Vacío = tipo · contratante"/>
+                    </div>
                     <div class="o_it_field o_it_wide">
                         <label for="tr_policy">Póliza</label>
                         <div class="o_it_combo" data-kind="policy" data-block="procedure"
@@ -587,8 +598,8 @@
             <a href="/equipo/tramites" class="o_it_back"><i class="fa fa-arrow-left"/> Trámites</a>
             <div class="o_it_title_row">
                 <div>
-                    <h1 class="o_it_h1"><i t-attf-class="fa #{proc.type_id.icon or 'fa-file-text-o'}"/> <t t-out="proc.display_type_name"/></h1>
-                    <p class="o_it_hint mb-0"><t t-out="proc.name"/><t t-if="proc.policy_id"> · Póliza <t t-out="proc.policy_id.name"/></t></p>
+                    <h1 class="o_it_h1"><i t-attf-class="fa #{proc.type_id.icon or 'fa-file-text-o'}"/> <t t-out="proc.title or proc.display_type_name"/></h1>
+                    <p class="o_it_hint mb-0"><t t-out="proc.display_type_name"/><t t-if="proc.policy_id"> · Póliza <t t-out="proc.policy_id.name"/></t> · Folio <t t-out="proc.name"/></p>
                     <div t-if="proc.tag_ids" class="o_it_tags mt-1">
                         <span t-foreach="proc.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
                     </div>
@@ -625,7 +636,7 @@
                 <div class="o_it_actions o_it_actions_edit">
                     <a t-att-href="'/equipo/tramites/%s/editar' % proc.id" class="btn o_it_btn_light"><i class="fa fa-pencil"/> Editar</a>
                     <form t-att-action="'/equipo/tramites/%s/eliminar' % proc.id" method="post"
-                          t-att-data-confirm="'¿Eliminar el trámite %s? Se borra con sus notas y documentos y no se puede deshacer.' % proc.name">
+                          t-att-data-confirm="'¿Eliminar el trámite «%s»? Se borra con sus notas y documentos y no se puede deshacer.' % (proc.title or proc.name)">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <button class="btn o_it_btn_danger" type="submit"><i class="fa fa-trash"/> Eliminar</button>
                     </form>
@@ -655,19 +666,29 @@
                 <a href="/equipo/siniestros?modo=pd" t-attf-class="o_it_chip #{'active' if mode == 'pd' else ''}"><i class="fa fa-hospital-o"/> Hospitalizaciones / programaciones</a>
                 <a href="/equipo/siniestros?modo=ree" t-attf-class="o_it_chip #{'active' if mode == 'ree' else ''}"><i class="fa fa-undo"/> Reembolso</a>
             </div>
-            <div class="o_it_board o_it_board_static">
-                <section t-foreach="columns" t-as="col" class="o_it_col">
+            <p class="o_it_hint o_it_drag_hint"><i class="fa fa-arrows"/> Arrastra las fichas para cambiarlas de etapa o acomodarlas en el orden que quieras. Al cargar documentos, la ficha pasa sola a «Documentos».</p>
+            <div class="o_it_board" data-block="claim">
+                <section t-foreach="columns" t-as="col" class="o_it_col" t-att-data-column="col[0]">
                     <header class="o_it_col_head"><span t-out="col[1]"/><b t-out="len(col[2])"/></header>
                     <div class="o_it_col_body">
-                        <a t-foreach="col[2]" t-as="c" t-att-href="'/equipo/siniestros/%s' % c.id" class="o_it_card o_it_card_link">
-                            <div class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="c.policy_id.name"/></div>
-                            <div class="o_it_card_top"><b t-out="c.partner_id.name"/></div>
-                            <div class="o_it_card_meta"><t t-out="c.claim_type_id.name or dict(c._fields['claim_kind'].selection).get(c.claim_kind)"/></div>
-                            <div class="o_it_card_meta"><t t-out="c.name"/> · <t t-out="c.occurrence_date.strftime('%d/%m/%Y')"/></div>
-                            <div t-if="c.claimed_amount" class="o_it_card_meta"><t t-out="money(c.claimed_amount, c.currency_id)"/></div>
-                            <div t-if="c.document_pending_count" class="o_it_card_meta o_it_due"><i class="fa fa-paperclip"/> <t t-out="c.document_pending_count"/> documento(s) pendiente(s)</div>
-                            <div t-if="scope == 'all' and c.team_user_id" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="c.team_user_id.name"/></div>
-                        </a>
+                        <article t-foreach="col[2]" t-as="c" class="o_it_card" draggable="true" t-att-data-id="c.id">
+                            <a t-att-href="'/equipo/siniestros/%s' % c.id" class="o_it_card_link">
+                                <div class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="c.policy_id.name"/></div>
+                                <div class="o_it_card_title"><b t-out="c.title or c.partner_id.name"/></div>
+                                <div t-if="c.title and c.title != c._auto_title()" class="o_it_card_meta"><t t-out="c.claim_type_id.name or dict(c._fields['claim_kind'].selection).get(c.claim_kind)"/> · <t t-out="c.partner_id.name"/></div>
+                                <div class="o_it_card_meta"><i class="fa fa-calendar"/> <t t-out="c.occurrence_date.strftime('%d/%m/%Y')"/><t t-if="c.provider_name"> · <t t-out="c.provider_name"/></t></div>
+                                <div t-if="c.claimed_amount" class="o_it_card_meta"><t t-out="money(c.claimed_amount, c.currency_id)"/></div>
+                                <div t-if="c.document_pending_count" class="o_it_card_meta o_it_due"><i class="fa fa-paperclip"/> <t t-out="c.document_pending_count"/> documento(s) pendiente(s)</div>
+                                <div t-if="scope == 'all' and c.team_user_id" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="c.team_user_id.name"/></div>
+                            </a>
+                            <t t-call="insurance_management.team_move_select">
+                                <t t-set="block" t-value="'claim'"/>
+                                <t t-set="rec_id" t-value="c.id"/>
+                                <t t-set="options" t-value="claim_columns"/>
+                                <t t-set="current" t-value="c.state"/>
+                                <t t-set="sortable" t-value="True"/>
+                            </t>
+                        </article>
                         <p t-if="not col[2]" class="o_it_col_empty">Nada aquí</p>
                     </div>
                 </section>
@@ -677,17 +698,24 @@
 
     <template id="team_claim_new" name="Equipo: nuevo siniestro">
         <t t-call="insurance_management.team_layout">
-            <a href="/equipo/siniestros" class="o_it_back"><i class="fa fa-arrow-left"/> Siniestros</a>
-            <h1 class="o_it_h1">Nuevo siniestro</h1>
-            <form action="/equipo/siniestros/nuevo" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
+            <t t-set="c" t-value="claim"/>
+            <a t-att-href="('/equipo/siniestros/%s' % c.id) if c else '/equipo/siniestros'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Volver al siniestro' if c else 'Siniestros'"/></a>
+            <h1 class="o_it_h1" t-out="('Editar siniestro: %s' % (c.title or c.name)) if c else 'Nuevo siniestro'"/>
+            <form t-att-action="('/equipo/siniestros/%s/editar' % c.id) if c else '/equipo/siniestros/nuevo'" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <div class="o_it_grid">
+                    <div class="o_it_field o_it_wide">
+                        <label for="cl_title">Título</label>
+                        <input id="cl_title" name="title" class="form-control" maxlength="160" t-att-value="c and c.title or ''"
+                               placeholder="De qué trata, ej. «Cirugía de rodilla programada». Vacío = tipo · afectado · diagnóstico"/>
+                    </div>
                     <div class="o_it_field o_it_wide">
                         <label for="cl_policy">Póliza del cliente</label>
                         <div class="o_it_combo" data-kind="policy" data-block="claim" data-required="1" data-fill-phone="#cl_phone">
                             <input id="cl_policy" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false" required="required"
-                                   placeholder="Toca para ver las pólizas o escribe número, contratante o asegurado"/>
-                            <input type="hidden" name="policy_id" class="o_it_combo_id"/>
+                                   placeholder="Toca para ver las pólizas o escribe número, contratante o asegurado"
+                                   t-att-value="c and ('%s · %s' % (c.policy_id.name, c.policy_id.partner_id.name)) or ''"/>
+                            <input type="hidden" name="policy_id" class="o_it_combo_id" t-att-value="c and c.policy_id.id or ''"/>
                             <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
                         </div>
                     </div>
@@ -695,19 +723,19 @@
                         <label for="cl_type">Tipo</label>
                         <select id="cl_type" name="claim_type_id" class="form-select">
                             <t t-foreach="cat['claim_types']" t-as="ct">
-                                <option t-att-value="ct.id" t-att-selected="(mode == 'pd' and ct.code == 'PD') or (mode == 'ree' and ct.code == 'REE') or None" t-out="ct.name"/>
+                                <option t-att-value="ct.id" t-att-selected="(c and ct == c.claim_type_id) or (not c and ((mode == 'pd' and ct.code == 'PD') or (mode == 'ree' and ct.code == 'REE'))) or None" t-out="ct.name"/>
                             </t>
                         </select>
                     </div>
-                    <div class="o_it_field"><label for="cl_date">Fecha del evento</label><input id="cl_date" name="occurrence_date" type="date" class="form-control" t-att-value="today"/></div>
-                    <div class="o_it_field"><label for="cl_diag">Diagnóstico</label><input id="cl_diag" name="diagnosis" class="form-control"/></div>
-                    <div class="o_it_field"><label for="cl_prov">Hospital / médico</label><input id="cl_prov" name="provider_name" class="form-control"/></div>
-                    <div class="o_it_field"><label for="cl_amount">Monto reclamado</label><input id="cl_amount" name="claimed_amount" inputmode="decimal" class="form-control" placeholder="0.00"/></div>
-                    <div class="o_it_field"><label for="cl_phone">Teléfono de contacto</label><input id="cl_phone" name="contact_phone" type="tel" class="form-control"/></div>
-                    <div class="o_it_field o_it_wide"><label for="cl_desc">¿Qué pasó?</label><textarea id="cl_desc" name="description" rows="3" class="form-control"/></div>
-                    <div class="o_it_field o_it_wide"><label for="cl_files">Documentos (facturas, informe médico…)</label><input id="cl_files" type="file" name="files" multiple="multiple" class="form-control"/></div>
+                    <div class="o_it_field"><label for="cl_date">Fecha del evento</label><input id="cl_date" name="occurrence_date" type="date" class="form-control" t-att-value="(c and c.occurrence_date or today).isoformat()"/></div>
+                    <div class="o_it_field"><label for="cl_diag">Diagnóstico</label><input id="cl_diag" name="diagnosis" class="form-control" t-att-value="c and c.diagnosis or ''"/></div>
+                    <div class="o_it_field"><label for="cl_prov">Hospital / médico</label><input id="cl_prov" name="provider_name" class="form-control" t-att-value="c and c.provider_name or ''"/></div>
+                    <div class="o_it_field"><label for="cl_amount">Monto reclamado</label><input id="cl_amount" name="claimed_amount" inputmode="decimal" class="form-control" placeholder="0.00" t-att-value="c and c.claimed_amount or ''"/></div>
+                    <div class="o_it_field"><label for="cl_phone">Teléfono de contacto</label><input id="cl_phone" name="contact_phone" type="tel" class="form-control" t-att-value="c and c.contact_phone or ''"/></div>
+                    <div class="o_it_field o_it_wide"><label for="cl_desc">¿Qué pasó?</label><textarea id="cl_desc" name="description" rows="3" class="form-control" t-out="c and c.description or ''"/></div>
+                    <div class="o_it_field o_it_wide"><label for="cl_files" t-out="'Agregar documentos (facturas, informe médico…)' if c else 'Documentos (facturas, informe médico…)'"/><input id="cl_files" type="file" name="files" multiple="multiple" class="form-control"/></div>
                 </div>
-                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> Registrar siniestro</button>
+                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> <t t-out="'Guardar cambios' if c else 'Registrar siniestro'"/></button>
             </form>
         </t>
     </template>
@@ -717,8 +745,8 @@
             <a href="/equipo/siniestros" class="o_it_back"><i class="fa fa-arrow-left"/> Siniestros</a>
             <div class="o_it_title_row">
                 <div>
-                    <h1 class="o_it_h1" t-out="claim.partner_id.name"/>
-                    <p class="o_it_hint mb-0"><t t-out="claim.name"/><t t-if="claim.claim_type_id"> · <t t-out="claim.claim_type_id.name"/></t> · Póliza <t t-out="claim.policy_id.name"/></p>
+                    <h1 class="o_it_h1" t-out="claim.title or claim.partner_id.name"/>
+                    <p class="o_it_hint mb-0"><t t-out="claim.partner_id.name"/><t t-if="claim.claim_type_id"> · <t t-out="claim.claim_type_id.name"/></t> · Póliza <t t-out="claim.policy_id.name"/> · Folio <t t-out="claim.name"/></p>
                 </div>
                 <span t-attf-class="o_it_badge o_it_badge_#{claim.state}" t-out="claim_states.get(claim.state)"/>
             </div>
@@ -782,6 +810,14 @@
                         <button class="btn o_it_btn_ghost" type="submit">Registrar rechazo</button>
                     </form>
                 </details>
+                <div class="o_it_actions o_it_actions_edit">
+                    <a t-att-href="'/equipo/siniestros/%s/editar' % claim.id" class="btn o_it_btn_light"><i class="fa fa-pencil"/> Editar</a>
+                    <form t-att-action="'/equipo/siniestros/%s/eliminar' % claim.id" method="post"
+                          t-att-data-confirm="'¿Eliminar el siniestro «%s»? Se borra con sus documentos y notas y no se puede deshacer.' % (claim.title or claim.name)">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button class="btn o_it_btn_danger" type="submit"><i class="fa fa-trash"/> Eliminar</button>
+                    </form>
+                </div>
             </section>
 
             <section t-if="claim.document_ids" class="o_it_panel">

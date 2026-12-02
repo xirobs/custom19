@@ -44,51 +44,103 @@ function refreshCounts(board) {
     });
 }
 
-async function moveCard(board, card, column) {
-    const target = board.querySelector(`.o_it_col[data-column="${column}"] .o_it_col_body`);
-    const origin = card.parentElement;
-    if (!target || target === origin) {
-        return;
+function columnIds(body) {
+    return [...body.querySelectorAll(".o_it_card[data-id]")].map((c) => Number(c.dataset.id));
+}
+
+function syncMoveSelect(card, column) {
+    const select = card.querySelector(".o_it_move");
+    if (select) {
+        select.value = "";
+        [...select.options].forEach((opt) => (opt.hidden = opt.value === column));
     }
-    const next = card.nextSibling;
-    target.prepend(card);
+}
+
+// Guarda en el servidor dónde quedó la ficha. Si falla, la regresa a su lugar.
+async function saveCard(board, card, column, { origin, originNext, order, position } = {}) {
     refreshCounts(board);
     card.classList.add("o_it_saving");
-    try {
-        const result = await rpc("/equipo/api/mover", {
-            block: board.dataset.block,
-            record_id: Number(card.dataset.id),
-            column,
-        });
-        if (!result.ok) {
-            origin.insertBefore(card, next);
+    const revert = () => {
+        if (origin) {
+            origin.insertBefore(card, originNext && originNext.parentElement === origin ? originNext : null);
             refreshCounts(board);
+        }
+    };
+    try {
+        const params = { block: board.dataset.block, record_id: Number(card.dataset.id), column };
+        if (order) {
+            params.order = order;
+        }
+        if (position) {
+            params.position = position;
+        }
+        const result = await rpc("/equipo/api/mover", params);
+        if (!result.ok) {
+            revert();
             toast(result.error);
             return;
         }
-        const select = card.querySelector(".o_it_move");
-        if (select) {
-            select.value = "";
-            [...select.options].forEach((opt) => (opt.hidden = opt.value === column));
-        }
-        toast("Listo, se movió.");
+        syncMoveSelect(card, column);
+        toast(origin && origin !== card.parentElement ? "Listo, se movió." : "Listo, quedó en ese lugar.");
     } catch {
-        origin.insertBefore(card, next);
-        refreshCounts(board);
+        revert();
         toast("Sin conexión: no se guardó. Intenta de nuevo.");
     } finally {
         card.classList.remove("o_it_saving");
     }
 }
 
+// «Mover a» (celular): otra etapa, o al principio / final de la misma etapa.
+async function moveCard(board, card, column) {
+    const origin = card.parentElement;
+    const originNext = card.nextSibling;
+    const current = card.closest(".o_it_col").dataset.column;
+    if (column === "__top" || column === "__bottom") {
+        if (column === "__top") {
+            origin.prepend(card);
+        } else {
+            origin.insertBefore(card, origin.querySelector(".o_it_col_empty"));
+        }
+        return saveCard(board, card, current, { origin, originNext, order: columnIds(origin) });
+    }
+    const target = board.querySelector(`.o_it_col[data-column="${column}"] .o_it_col_body`);
+    if (!target || target === origin) {
+        return;
+    }
+    target.prepend(card);
+    return saveCard(board, card, column, { origin, originNext, position: "top" });
+}
+
+// La ficha que queda justo debajo del puntero (para soltar entre dos fichas).
+function cardBelow(body, y) {
+    let best = null;
+    let bestOffset = -Infinity;
+    for (const card of body.querySelectorAll(".o_it_card:not(.o_it_dragging)")) {
+        const box = card.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > bestOffset) {
+            bestOffset = offset;
+            best = card;
+        }
+    }
+    return best;
+}
+
 function setupBoard(board) {
     let dragged = null;
+    let origin = null;
+    let originNext = null;
+    let dropped = false;
+    const sortable = ["procedure", "claim"].includes(board.dataset.block);
     board.addEventListener("dragstart", (ev) => {
         const card = ev.target.closest(".o_it_card[draggable='true']");
         if (!card) {
             return;
         }
         dragged = card;
+        origin = card.parentElement;
+        originNext = card.nextSibling;
+        dropped = false;
         card.classList.add("o_it_dragging");
         ev.dataTransfer.effectAllowed = "move";
         ev.dataTransfer.setData("text/plain", card.dataset.id);
@@ -96,6 +148,11 @@ function setupBoard(board) {
     board.addEventListener("dragend", () => {
         if (dragged) {
             dragged.classList.remove("o_it_dragging");
+            if (!dropped && sortable && origin) {
+                // arrastre cancelado: vuelve a donde estaba
+                origin.insertBefore(dragged, originNext && originNext.parentElement === origin ? originNext : null);
+                refreshCounts(board);
+            }
         }
         dragged = null;
         board.querySelectorAll(".o_it_drop_target").forEach((c) => c.classList.remove("o_it_drop_target"));
@@ -108,6 +165,15 @@ function setupBoard(board) {
         ev.preventDefault();
         board.querySelectorAll(".o_it_drop_target").forEach((c) => c !== col && c.classList.remove("o_it_drop_target"));
         col.classList.add("o_it_drop_target");
+        if (sortable) {
+            // vista previa en vivo: la ficha se acomoda donde va a quedar
+            const body = col.querySelector(".o_it_col_body");
+            const below = cardBelow(body, ev.clientY);
+            const anchor = below || body.querySelector(".o_it_col_empty");
+            if (anchor ? dragged.nextSibling !== anchor || dragged.parentElement !== body : dragged.parentElement !== body) {
+                body.insertBefore(dragged, anchor);
+            }
+        }
     });
     board.addEventListener("drop", (ev) => {
         const col = ev.target.closest(".o_it_col");
@@ -115,8 +181,22 @@ function setupBoard(board) {
             return;
         }
         ev.preventDefault();
+        dropped = true;
         col.classList.remove("o_it_drop_target");
-        moveCard(board, dragged, col.dataset.column);
+        if (!sortable) {
+            const target = col.querySelector(".o_it_col_body");
+            if (target === origin) {
+                return;
+            }
+            target.prepend(dragged);
+            saveCard(board, dragged, col.dataset.column, { origin, originNext });
+            return;
+        }
+        const body = col.querySelector(".o_it_col_body");
+        if (body === origin && dragged.nextSibling === originNext) {
+            return; // quedó igual
+        }
+        saveCard(board, dragged, col.dataset.column, { origin, originNext, order: columnIds(body) });
     });
     board.addEventListener("change", (ev) => {
         const select = ev.target.closest(".o_it_move");

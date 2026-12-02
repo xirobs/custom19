@@ -14,6 +14,7 @@ from odoo.http import content_disposition, request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from ..models.insurance_team_portal import CLAIM_COLUMNS
 from ..models.insurance_team import EMISSION_STAGES, FOLLOWUP_STATES, LOG_CHANNELS, PROCEDURE_STATES
 
 _logger = logging.getLogger(__name__)
@@ -96,6 +97,7 @@ class InsuranceTeamPortal(http.Controller):
             "collection_stages": COLLECTION_STAGE_LABELS,
             "emission_stages": EMISSION_STAGES,
             "procedure_states": PROCEDURE_STATES,
+            "claim_columns": CLAIM_COLUMNS,
             "user": request.env.user,
             "today_label": self._today_label(svc.today()),
         })
@@ -200,9 +202,9 @@ class InsuranceTeamPortal(http.Controller):
             return {"ok": False, "error": _msg(e), "items": []}
 
     @http.route(["/equipo/api/mover"], type="jsonrpc", auth="user")
-    def team_api_move(self, block, record_id, column, **kw):
+    def team_api_move(self, block, record_id, column, order=None, position=None, **kw):
         try:
-            self._svc().move(block, int(record_id), column)
+            self._svc().move(block, int(record_id), column, order=order, position=position)
             return {"ok": True}
         except ERRORS as e:
             return {"ok": False, "error": _msg(e)}
@@ -385,7 +387,7 @@ class InsuranceTeamPortal(http.Controller):
             proc = self._svc().procedure_create(self._post_with_tags(), self._files())
         except ERRORS as e:
             return self._back("/equipo/tramites/nuevo", error=_msg(e))
-        return self._back("/equipo/tramites/%s" % proc.id, ok=_("Trámite %s registrado.") % proc.name)
+        return self._back("/equipo/tramites/%s" % proc.id, ok=_("Trámite registrado: %s") % proc.display_name)
 
     @http.route(["/equipo/tramites/<int:proc_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
     def team_procedure_edit(self, proc_id, **kw):
@@ -449,7 +451,7 @@ class InsuranceTeamPortal(http.Controller):
             return redirect
         svc = self._svc()
         return self._render("insurance_management.team_claim_new", "claim", cat=svc.catalogs(),
-                            policies=svc.policy_choices("claim"), mode=kw.get("modo") or "")
+                            policies=svc.policy_choices("claim"), mode=kw.get("modo") or "", claim=None)
 
     @http.route(["/equipo/siniestros/nuevo"], type="http", auth="user", website=True, methods=["POST"])
     def team_claim_create(self, **post):
@@ -459,7 +461,36 @@ class InsuranceTeamPortal(http.Controller):
             claim = self._svc().claim_create(post, self._files())
         except ERRORS as e:
             return self._back("/equipo/siniestros/nuevo", error=_msg(e))
-        return self._back("/equipo/siniestros/%s" % claim.id, ok=_("Siniestro %s registrado.") % claim.name)
+        return self._back("/equipo/siniestros/%s" % claim.id, ok=_("Siniestro registrado: %s") % claim.display_name)
+
+    @http.route(["/equipo/siniestros/<int:claim_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
+    def team_claim_edit(self, claim_id, **kw):
+        if redirect := self._guard("claim"):
+            return redirect
+        svc = self._svc()
+        try:
+            claim = svc._record("claim", claim_id)
+        except ERRORS:
+            return request.redirect("/equipo/siniestros")
+        return self._render("insurance_management.team_claim_new", "claim", cat=svc.catalogs(),
+                            claim=claim, mode="")
+
+    @http.route(["/equipo/siniestros/<int:claim_id>/editar"], type="http", auth="user", website=True, methods=["POST"])
+    def team_claim_save(self, claim_id, **post):
+        url = "/equipo/siniestros/%s" % claim_id
+        try:
+            self._svc().claim_update(claim_id, post, self._files())
+        except ERRORS as e:
+            return self._back(url + "/editar", error=_msg(e))
+        return self._back(url, ok=_("Siniestro actualizado."))
+
+    @http.route(["/equipo/siniestros/<int:claim_id>/eliminar"], type="http", auth="user", website=True, methods=["POST"])
+    def team_claim_delete(self, claim_id, **post):
+        try:
+            name = self._svc().claim_delete(claim_id)
+        except ERRORS as e:
+            return self._back("/equipo/siniestros/%s" % claim_id, error=_msg(e))
+        return self._back("/equipo/siniestros", ok=_("Siniestro eliminado: %s") % name)
 
     @http.route(["/equipo/siniestros/<int:claim_id>"], type="http", auth="user", website=True)
     def team_claim(self, claim_id, **kw):

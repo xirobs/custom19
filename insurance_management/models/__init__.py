@@ -30,3 +30,4 @@ from . import insurance_team_portal
 from . import insurance_brand
 from . import insurance_request
 from . import insurance_collection_board
+from . import insurance_board_order

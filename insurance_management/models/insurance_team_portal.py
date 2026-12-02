@@ -529,6 +529,7 @@ class InsuranceTeamPortal(models.AbstractModel):
             "date_start": post.get("date_start") or fields.Date.context_today(self),
             "date_deadline": post.get("date_deadline") or False,
             "tag_ids": [(6, 0, self._procedure_tags(post).ids)],
+            "title": " ".join((post.get("title") or "").split())[:160] or False,
         }
         if not policy and (post.get("client") or "").strip():
             vals["partner_id"] = self._find_or_create_partner(post.get("client"), post.get("phone")).id
@@ -594,19 +595,17 @@ class InsuranceTeamPortal(models.AbstractModel):
             domain.append(("claim_type_id.code", "=", "PD"))
         elif mode == "ree":
             domain.append(("claim_type_id.code", "=", "REE"))
-        claims = self.env["insurance.claim"].sudo().search(domain, order="occurrence_date desc")
+        claims = self.env["insurance.claim"].sudo().search(domain)
         out = []
         for key, label in CLAIM_COLUMNS:
             out.append((key, label, claims.filtered(lambda c, k=key: c.state == k)))
         return out
 
-    @api.model
-    def claim_create(self, post, files=None):
-        self._check("claim")
-        policy = self.env["insurance.policy"].sudo().browse(self._int(post.get("policy_id")) or [])
+    def _claim_vals(self, post):
+        policy = self.env["insurance.policy"].sudo().browse(self._int(post.get("policy_id")) or []).exists()
         if not policy:
             raise UserError(_("Elige la póliza del cliente."))
-        claim_type = self.env["insurance.claim.type"].sudo().browse(self._int(post.get("claim_type_id")) or [])
+        claim_type = self.env["insurance.claim.type"].sudo().browse(self._int(post.get("claim_type_id")) or []).exists()
         vals = {
             "policy_id": policy.id,
             "partner_id": policy.partner_id.id,
@@ -617,12 +616,19 @@ class InsuranceTeamPortal(models.AbstractModel):
             "contact_phone": post.get("contact_phone") or policy.partner_id._insurance_phone() or False,
             "claimed_amount": self._float(post.get("claimed_amount")),
             "description": post.get("description") or False,
-            "team_user_id": self._user().id,
+            "title": " ".join((post.get("title") or "").split())[:160] or False,
         }
-        if self._user().share:
-            vals["user_id"] = False
         if claim_type and claim_type.claim_kind:
             vals["claim_kind"] = claim_type.claim_kind
+        return vals
+
+    @api.model
+    def claim_create(self, post, files=None):
+        self._check("claim")
+        vals = self._claim_vals(post)
+        vals["team_user_id"] = self._user().id
+        if self._user().share:
+            vals["user_id"] = False
         claim = self.env["insurance.claim"].sudo().create(
             {k: v for k, v in vals.items() if v is not False or k == "user_id"})
         attachments = self._attachments(claim, files)
@@ -630,6 +636,28 @@ class InsuranceTeamPortal(models.AbstractModel):
             claim.message_post(body=_("Documentos recibidos"), attachment_ids=attachments.ids,
                                author_id=self._author().id, subtype_xmlid="mail.mt_note")
         return claim
+
+    @api.model
+    def claim_update(self, claim_id, post, files=None):
+        claim = self._record("claim", claim_id)
+        vals = self._claim_vals(post)
+        if vals["policy_id"] != claim.policy_id.id and claim.consumed:
+            raise UserError(_("Este siniestro ya descontó cobertura de su póliza: no se puede cambiar de póliza."))
+        claim.write(vals)
+        attachments = self._attachments(claim, files)
+        claim.message_post(body=_("Siniestro editado por %s.") % self._user().name,
+                           attachment_ids=attachments.ids if attachments else [],
+                           author_id=self._author().id, subtype_xmlid="mail.mt_note")
+        return claim
+
+    @api.model
+    def claim_delete(self, claim_id):
+        claim = self._record("claim", claim_id)
+        name = claim.display_name
+        if claim.consumed:
+            claim._reverse_coverage_consumption()
+        claim.unlink()
+        return name
 
     @api.model
     def claim_action(self, claim_id, action, post=None):
@@ -1261,14 +1289,40 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     # ------------------------------------------------------------------ mover (arrastrar y soltar)
     @api.model
-    def move(self, block, record_id, column):
+    def move(self, block, record_id, column, order=None, position=None):
         if block == "emission":
             return self.emission_move(record_id, column)
-        if block == "procedure":
-            return self.procedure_move(record_id, column)
         if block == "crm":
             return self.crm_move(record_id, column)
-        raise UserError(_("Aquí no se puede arrastrar."))
+        if block not in ("procedure", "claim"):
+            raise UserError(_("Aquí no se puede arrastrar."))
+        record = self._record(block, record_id)
+        if column and column != record.state:
+            if block == "procedure":
+                self.procedure_move(record_id, column)
+            else:
+                self.claim_move(record_id, column)
+        if order:
+            ids = [int(x) for x in order if str(x).isdigit()]
+            allowed = record.search([("id", "in", ids)] + self._mine_domain(block, "all"))
+            allowed.filtered(lambda r: r.state == record.state).insurance_resequence(ids)
+        else:
+            record.insurance_place("bottom" if position == "bottom" else "top")
+        return record
+
+    @api.model
+    def claim_move(self, claim_id, state):
+        claim = self._record("claim", claim_id)
+        if state not in dict(CLAIM_COLUMNS):
+            raise UserError(_("Estado no válido."))
+        try:
+            claim.insurance_board_move(state)
+        except UserError as e:
+            if state == "authorized":
+                raise UserError(_("Para pasarlo a «Autorizado» abre el siniestro y registra la cobertura y el "
+                                  "monto autorizado (%s)") % e.args[0]) from e
+            raise
+        return claim
 
     # ------------------------------------------------------------------ cobranza por ramo (especificación RP)
     @api.model

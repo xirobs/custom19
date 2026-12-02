@@ -9,7 +9,9 @@
                   decoration-warning="state in ('documents', 'review')"
                   decoration-success="state in ('authorized', 'paid')"
                   decoration-danger="state == 'rejected'">
-                <field name="name"/>
+                <field name="sequence" widget="handle"/>
+                <field name="title"/>
+                <field name="name" optional="hide"/>
                 <field name="policy_id"/>
                 <field name="partner_id"/>
                 <field name="member_id"/>
@@ -63,8 +65,8 @@
                         </button>
                     </div>
                     <div class="oe_title">
-                        <label for="name"/>
-                        <h1><field name="name" readonly="1"/></h1>
+                        <h1><field name="title" placeholder="De qué trata (vacío = tipo · afectado · diagnóstico)"/></h1>
+                        <div class="text-muted">Folio <field name="name" readonly="1" class="d-inline"/></div>
                     </div>
                     <group>
                         <group string="Cliente y póliza">
@@ -142,6 +144,7 @@
         <field name="arch" type="xml">
             <kanban default_group_by="state" class="o_kanban_small_column">
                 <field name="name"/>
+                <field name="sequence"/>
                 <field name="partner_id"/>
                 <field name="policy_id"/>
                 <field name="claimed_amount"/>
@@ -150,9 +153,10 @@
                     <t t-name="card">
                         <div class="d-flex flex-column gap-1">
                             <div class="d-flex justify-content-between gap-2">
-                                <strong><field name="claim_type_id"/></strong>
+                                <strong><field name="title"/></strong>
                                 <field name="policy_number" class="fw-bold text-primary text-nowrap"/>
                             </div>
+                            <span class="text-muted small"><field name="claim_type_id"/></span>
                             <span><field name="partner_id"/></span>
                             <span><field name="claimed_amount" widget="monetary"/></span>
                         </div>
@@ -222,7 +226,7 @@
         <field name="model">insurance.claim</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
+                <field name="name" string="Título o folio" filter_domain="['|', ('title', 'ilike', self), ('name', 'ilike', self)]"/>
                 <field name="policy_id"/>
                 <field name="partner_id"/>
                 <field name="member_id"/>
