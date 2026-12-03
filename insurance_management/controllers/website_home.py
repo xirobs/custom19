@@ -14,6 +14,7 @@ import re
 from odoo import _, http
 from odoo.http import request
 from odoo.addons.web.controllers.home import Home
+from odoo.addons.web.controllers.webmanifest import WebManifest
 
 _logger = logging.getLogger(__name__)
 
@@ -70,7 +71,7 @@ class ViveSeguroSite(http.Controller):
             "wa_url": ("https://wa.me/%s?text=%s" % (digits, "Hola,%20me%20interesa%20información%20sobre%20un%20seguro"))
             if digits else False,
             "interests": INTERESTS,
-            "x_icon": "/insurance_management/static/description/icon.png",
+            "x_icon": "/insurance_management/static/img/favicon_64.png",
             "sent": False,
             "error": False,
         }
@@ -125,3 +126,42 @@ class ViveSeguroSite(http.Controller):
                                        form=post)
             return request.render("insurance_management.vs_landing", values)
         return request.redirect("/vive-seguro?enviado=1#contacto")
+
+
+APP_ICONS = [
+    {"src": "/insurance_management/static/img/app_icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/insurance_management/static/img/app_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/insurance_management/static/img/app_icon_maskable_512.png", "sizes": "512x512", "type": "image/png",
+     "purpose": "maskable"},
+]
+
+
+class ViveSeguroManifest(WebManifest):
+    """La app instalable (celular o computadora) usa el ícono y el nombre de Vive Seguro."""
+
+    def _get_webmanifest(self):
+        manifest = super()._get_webmanifest()
+        manifest.update({
+            "icons": APP_ICONS,
+            "background_color": "#3b2f96",
+            "theme_color": "#3b2f96",
+        })
+        return manifest
+
+    @http.route("/vive-seguro/manifest.webmanifest", type="http", auth="public", methods=["GET"], readonly=True)
+    def vive_seguro_manifest(self):
+        """App del equipo (portal): se abre directo en /equipo."""
+        name = request.env["ir.config_parameter"].sudo().get_param("web.web_app_name") or "Vive Seguro"
+        manifest = {
+            "name": name,
+            "short_name": "Vive Seguro",
+            "id": "/equipo",
+            "start_url": "/equipo",
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#3b2f96",
+            "theme_color": "#3b2f96",
+            "icons": APP_ICONS,
+            "prefer_related_applications": False,
+        }
+        return request.make_json_response(manifest, {"Content-Type": "application/manifest+json"})

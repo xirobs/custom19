@@ -22,7 +22,7 @@ class InsuranceAgency(models.Model):
              "de todos sus compañeros de la empresa.")
     member_ids = fields.One2many("res.users", "ins_agency_id", string="Integrantes",
                                  context={"active_test": False})
-    member_count = fields.Integer(string="Integrantes", compute="_compute_member_count")
+    member_count = fields.Integer(string="N.º de integrantes", compute="_compute_member_count")
     note = fields.Text(string="Notas")
 
     _name_unique = models.Constraint("UNIQUE(name)", "Ya existe una empresa con ese nombre.")

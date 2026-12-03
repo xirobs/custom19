@@ -41,6 +41,9 @@
                 <filter name="open" string="Abiertos" domain="[('state', 'not in', ['done', 'cancelled'])]"/>
                 <filter name="late" string="Atrasados" domain="[('is_late', '=', True)]"/>
                 <separator/>
+                <filter name="not_rehab" string="Trámites" domain="[('is_rehab', '=', False)]"/>
+                <filter name="rehab" string="Rehabilitaciones" domain="[('is_rehab', '=', True)]"/>
+                <separator/>
                 <filter name="group_type" string="Trámite" context="{'group_by': 'type_id'}"/>
                 <filter name="group_tag" string="Etiqueta" context="{'group_by': 'tag_ids'}"/>
                 <filter name="group_user" string="Asignado a" context="{'group_by': 'user_id'}"/>
@@ -122,7 +125,7 @@
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <h1><field name="title" placeholder="De qué trata (vacío = tipo · contratante)"/></h1>
+                        <h1><field name="title" readonly="1"/></h1>
                         <div class="text-muted">Folio <field name="name" readonly="1" class="d-inline"/></div>
                     </div>
                     <group>
@@ -131,6 +134,7 @@
                             <field name="is_other" invisible="1"/>
                             <field name="other_name" invisible="not is_other" required="is_other"/>
                             <field name="policy_id"/>
+                            <field name="manual_policy_number" invisible="policy_id" placeholder="Póliza de otra aseguradora"/>
                             <field name="partner_id"/>
                             <field name="insured_name"/>
                             <field name="insurer_folio"/>
@@ -161,12 +165,23 @@
         <field name="name">Trámites</field>
         <field name="res_model">insurance.procedure</field>
         <field name="view_mode">kanban,list,form</field>
-        <field name="context">{'search_default_open': 1}</field>
+        <field name="context">{'search_default_open': 1, 'search_default_not_rehab': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Registra el primer trámite</p>
-            <p>Cambio de tarjeta o beneficiarios, envío de documentos, actualización de datos, vencimientos,
-               rehabilitaciones, cambio de domicilio y beneficio de maternidad. Asígnalo a alguien del equipo
-               y lo verá en su portal.</p>
+            <p>Cambio de tarjeta o beneficiarios, envío de documentos, actualización de datos y cambio de domicilio.
+               Asígnalo a alguien del equipo y lo verá en su portal.</p>
+        </field>
+    </record>
+
+    <record id="action_insurance_rehab" model="ir.actions.act_window">
+        <field name="name">Rehabilitaciones</field>
+        <field name="res_model">insurance.procedure</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_rehab', '=', True)]</field>
+        <field name="context" eval="{'search_default_open': 1, 'default_type_id': ref('insurance_management.procedure_type_rehab')}"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra la primera rehabilitación</p>
+            <p>Es el mismo registro que se ve en Trámites y en Cobranza (portal del equipo).</p>
         </field>
     </record>
 
@@ -352,6 +367,8 @@
               parent="menu_insurance_policy_root" action="action_insurance_emission" sequence="12"/>
     <menuitem id="menu_insurance_procedures" name="Trámites"
               parent="menu_insurance_root" action="action_insurance_procedure" sequence="28"/>
+    <menuitem id="menu_insurance_rehab" name="Rehabilitaciones"
+              parent="menu_insurance_collection_root" action="action_insurance_rehab" sequence="40"/>
     <menuitem id="menu_insurance_procedure_type" name="Tipos de trámite"
               parent="menu_insurance_config" action="action_insurance_procedure_type" sequence="52"/>
 

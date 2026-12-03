@@ -43,6 +43,7 @@
             <field name="requirements">Dato a corregir (nombre, RFC, correo, teléfono…) y el documento que lo respalda.</field>
         </record>
         <record id="procedure_type_maturity" model="insurance.procedure.type">
+            <field name="active" eval="False"/>
             <field name="name">Trámite de vencimiento</field>
             <field name="code">VEN</field>
             <field name="sequence">50</field>
@@ -53,6 +54,7 @@
         <record id="procedure_type_rehab" model="insurance.procedure.type">
             <field name="name">Rehabilitación</field>
             <field name="code">REH</field>
+            <field name="is_rehab" eval="True"/>
             <field name="sequence">60</field>
             <field name="days">10</field>
             <field name="icon">fa-refresh</field>
@@ -67,6 +69,7 @@
             <field name="requirements">Comprobante de domicilio reciente y formato de cambio de datos firmado.</field>
         </record>
         <record id="procedure_type_maternity" model="insurance.procedure.type">
+            <field name="active" eval="False"/>
             <field name="name">Beneficio de maternidad</field>
             <field name="code">MAT</field>
             <field name="sequence">80</field>

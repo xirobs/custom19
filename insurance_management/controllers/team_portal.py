@@ -6,7 +6,8 @@ computadora. La lógica y los permisos viven en el modelo ``insurance.team.porta
 """
 
 import logging
-from urllib.parse import urlencode
+import re
+from urllib.parse import quote, urlencode
 
 from odoo import _, http
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
@@ -14,7 +15,7 @@ from odoo.http import content_disposition, request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from ..models.insurance_team_portal import CLAIM_COLUMNS
+from ..models.insurance_team_portal import CLAIM_COLUMNS, REHAB_COLUMNS
 from ..models.insurance_team import EMISSION_STAGES, FOLLOWUP_STATES, LOG_CHANNELS, PROCEDURE_STATES
 
 _logger = logging.getLogger(__name__)
@@ -33,6 +34,8 @@ BLOCK_URL = {v: "/equipo/" + k for k, v in SLUGS.items()}
 # Hospitalizaciones / programaciones: siniestros de pago directo o programación de cirugía
 BLOCK_URL["hospital"] = "/equipo/siniestros?modo=pd"
 BLOCK_URL["stats"] = "/equipo/estadisticas"
+BLOCK_URL["messages"] = "/equipo/mensajes"
+BLOCK_URL["firstyear"] = "/equipo/primer-ano"
 NAV = [
     ("portfolio", "Mi cartera", "fa-briefcase"),
     ("crm", "CRM", "fa-handshake-o"),
@@ -44,6 +47,8 @@ NAV = [
     ("claim", "Siniestros", "fa-ambulance"),
     ("hospital", "Hospitalizaciones / Programaciones", "fa-hospital-o"),
     ("stats", "Estadísticas", "fa-bar-chart"),
+    ("firstyear", "Primer año", "fa-rocket"),
+    ("messages", "Mensajes", "fa-bullhorn"),
 ]
 CLAIM_STATE_LABELS = {
     "draft": "Aviso", "documents": "Documentos", "review": "En evaluación", "authorized": "Autorizado",
@@ -83,6 +88,8 @@ class InsuranceTeamPortal(http.Controller):
         blocks = dict(svc.blocks())
         blocks["hospital"] = blocks.get("claim")
         blocks["stats"] = True
+        blocks["messages"] = request.env.user._ins_portal_can("messages")
+        blocks["firstyear"] = request.env.user._ins_portal_can("messages")
         base.update({
             "page_name": "insurance_team",
             "team_page": page,
@@ -103,6 +110,7 @@ class InsuranceTeamPortal(http.Controller):
             "emission_stages": EMISSION_STAGES,
             "procedure_states": PROCEDURE_STATES,
             "claim_columns": CLAIM_COLUMNS,
+            "rehab_states": REHAB_COLUMNS,
             "user": request.env.user,
             "today_label": self._today_label(svc.today()),
         })
@@ -160,6 +168,86 @@ class InsuranceTeamPortal(http.Controller):
         # La portada muestra lo del equipo (o de la empresa) por defecto; «Lo mío» con ?ver=mio
         return self._render("insurance_management.team_home", "home", dash=svc.home(self._scope(svc)),
                             **self._log_values())
+
+    # ------------------------------------------------------------------ pólizas de primer año
+    @http.route(["/equipo/primer-ano"], type="http", auth="user", website=True)
+    def team_firstyear(self, sec="gmm", mes=None, modo="acum", prod=None, luz=None, kpi=None, **kw):
+        if redirect := self._guard("messages"):
+            return redirect
+        svc = self._svc()
+        data = svc.firstyear(self._scope(svc), sec, mes, "mes" if modo == "mes" else "acum", prod or None,
+                             luz or None, kpi or None)
+        params = {"sec": data["section"], "mes": data["start"].strftime("%Y-%m"), "modo": data["mode"]}
+        if prod:
+            params["prod"] = prod
+        if request.params.get("ver") == "mio":
+            params["ver"] = "mio"
+        return self._render("insurance_management.team_firstyear", "firstyear", fy=data,
+                            fy_q=lambda **upd: "/equipo/primer-ano?" + urlencode(
+                                {k: v for k, v in dict(params, **upd).items() if v}),
+                            can_pay=request.env.user._ins_portal_can("collection"),
+                            can_portfolio=request.env.user._ins_portal_can("portfolio"))
+
+    # ------------------------------------------------------------------ mensajes masivos
+    MESSAGE_FILTERS = ("ramo", "producto", "estatus", "q")
+
+    @http.route(["/equipo/mensajes"], type="http", auth="user", website=True, methods=["GET"])
+    def team_messages(self, canal="correo", **kw):
+        if redirect := self._guard("messages"):
+            return redirect
+        svc = self._svc()
+        filters = {k: kw.get(k) for k in self.MESSAGE_FILTERS if kw.get(k)}
+        for key in ("ramo", "producto"):
+            if filters.get(key) and not str(filters[key]).isdigit():
+                filters.pop(key)
+        rows = svc.message_audience(self._scope(svc), filters)
+        return self._render("insurance_management.team_messages", "messages", rows=rows, filters=filters,
+                            mcat=svc.message_catalogs(), history=svc.message_history(), canal=canal,
+                            mail_ready=svc.message_mail_ready(),
+                            filter_q=urlencode({k: v for k, v in filters.items()}))
+
+    @http.route(["/equipo/mensajes/preparar"], type="http", auth="user", website=True, methods=["POST"])
+    def team_message_prepare(self, **post):
+        if redirect := self._guard("messages"):
+            return redirect
+        post = dict(post)
+        post["partner_ids"] = request.httprequest.form.getlist("partner_ids")
+        svc = self._svc()
+        try:
+            msg = svc.message_create(self._scope(svc), post, self._files())
+        except ERRORS as e:
+            back = {k: post.get(k) for k in self.MESSAGE_FILTERS if post.get(k)}
+            return self._back("/equipo/mensajes", error=_msg(e), **back)
+        return request.redirect("/equipo/mensajes/%s" % msg.id)
+
+    @http.route(["/equipo/mensajes/<int:msg_id>"], type="http", auth="user", website=True, methods=["GET"])
+    def team_message(self, msg_id, **kw):
+        if redirect := self._guard("messages"):
+            return redirect
+        svc = self._svc()
+        try:
+            msg = svc.message_get(msg_id)
+        except ERRORS:
+            return request.redirect("/equipo/mensajes")
+        first = msg.partner_ids[:1]
+        return self._render("insurance_management.team_message", "messages", msg=msg,
+                            preview=msg._render_for(first) if first else msg.body_html,
+                            mail_ready=svc.message_mail_ready())
+
+    @http.route(["/equipo/mensajes/<int:msg_id>/<string:op>"], type="http", auth="user", website=True, methods=["POST"])
+    def team_message_op(self, msg_id, op, **post):
+        svc = self._svc()
+        try:
+            if op == "enviar":
+                msg = svc.message_send(msg_id)
+                return self._back("/equipo/mensajes/%s" % msg_id,
+                                  ok=_("Listo: %s correos en camino, uno por cliente.") % len(msg.partner_ids))
+            if op == "descartar":
+                svc.message_discard(msg_id)
+                return self._back("/equipo/mensajes", ok=_("Borrador descartado."))
+        except ERRORS as e:
+            return self._back("/equipo/mensajes/%s" % msg_id, error=_msg(e))
+        raise request.not_found()
 
     # ------------------------------------------------------------------ estadísticas
     @http.route(["/equipo/estadisticas"], type="http", auth="user", website=True)
@@ -240,8 +328,34 @@ class InsuranceTeamPortal(http.Controller):
             return self._back(url, error=_msg(e))
         return self._back(url, ok=_("Nota guardada."))
 
-    @http.route(["/equipo/archivo/<string:slug>/<int:record_id>/<int:attachment_id>"], type="http", auth="user")
-    def team_file(self, slug, record_id, attachment_id, **kw):
+    @http.route(["/equipo/ver"], type="http", auth="user", website=True)
+    def team_viewer(self, u=None, volver=None, **kw):
+        """Visor de documentos con barra de «Regresar» siempre visible (pensado para el celular).
+
+        Solo abre archivos del propio portal: adjuntos (/equipo/archivo/…) y PDFs (/equipo/pdf/…).
+        """
+        url = (u or "").strip()
+        if not re.match(r"^/equipo/(archivo/[a-z]+/\d+/\d+|pdf/[a-z]+/\d+)$", url):
+            raise request.not_found()
+        name, kind = _("Documento"), "pdf"
+        match = re.match(r"^/equipo/archivo/([a-z]+)/(\d+)/(\d+)$", url)
+        if match:
+            attachment = self._team_attachment(match.group(1), int(match.group(2)), int(match.group(3)))
+            name = attachment.name or name
+            mime = attachment.mimetype or ""
+            kind = "pdf" if mime == "application/pdf" else ("image" if mime.startswith("image/") else "file")
+        else:
+            name = {"emisiones": _("Resumen de póliza"), "cartera": _("Resumen de póliza"),
+                    "siniestros": _("Seguimiento del siniestro"), "cobranza": _("Comprobante de pago")}.get(
+                url.split("/")[3], name)
+        back = volver if volver and volver.startswith("/equipo") and "//" not in volver else "/equipo"
+        html = request.env["ir.qweb"]._render("insurance_management.team_viewer", {
+            "file_url": url, "name": name, "kind": kind, "back": back,
+            "pdfjs": "/web/static/lib/pdfjs/web/viewer.html?file=%s" % quote(url, safe=""),
+        })
+        return request.make_response("<!DOCTYPE html>\n" + html, headers=[("Content-Type", "text/html; charset=utf-8")])
+
+    def _team_attachment(self, slug, record_id, attachment_id):
         block = SLUGS.get(slug)
         try:
             record = self._svc()._record(block, record_id)
@@ -258,7 +372,12 @@ class InsuranceTeamPortal(http.Controller):
         )
         if not allowed:
             raise request.not_found()
-        return request.env["ir.binary"]._get_stream_from(attachment).get_response(as_attachment=False)
+        return attachment
+
+    @http.route(["/equipo/archivo/<string:slug>/<int:record_id>/<int:attachment_id>"], type="http", auth="user")
+    def team_file(self, slug, record_id, attachment_id, **kw):
+        attachment = self._team_attachment(slug, record_id, attachment_id)
+        return request.env["ir.binary"]._get_stream_from(attachment).get_response(as_attachment=bool(kw.get("descargar")))
 
     @http.route(["/equipo/pdf/<string:slug>/<int:record_id>"], type="http", auth="user")
     def team_pdf(self, slug, record_id, **kw):
@@ -384,34 +503,47 @@ class InsuranceTeamPortal(http.Controller):
         tag_id = int(etiqueta) if etiqueta and etiqueta.isdigit() else 0
         return self._render("insurance_management.team_procedures", "procedure",
                             columns=svc.procedure_board(self._scope(), type_id or None, tag_id or None),
+                            rehab_columns=svc.rehab_board(self._scope(), tag_id or None),
                             cat=svc.catalogs(), current_type=type_id, current_tag=tag_id)
 
-    def _procedure_form(self, proc=None, values=None):
+    @staticmethod
+    def _proc_page(proc=None, rehab=False):
+        """Pestaña marcada: quien solo tiene Cobranza ve las rehabilitaciones dentro de Cobranza."""
+        if (rehab or (proc and proc.is_rehab)) and not request.env.user._ins_portal_can("procedure"):
+            return "collection"
+        return "procedure"
+
+    def _procedure_form(self, proc=None, values=None, rehab=False):
         svc = self._svc()
         tipo = request.params.get("tipo")
-        return self._render("insurance_management.team_procedure_new", "procedure", cat=svc.catalogs(),
-                            policies=svc.policy_choices("procedure"), proc=proc, form=values or {},
-                            current_type=(proc.type_id.id if proc else (int(tipo) if tipo and tipo.isdigit() else 0)))
+        rehab = rehab or bool(proc and proc.is_rehab)
+        current_type = proc.type_id.id if proc else (int(tipo) if tipo and tipo.isdigit() else 0)
+        if rehab and not proc:
+            current_type = svc.rehab_type().id
+        return self._render("insurance_management.team_procedure_new", self._proc_page(proc, rehab),
+                            cat=svc.catalogs(), policies=[], proc=proc, form=values or {},
+                            current_type=current_type, rehab=rehab)
 
     @http.route(["/equipo/tramites/nuevo"], type="http", auth="user", website=True, methods=["GET"])
-    def team_procedure_new(self, **kw):
-        if redirect := self._guard("procedure"):
+    def team_procedure_new(self, rehab=None, **kw):
+        if redirect := self._guard("rehab" if rehab else "procedure"):
             return redirect
-        return self._procedure_form()
+        return self._procedure_form(rehab=bool(rehab))
 
     @http.route(["/equipo/tramites/nuevo"], type="http", auth="user", website=True, methods=["POST"])
     def team_procedure_create(self, **post):
-        if redirect := self._guard("procedure"):
+        if redirect := self._guard("rehab"):
             return redirect
         try:
             proc = self._svc().procedure_create(self._post_with_tags(), self._files())
         except ERRORS as e:
-            return self._back("/equipo/tramites/nuevo", error=_msg(e))
-        return self._back("/equipo/tramites/%s" % proc.id, ok=_("Trámite registrado: %s") % proc.display_name)
+            return self._back("/equipo/tramites/nuevo" + ("?rehab=1" if post.get("rehab") else ""), error=_msg(e))
+        msg = _("Rehabilitación registrada: %s") if proc.is_rehab else _("Trámite registrado: %s")
+        return self._back("/equipo/tramites/%s" % proc.id, ok=msg % "%s · %s" % (proc.display_name, proc.policy_number or proc.partner_id.name or ""))
 
     @http.route(["/equipo/tramites/<int:proc_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
     def team_procedure_edit(self, proc_id, **kw):
-        if redirect := self._guard("procedure"):
+        if redirect := self._guard("rehab"):
             return redirect
         try:
             proc = self._svc()._record("procedure", proc_id)
@@ -434,17 +566,18 @@ class InsuranceTeamPortal(http.Controller):
             name = self._svc().procedure_delete(proc_id)
         except ERRORS as e:
             return self._back("/equipo/tramites/%s" % proc_id, error=_msg(e))
-        return self._back("/equipo/tramites", ok=_("Trámite eliminado: %s") % name)
+        home = "/equipo/tramites" if request.env.user._ins_portal_can("procedure") else "/equipo/cobranza"
+        return self._back(home, ok=_("Eliminado: %s") % name)
 
     @http.route(["/equipo/tramites/<int:proc_id>"], type="http", auth="user", website=True)
     def team_procedure(self, proc_id, **kw):
-        if redirect := self._guard("procedure"):
+        if redirect := self._guard("rehab"):
             return redirect
         try:
             proc = self._svc()._record("procedure", proc_id)
         except ERRORS:
-            return request.redirect("/equipo/tramites")
-        return self._render("insurance_management.team_procedure", "procedure", proc=proc,
+            return request.redirect("/equipo/tramites" if request.env.user._ins_portal_can("procedure") else "/equipo/cobranza")
+        return self._render("insurance_management.team_procedure", self._proc_page(proc), proc=proc,
                             timeline=self._svc().timeline(proc))
 
     @http.route(["/equipo/tramites/<int:proc_id>/estado"], type="http", auth="user", website=True,
@@ -572,6 +705,8 @@ class InsuranceTeamPortal(http.Controller):
             values["notice_labels"] = dict(request.env["insurance.policy"]._fields["coll_notice_state"].selection)
             values["freq_labels"] = dict(request.env["insurance.policy"]._fields["premium_type"]._description_selection(request.env))
             values["today"] = svc.today()
+        if not node and not q and not filtro:
+            values["rehab_columns"] = svc.rehab_board(self._scope(svc))
         return self._render("insurance_management.team_coll_board", "collection", **values)
 
     @http.route(["/equipo/cobranza/p/<int:policy_id>/whatsapp"], type="http", auth="user", website=True)

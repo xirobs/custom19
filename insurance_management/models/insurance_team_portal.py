@@ -45,6 +45,12 @@ BLOCK_MODELS = {
     "anniversary": "insurance.policy",
 }
 MAX_FILE = 15 * 1024 * 1024
+REHAB_COLUMNS = [
+    ("new", "Nueva"),
+    ("in_progress", "Recabando información"),
+    ("insurer", "En la aseguradora"),
+    ("done", "Terminada"),
+]
 
 
 def request_list(post, key):
@@ -118,6 +124,9 @@ class InsuranceTeamPortal(models.AbstractModel):
             return []
         if block == "procedure":
             return [("user_id", "in", owners)]
+        if block == "rehab":
+            # compartidas con todo el equipo (Cobranza); «Lo mío» solo si la persona eligió verlo así
+            return [("user_id", "in", owners)] if scope == "mine" and self.can_see_team() else []
         if block == "collection":
             return []  # quien tiene Cobranza ve toda la cobranza
         if block == "portfolio":
@@ -133,9 +142,20 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     @api.model
     def _record(self, block, record_id):
+        if block == "procedure" and not self._user()._ins_portal_can("procedure"):
+            # Quien solo tiene Cobranza puede abrir y manejar las rehabilitaciones.
+            self._check("rehab")
+            record = self.env["insurance.procedure"].sudo().search(
+                [("id", "=", int(record_id)), ("is_rehab", "=", True)], limit=1)
+            if not record:
+                raise MissingError(_("El registro no existe o no está asignado a ti."))
+            return record
         self._check(block)
         Model = self.env[BLOCK_MODELS[block]].sudo()
         domain = [("id", "=", int(record_id))] + self._mine_domain(block, "all")
+        if block == "procedure" and domain[1:]:
+            # las rehabilitaciones las puede manejar todo el equipo (se comparten con Cobranza)
+            domain = [("id", "=", int(record_id)), "|", ("is_rehab", "=", True)] + domain[1:]
         if block == "crm":
             Model = Model.with_context(active_test=False)
         record = Model.search(domain, limit=1)
@@ -356,7 +376,7 @@ class InsuranceTeamPortal(models.AbstractModel):
     def policy_search(self, block, query="", limit=30):
         """Pólizas para el buscador desplegable (trámites y siniestros): por número, contratante o asegurado."""
         self._check(block)
-        states = ["confirmed", "expired", "draft", "done"] + (["cancelled"] if block == "procedure" else [])
+        states = ["confirmed", "expired", "draft", "done"] + (["cancelled"] if block in ("procedure", "rehab") else [])
         domain = [("state", "in", states)]
         query = " ".join((query or "").split())
         if query:
@@ -519,6 +539,7 @@ class InsuranceTeamPortal(models.AbstractModel):
             "|", ("state", "not in", ["done", "cancelled"]),
             ("date_done", ">=", self.today() - relativedelta(days=30)),
         ]
+        domain.append(("is_rehab", "=", False))
         if type_id:
             domain.append(("type_id", "=", int(type_id)))
         if tag_id:
@@ -526,6 +547,24 @@ class InsuranceTeamPortal(models.AbstractModel):
         procs = self.env["insurance.procedure"].sudo().search(domain)
         columns = [(k, l) for k, l in PROCEDURE_STATES if k != "cancelled"]
         return [(key, label, procs.filtered(lambda p, k=key: p.state == k)) for key, label in columns]
+
+    @api.model
+    def rehab_type(self):
+        return self.env["insurance.procedure.type"].sudo().search([("is_rehab", "=", True)], limit=1)
+
+    @api.model
+    def rehab_board(self, scope="all", tag_id=None):
+        """Rehabilitaciones: un solo registro que se ve y se maneja en Trámites y en Cobranza."""
+        self._check("rehab")
+        domain = self._mine_domain("rehab", scope) + [
+            ("is_rehab", "=", True),
+            "|", ("state", "not in", ["done", "cancelled"]),
+            ("date_done", ">=", self.today() - relativedelta(days=30)),
+        ]
+        if tag_id:
+            domain.append(("tag_ids", "in", [int(tag_id)]))
+        procs = self.env["insurance.procedure"].sudo().search(domain)
+        return [(key, label, procs.filtered(lambda p, k=key: p.state == k)) for key, label in REHAB_COLUMNS]
 
     def _procedure_tags(self, post):
         """Etiquetas marcadas + nuevas escritas a mano (separadas por coma)."""
@@ -549,17 +588,25 @@ class InsuranceTeamPortal(models.AbstractModel):
         if ptype.is_other and not other:
             raise UserError(_("Escribe qué trámite es (opción «Otro»)."))
         policy = self.env["insurance.policy"].sudo().browse(self._int(post.get("policy_id")) or [])
+        manual = False
+        if not policy:
+            # número escrito a mano (póliza de otra aseguradora o que aún no está en Vive Seguro)
+            manual = " ".join((post.get("policy_text") or "").split(" · ")[0].split())[:60] or False
+            if manual:
+                policy = self.env["insurance.policy"].sudo().search([("name", "=ilike", manual)], limit=1)
+                if policy:
+                    manual = False
         vals = {
             "type_id": ptype.id,
             "other_name": other if ptype.is_other else False,
             "policy_id": policy.id or False,
+            "manual_policy_number": manual,
             "description": post.get("description") or False,
             "insurer_folio": post.get("insurer_folio") or False,
             "insured_name": " ".join((post.get("insured_name") or "").split()) or False,
             "date_start": post.get("date_start") or fields.Date.context_today(self),
             "date_deadline": post.get("date_deadline") or False,
             "tag_ids": [(6, 0, self._procedure_tags(post).ids)],
-            "title": " ".join((post.get("title") or "").split())[:160] or False,
         }
         if not policy and (post.get("client") or "").strip():
             vals["partner_id"] = self._find_or_create_partner(post.get("client"), post.get("phone")).id
@@ -574,8 +621,9 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     @api.model
     def procedure_create(self, post, files=None):
-        self._check("procedure")
         vals = self._procedure_vals(post, creating=True)
+        ptype = self.env["insurance.procedure.type"].sudo().browse(vals["type_id"])
+        self._check("rehab" if ptype.is_rehab else "procedure")
         vals["user_id"] = self._user().id
         proc = self.env["insurance.procedure"].sudo().create(vals)
         attachments = self._attachments(proc, files)
@@ -1336,7 +1384,10 @@ class InsuranceTeamPortal(models.AbstractModel):
                 self.claim_move(record_id, column)
         if order:
             ids = [int(x) for x in order if str(x).isdigit()]
-            allowed = record.search([("id", "in", ids)] + self._mine_domain(block, "all"))
+            if block == "procedure" and record.is_rehab:
+                allowed = record.search([("id", "in", ids), ("is_rehab", "=", True)])
+            else:
+                allowed = record.search([("id", "in", ids)] + self._mine_domain(block, "all"))
             allowed.filtered(lambda r: r.state == record.state).insurance_resequence(ids)
         else:
             record.insurance_place("bottom" if position == "bottom" else "top")

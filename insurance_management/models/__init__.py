@@ -33,3 +33,6 @@ from . import insurance_collection_board
 from . import insurance_board_order
 from . import insurance_agency
 from . import insurance_team_stats
+from . import insurance_mass_message
+from . import insurance_team_messages
+from . import insurance_firstyear

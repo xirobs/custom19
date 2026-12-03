@@ -22,6 +22,7 @@ class InsuranceBoardOrderMixin(models.AbstractModel):
     _description = "Orden manual, título y avance automático de fichas"
 
     _title_fields = ()
+    _title_manual = True  # False: el título siempre se arma solo
 
     sequence = fields.Integer(string="Orden en la etapa", default=0, index=True, copy=False)
     title = fields.Char(string="Título",
@@ -45,13 +46,17 @@ class InsuranceBoardOrderMixin(models.AbstractModel):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        records.filtered(lambda r: not r.title)._fill_auto_titles()
+        (records if not self._title_manual else records.filtered(lambda r: not r.title))._fill_auto_titles()
         records._insurance_auto_progress()
         return records
 
     def write(self, vals):
         auto = self.browse()
-        if "title" not in vals and any(f in vals for f in self._title_fields):
+        if not self._title_manual:
+            vals = {k: v for k, v in vals.items() if k != "title"}
+            if any(f in vals for f in self._title_fields):
+                auto = self
+        elif "title" not in vals and any(f in vals for f in self._title_fields):
             auto = self.filtered(lambda r: not r.title or r.title == r._auto_title())
         elif "title" in vals and not (vals.get("title") or "").strip():
             vals = dict(vals, title=False)
@@ -124,9 +129,10 @@ class InsuranceProcedure(models.Model):
     _name = "insurance.procedure"
     _inherit = ["insurance.procedure", "insurance.board.order.mixin"]
     _order = "sequence, date_deadline, id desc"
-    _rec_names_search = ["name", "title", "policy_id.name", "partner_id.name"]
+    _rec_names_search = ["name", "title", "policy_number", "partner_id.name"]
 
-    _title_fields = ("type_id", "other_name", "partner_id", "policy_id")
+    _title_fields = ("type_id", "other_name")
+    _title_manual = False
 
     def message_post(self, **kwargs):
         message = super().message_post(**kwargs)
@@ -134,9 +140,9 @@ class InsuranceProcedure(models.Model):
         return message
 
     def _auto_title(self):
+        """El título es lo que dice «¿Qué trámite es?» (tipo o lo escrito en «Otro») y cambia con él."""
         self.ensure_one()
-        parts = [self.display_type_name or _("Trámite"), self.partner_id.name or self.insured_name or ""]
-        return " · ".join(p for p in parts if p)
+        return self.display_type_name or _("Trámite")
 
     def _progress_fields(self):
         return ("insurer_folio", "result")

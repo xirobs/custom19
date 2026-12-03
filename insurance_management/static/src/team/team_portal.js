@@ -277,7 +277,11 @@ function setupCombo(box) {
         if (!items.length) {
             const li = document.createElement("li");
             li.className = "o_it_combo_empty";
-            li.textContent = kind === "policy" ? "No hay pólizas con ese dato" : "Sin coincidencias: se registrará como contratante nuevo";
+            if (kind === "policy" && box.dataset.manual && input.value.trim()) {
+                li.textContent = `No está en Vive Seguro: se guardará «${input.value.trim()}» como número de póliza (otra aseguradora).`;
+            } else {
+                li.textContent = kind === "policy" ? "No hay pólizas con ese dato" : "Sin coincidencias: se registrará como contratante nuevo";
+            }
             list.appendChild(li);
         }
         items.forEach((item, index) => {
@@ -512,11 +516,108 @@ function setupFilePicker(input) {
     });
 }
 
+// ------------------------------------------------------------------ navegación
+// Regla: toda pantalla tiene «Regresar» y regresa a la pantalla anterior con sus filtros.
+const NO_BACK_TO = /\/(editar|nuevo|eliminar|estado|pago|nota|enviado|pagado)(\/|\?|$)/;
+
+function cleanUrl(url) {
+    try {
+        const u = new URL(url, location.origin);
+        u.searchParams.delete("ok");
+        u.searchParams.delete("error");
+        return u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "");
+    } catch {
+        return url;
+    }
+}
+
+function canGoBack() {
+    const ref = document.referrer || "";
+    if (!ref.startsWith(location.origin + "/equipo") || history.length < 2) {
+        return false;
+    }
+    const prev = cleanUrl(ref);
+    return prev !== cleanUrl(location.href) && !NO_BACK_TO.test(new URL(ref).pathname);
+}
+
+function setupNavigation(root) {
+    const main = root.querySelector(".o_it_main");
+    const path = location.pathname.replace(/\/$/, "");
+    if (main && path !== "/equipo" && !main.querySelector(".o_it_back")) {
+        const back = document.createElement("a");
+        back.className = "o_it_back";
+        back.href = "/equipo";
+        back.innerHTML = '<i class="fa fa-arrow-left"></i> Regresar';
+        main.prepend(back);
+    }
+    root.addEventListener("click", (ev) => {
+        const link = ev.target.closest("a[href]");
+        if (!link || ev.defaultPrevented || ev.metaKey || ev.ctrlKey) {
+            return;
+        }
+        const href = link.getAttribute("href");
+        // Documentos: se abren en el visor, que siempre tiene «Regresar»
+        if (/^\/equipo\/(archivo|pdf)\//.test(href) && !link.hasAttribute("data-direct")) {
+            ev.preventDefault();
+            const here = location.pathname + location.search;
+            location.href = `/equipo/ver?u=${encodeURIComponent(href.split("?")[0])}&volver=${encodeURIComponent(cleanUrl(here))}`;
+            return;
+        }
+        if (link.classList.contains("o_it_back") && canGoBack()) {
+            ev.preventDefault();
+            history.back();
+        }
+    });
+}
+
+// ------------------------------------------------------------------ mensajes masivos
+function setupMessages(root) {
+    const form = root.querySelector(".o_it_msg_form");
+    if (form) {
+        const boxes = () => [...form.querySelectorAll("input[name='partner_ids']:not(:disabled)")];
+        const count = form.querySelector(".o_it_msg_count");
+        const submit = form.querySelector("button[type='submit']");
+        const refresh = () => {
+            const n = boxes().filter((b) => b.checked).length;
+            if (count) {
+                count.textContent = n;
+            }
+            if (submit) {
+                submit.disabled = !n;
+            }
+        };
+        form.addEventListener("change", refresh);
+        form.querySelectorAll("[data-check]").forEach((btn) =>
+            btn.addEventListener("click", () => {
+                boxes().forEach((b) => (b.checked = btn.dataset.check === "all"));
+                refresh();
+            })
+        );
+        refresh();
+    }
+    const text = root.querySelector(".o_it_wa_text");
+    root.querySelectorAll(".o_it_wa_send").forEach((btn) =>
+        btn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            let phone = (btn.dataset.phone || "").replace(/\D/g, "");
+            if (phone.length === 10) {
+                phone = "52" + phone;
+            }
+            const body = ((text && text.value) || "").replaceAll("{nombre}", btn.dataset.name || "");
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(body)}`, "_blank", "noopener");
+            btn.closest(".o_it_msg_row").classList.add("o_it_done");
+            btn.innerHTML = '<i class="fa fa-check"></i> Abierto';
+        })
+    );
+}
+
 function init() {
     const root = document.querySelector(".o_ins_team");
     if (!root) {
         return;
     }
+    setupNavigation(root);
+    setupMessages(root);
     root.querySelectorAll(".o_it_board[data-block]").forEach(setupBoard);
     root.querySelectorAll(".o_it_policy_search").forEach(setupPolicySearch);
     root.querySelectorAll(".o_it_combo").forEach(setupCombo);

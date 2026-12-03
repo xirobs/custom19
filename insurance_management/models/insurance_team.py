@@ -104,6 +104,11 @@ class ResUsers(models.Model):
 
     def _ins_portal_can(self, block):
         self.ensure_one()
+        if block == "rehab":
+            # Las rehabilitaciones se ven y se manejan desde Trámites y desde Cobranza.
+            return bool(self.sudo().ins_portal_procedure or self.sudo().ins_portal_collection)
+        if block == "messages":
+            return bool(self.sudo().ins_portal_access)
         return bool(self.sudo()["ins_portal_%s" % block])
 
     def action_insurance_make_portal(self):
@@ -141,6 +146,8 @@ class InsuranceProcedureType(models.Model):
     icon = fields.Char(string="Icono", default="fa-file-text-o", help="Icono de Font Awesome para el portal.")
     requirements = fields.Text(string="Requisitos", help="Qué hay que pedir al cliente; se muestra en el portal.")
     is_other = fields.Boolean(string="Es «Otro»", help="Pide escribir a mano qué trámite es.")
+    is_rehab = fields.Boolean(string="Es rehabilitación",
+                              help="Sus fichas van al tablero de Rehabilitaciones (en Trámites y en Cobranza).")
     active = fields.Boolean(default=True)
 
 
@@ -173,7 +180,11 @@ class InsuranceProcedure(models.Model):
         tracking=True, index=True,
     )
     insured_name = fields.Char(string="Asegurado", tracking=True)
-    policy_number = fields.Char(related="policy_id.name", string="Número de póliza")
+    manual_policy_number = fields.Char(
+        string="Número de póliza (escrito a mano)", tracking=True,
+        help="Para pólizas que no están en Vive Seguro (por ejemplo de otra aseguradora): se conserva su número.")
+    policy_number = fields.Char(string="Número de póliza", compute="_compute_policy_number", store=True, index=True)
+    is_rehab = fields.Boolean(related="type_id.is_rehab", store=True, index=True, string="Rehabilitación")
     tag_ids = fields.Many2many("insurance.procedure.tag", string="Etiquetas")
     display_type_name = fields.Char(string="Trámite (nombre)", compute="_compute_display_type_name")
     user_id = fields.Many2one(
@@ -198,6 +209,11 @@ class InsuranceProcedure(models.Model):
         for proc in self:
             if proc.policy_id:
                 proc.partner_id = proc.policy_id.partner_id
+
+    @api.depends("policy_id.name", "manual_policy_number")
+    def _compute_policy_number(self):
+        for proc in self:
+            proc.policy_number = proc.policy_id.name or (proc.manual_policy_number or "").strip() or False
 
     @api.depends("type_id", "other_name")
     def _compute_display_type_name(self):

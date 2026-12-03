@@ -260,14 +260,26 @@
     <!-- ===================== Ícono de la app (pestaña, celular, escritorio) ===================== -->
     <template id="vs_layout_icons" name="Vive Seguro: íconos" inherit_id="web.layout" priority="40">
         <xpath expr="//link[@rel='shortcut icon']" position="attributes">
-            <attribute name="t-att-href">x_icon or '/insurance_management/static/description/icon.png'</attribute>
+            <attribute name="t-att-href">x_icon or '/insurance_management/static/img/favicon_64.png'</attribute>
             <attribute name="type">image/png</attribute>
         </xpath>
         <xpath expr="//head" position="inside">
-            <link rel="apple-touch-icon" href="/insurance_management/static/description/icon.png"/>
+            <link rel="apple-touch-icon" href="/insurance_management/static/img/apple_touch_icon.png"/>
+            <link t-if="not request or not request.httprequest.path.startswith('/odoo')" rel="manifest" href="/vive-seguro/manifest.webmanifest"/>
+            <meta name="apple-mobile-web-app-capable" content="yes"/>
             <meta name="apple-mobile-web-app-title" content="Vive Seguro"/>
             <meta name="application-name" content="Vive Seguro"/>
             <meta name="theme-color" content="#5B47CC"/>
+        </xpath>
+    </template>
+
+    <!-- Sistema (Odoo): ícono de Vive Seguro al instalarlo como app -->
+    <template id="vs_webclient_icons" name="Vive Seguro: ícono de la app" inherit_id="web.webclient_bootstrap" priority="40">
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/insurance_management/static/img/apple_touch_icon.png</attribute>
+        </xpath>
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#3b2f96</attribute>
         </xpath>
     </template>
 </odoo>

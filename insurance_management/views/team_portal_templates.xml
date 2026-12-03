@@ -116,7 +116,7 @@
                     <div class="o_it_tl_head"><b t-out="m['author']"/> · <t t-out="m['date'].strftime('%d/%m/%Y %H:%M') if m['date'] else ''"/></div>
                     <div t-if="m['text']" class="o_it_tl_text" t-out="m['text']"/>
                     <div t-if="m['files']" class="o_it_tl_files">
-                        <a t-foreach="m['files']" t-as="f" t-att-href="'/equipo/archivo/%s/%s/%s' % (slug, rec.id, f.id)" target="_blank" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
+                        <a t-foreach="m['files']" t-as="f" t-att-href="'/equipo/archivo/%s/%s/%s' % (slug, rec.id, f.id)" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
                     </div>
                 </li>
             </ul>
@@ -257,7 +257,7 @@
             </div>
             <section class="o_it_tiles">
                 <t t-foreach="nav" t-as="n">
-                    <t t-if="n[0] != 'stats'">
+                    <t t-if="n[0] not in ('stats', 'messages', 'firstyear')">
                     <t t-set="c" t-value="cards.get(n[0], {})"/>
                     <a t-att-href="block_url[n[0]] + ((('&amp;' if '?' in block_url[n[0]] else '?') + scope_q) if scope_q and n[0] not in ('collection', 'renewal', 'anniversary') else '')" t-attf-class="o_it_tile o_it_tile_#{n[0]}">
                         <span class="o_it_tile_icon"><i t-attf-class="fa #{n[2]}"/></span>
@@ -270,6 +270,18 @@
                 </t>
             </section>
 
+            <section t-if="blocks.get('messages')" class="o_it_feature_row">
+                <a t-att-href="'/equipo/primer-ano' + (('?' + scope_q) if scope_q else '')" class="o_it_feature">
+                    <span class="o_it_feature_icon"><i class="fa fa-rocket"/></span>
+                    <span class="o_it_feature_text"><b>Pólizas de primer año</b><small>Productividad, cobranza y proyección para tus bonos</small></span>
+                    <i class="fa fa-arrow-right" aria-hidden="true"/>
+                </a>
+                <a href="/equipo/mensajes" class="o_it_feature">
+                    <span class="o_it_feature_icon"><i class="fa fa-bullhorn"/></span>
+                    <span class="o_it_feature_text"><b>Mensajes masivos</b><small>Comunicados por correo y WhatsApp a tu cartera</small></span>
+                    <i class="fa fa-arrow-right" aria-hidden="true"/>
+                </a>
+            </section>
             <a t-att-href="'/equipo/estadisticas' + (('?' + scope_q) if scope_q else '')" class="o_it_stats_link">
                 <span class="o_it_stats_link_icon"><i class="fa fa-bar-chart"/></span>
                 <span><b>Estadísticas del mes</b><small>Metas, logros, movimientos de cada proceso y ranking de asesores</small></span>
@@ -284,6 +296,440 @@
                     <t t-set="activities" t-value="dash['tasks']"/>
                     <t t-set="back" t-value="'/equipo'"/>
                 </t>
+            </section>
+        </t>
+    </template>
+
+    <!-- ===================== Pólizas de primer año ===================== -->
+    <template id="team_firstyear" name="Equipo: pólizas de primer año">
+        <t t-call="insurance_management.team_layout">
+            <t t-set="cur" t-value="fy['currency']"/>
+            <t t-set="k" t-value="fy['k']"/>
+            <t t-set="here" t-value="fy_q(luz=fy['light'], kpi=fy['kpi'])"/>
+            <t t-call="insurance_management.team_block_title">
+                <t t-set="icon" t-value="'fa-rocket'"/>
+                <t t-set="title" t-value="'Pólizas de primer año'"/>
+                <t t-set="hint" t-value="'Pólizas emitidas en los últimos 13 meses: cuánto se vendió, cuánto se cobró y cuánto falta por cobrar. Se actualiza con Cobranza y con la importación del portal.'"/>
+                <t t-set="scope_url" t-value="fy_q(ver=False)"/>
+            </t>
+            <nav class="o_it_fy_sections" aria-label="Ramo">
+                <a t-att-href="fy_q(sec='gmm', prod=False)" t-attf-class="o_it_fy_sec #{'active' if fy['section'] == 'gmm' else ''}"><i class="fa fa-heartbeat"/> Gastos Médicos Mayores</a>
+                <a t-att-href="fy_q(sec='vida', prod=False)" t-attf-class="o_it_fy_sec #{'active' if fy['section'] == 'vida' else ''}"><i class="fa fa-shield"/> Vida</a>
+            </nav>
+            <div class="o_it_fy_bar">
+                <nav class="o_it_period" aria-label="Mes">
+                    <a t-att-href="fy_q(mes=fy['prev_period'])" class="o_it_period_btn" title="Mes anterior"><i class="fa fa-chevron-left"/></a>
+                    <b t-out="fy['period_label']"/>
+                    <a t-if="fy['next_period']" t-att-href="fy_q(mes=fy['next_period'])" class="o_it_period_btn" title="Mes siguiente"><i class="fa fa-chevron-right"/></a>
+                    <span t-else="" class="o_it_period_btn o_it_off"><i class="fa fa-chevron-right"/></span>
+                </nav>
+                <div class="o_it_scope" role="group" aria-label="Periodo">
+                    <a t-att-href="fy_q(modo='mes')" t-attf-class="#{'active' if fy['mode'] == 'mes' else ''}">Emitidas en el mes</a>
+                    <a t-att-href="fy_q(modo='acum')" t-attf-class="#{'active' if fy['mode'] != 'mes' else ''}">Acumulado 13 meses</a>
+                </div>
+                <span class="o_it_hint small">Ventana: <t t-out="fy['window_label']"/></span>
+            </div>
+            <div class="o_it_filterrow">
+                <span class="o_it_filterlabel">Producto</span>
+                <div class="o_it_chips">
+                    <a t-att-href="fy_q(prod=False)" t-attf-class="o_it_chip #{'active' if not fy['product'] else ''}">Todos</a>
+                    <t t-if="fy['section'] == 'vida'">
+                        <a t-foreach="fy['families']" t-as="fam" t-att-href="fy_q(prod=fam)" t-attf-class="o_it_chip o_it_chip_fam #{'active' if fy['product'] == fam else ''}"><b t-out="'Tradicionales' if fam == 'tradicional' else 'Universales'"/></a>
+                    </t>
+                    <a t-foreach="fy['products']" t-as="pr" t-att-href="fy_q(prod=pr)" t-attf-class="o_it_chip #{'active' if fy['product'] == pr else ''}" t-out="pr"/>
+                </div>
+            </div>
+
+            <!-- Indicadores -->
+            <section class="o_it_fy_kpis">
+                <t t-foreach="['emitidas', 'pagadas', 'primer_pago', 'vigor', 'atrasadas', 'anuladas', 'prorrogadas', 'rehab']" t-as="key">
+                    <a t-att-href="fy_q(kpi=key) + '#detalle'" t-attf-class="o_it_fy_kpi o_it_fy_kpi_#{key} #{'active' if fy['kpi'] == key else ''}">
+                        <small t-out="fy['kpi_labels'][key]"/>
+                        <b t-out="k[key]"/>
+                    </a>
+                </t>
+            </section>
+            <section class="o_it_fy_money">
+                <div class="o_it_kpi"><small>Prima anual emitida</small><b t-out="money(k['prima_emitida'], cur)"/><span class="o_it_trend">Anualidad de las pólizas emitidas</span></div>
+                <div class="o_it_kpi"><small>Prima pagada</small><b class="o_it_ok_t" t-out="money(k['prima_pagada'], cur)"/><span class="o_it_trend">Lo que ya cubrieron los clientes</span></div>
+                <a t-att-href="fy_q(kpi='atrasadas') + '#detalle'" class="o_it_kpi"><small>Prima pendiente</small><b class="o_it_bad_t" t-out="money(k['prima_pendiente'], cur)"/><span class="o_it_trend">Recibos que ya debieron pagarse</span></a>
+                <a t-att-href="fy_q(kpi='proyectada') + '#detalle'" class="o_it_kpi"><small>Proyectada a cobrar en <t t-out="fy['period_label'].split(' ')[0].lower()"/></small><b t-out="money(k['proyectada'], cur)"/>
+                    <span class="o_it_trend">Cobrado: <t t-out="money(k['cobrada_mes'], cur)"/> · falta <t t-out="money(k['falta_mes'], cur)"/></span></a>
+            </section>
+            <section class="o_it_panel">
+                <div class="o_it_goals">
+                    <div class="o_it_goal">
+                        <div class="o_it_goal_head"><span>Cumplimiento de cobranza del mes</span><b t-out="(str(k['cumplimiento']) + ' %') if k['cumplimiento'] is not None else 'Sin recibos'"/></div>
+                        <div class="o_it_bar"><span t-attf-class="o_it_bar_fill #{'o_it_ok' if (k['cumplimiento'] or 0) &gt;= 100 else ''}" t-attf-style="width: #{min(100, k['cumplimiento'] or 0)}%"/></div>
+                        <small class="o_it_hint">Cobrado ÷ proyectado de <t t-out="fy['period_label']"/></small>
+                    </div>
+                    <div class="o_it_goal">
+                        <div class="o_it_goal_head"><span>Cumplimiento acumulado</span><b t-out="(str(k['cumplimiento_acum']) + ' %') if k['cumplimiento_acum'] is not None else '—'"/></div>
+                        <div class="o_it_bar"><span t-attf-class="o_it_bar_fill #{'o_it_ok' if (k['cumplimiento_acum'] or 0) &gt;= 100 else ''}" t-attf-style="width: #{min(100, k['cumplimiento_acum'] or 0)}%"/></div>
+                        <small class="o_it_hint">Pagado ÷ (pagado + pendiente) de la ventana</small>
+                    </div>
+                </div>
+                <div t-if="k['sin_pagos']" class="alert alert-info mt-3 mb-0" role="note">
+                    <i class="fa fa-info-circle"/> <b t-out="k['sin_pagos']"/> pólizas todavía no tienen pagos registrados.
+                    Al confirmar sus pagos en <b>Cobranza</b> (o aquí abajo con «Confirmar pago») se reflejan en estos indicadores.
+                    <a t-att-href="fy_q(kpi='sin_pagos') + '#detalle'">Ver cuáles</a>
+                </div>
+            </section>
+
+            <!-- Semáforo -->
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-circle"/> Semáforo de seguimiento</h2>
+                <div class="o_it_fy_lights">
+                    <a t-att-href="fy_q() + '#detalle'" t-attf-class="o_it_fy_light #{'active' if not fy['light'] else ''}"><span>Todas</span><b t-out="sum(fy['light_counts'].values())"/></a>
+                    <a t-foreach="fy['lights'].items()" t-as="lt" t-att-href="fy_q(luz=lt[0]) + '#detalle'" t-attf-class="o_it_fy_light o_it_fy_l_#{lt[0]} #{'active' if fy['light'] == lt[0] else ''}">
+                        <i class="o_it_dot"/><span t-out="lt[1][0]"/><b t-out="fy['light_counts'][lt[0]]"/>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Proyección del mes -->
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-calendar-check-o"/> Proyección de cobranza de primer año · <t t-out="fy['period_label']"/></h2>
+                <p class="o_it_hint">Cuánto toca cobrar este mes de cada mes de emisión (según su forma de pago), cuánto ya se cobró y cuánto falta.</p>
+                <div class="o_it_table_wrap">
+                    <table class="o_it_rank o_it_fy_proj">
+                        <thead><tr><th>Mes de emisión</th><th>Por cobrar en el mes</th><th>Cobrado</th><th>Falta</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="[m for m in fy['months'] if m['proyectada']]" t-as="m" t-attf-class="#{'o_it_now' if m['current'] else ''}">
+                                <td class="o_it_rank_name" t-out="m['label']"/>
+                                <td t-out="money(m['proyectada'], cur)"/>
+                                <td class="o_it_ok_t" t-out="money(m['cobrada'], cur)"/>
+                                <td t-attf-class="#{'o_it_bad_t' if m['falta'] else ''}" t-out="money(m['falta'], cur)"/>
+                            </tr>
+                            <tr t-if="not [m for m in fy['months'] if m['proyectada']]"><td colspan="4" class="o_it_empty_line">No hay recibos de primer año que venzan en este mes.</td></tr>
+                        </tbody>
+                        <tfoot><tr><th>Total proyectado</th><th t-out="money(k['proyectada'], cur)"/><th t-out="money(k['cobrada_mes'], cur)"/><th t-out="money(k['falta_mes'], cur)"/></tr></tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Gráficas -->
+            <div class="o_it_two o_it_fy_charts">
+                <section class="o_it_panel">
+                    <h2 class="o_it_h2"><i class="fa fa-bar-chart"/> Productividad mensual</h2>
+                    <div class="o_it_legend"><span class="o_it_sw o_it_sw_a"/>Emitidas <span class="o_it_sw o_it_sw_b"/>Pagadas</div>
+                    <div class="o_it_chart o_it_chart2" role="img" aria-label="Pólizas emitidas y pagadas por mes">
+                        <div t-foreach="fy['months']" t-as="m" t-attf-class="o_it_chart_col #{'o_it_now' if m['current'] else ''}">
+                            <span class="o_it_chart_val"><t t-out="m['emitidas']"/>/<t t-out="m['pagadas']"/></span>
+                            <span class="o_it_chart_pair">
+                                <span class="o_it_chart_bar o_it_bar_a" t-attf-style="height: #{max(2, m['h_em'])}%" t-attf-title="#{m['emitidas']} emitidas"/>
+                                <span class="o_it_chart_bar o_it_bar_b" t-attf-style="height: #{max(2, m['h_pa'])}%" t-attf-title="#{m['pagadas']} pagadas"/>
+                            </span>
+                            <span class="o_it_chart_lbl" t-out="m['label']"/>
+                        </div>
+                    </div>
+                </section>
+                <section class="o_it_panel">
+                    <h2 class="o_it_h2"><i class="fa fa-money"/> Prima emitida vs. pagada</h2>
+                    <div class="o_it_legend"><span class="o_it_sw o_it_sw_a"/>Emitida <span class="o_it_sw o_it_sw_c"/>Pagada</div>
+                    <div class="o_it_chart o_it_chart2" role="img" aria-label="Prima emitida y pagada por mes de emisión">
+                        <div t-foreach="fy['months']" t-as="m" t-attf-class="o_it_chart_col #{'o_it_now' if m['current'] else ''}">
+                            <span class="o_it_chart_pair">
+                                <span class="o_it_chart_bar o_it_bar_a" t-attf-style="height: #{max(2, m['h_pe'])}%" t-att-title="'Emitida: %s' % money(m['prima_emitida'], cur)"/>
+                                <span class="o_it_chart_bar o_it_bar_c" t-attf-style="height: #{max(2, m['h_pp'])}%" t-att-title="'Pagada: %s' % money(m['prima_pagada'], cur)"/>
+                            </span>
+                            <span class="o_it_chart_lbl" t-out="m['label']"/>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Por producto -->
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-th-list"/> Por producto</h2>
+                <div class="o_it_table_wrap">
+                    <table class="o_it_rank">
+                        <thead><tr><th>Producto</th><th>Pólizas</th><th>Pagadas</th><th>Atrasadas</th><th>Prima emitida</th><th>Prima pagada</th><th>Pendiente</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="fy['product_rows']" t-as="pr">
+                                <td class="o_it_rank_name"><a t-att-href="fy_q(prod=pr['product']) + '#detalle'" t-out="pr['product']"/>
+                                    <small t-if="pr['family']" class="o_it_hint d-block" t-out="'Tradicional' if pr['family'] == 'tradicional' else 'Universal'"/></td>
+                                <td t-out="pr['count']"/>
+                                <td t-out="pr['paid_count']"/>
+                                <td t-attf-class="#{'o_it_bad_t' if pr['late'] else ''}" t-out="pr['late']"/>
+                                <td t-out="money(pr['annual'], cur)"/>
+                                <td t-out="money(pr['paid'], cur)"/>
+                                <td t-out="money(pr['pending'], cur)"/>
+                            </tr>
+                            <tr t-if="not fy['product_rows']"><td colspan="7" class="o_it_empty_line">Sin pólizas de primer año en este ramo.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Detalle -->
+            <section id="detalle" class="o_it_panel">
+                <div class="o_it_title_row mb-2">
+                    <h2 class="o_it_h2 mb-0"><i class="fa fa-list"/> Pólizas
+                        <t t-if="fy['kpi']"> · <t t-out="fy['kpi_labels'].get(fy['kpi']) or ('Recibos del mes' if fy['kpi'] == 'proyectada' else '')"/></t>
+                        <t t-if="fy['light']"> · <t t-out="fy['lights'][fy['light']][0]"/></t>
+                        <small class="o_it_hint">(<t t-out="fy['detail_total']"/>)</small></h2>
+                    <a t-if="fy['kpi'] or fy['light']" t-att-href="fy_q() + '#detalle'" class="btn btn-sm o_it_btn_light"><i class="fa fa-times"/> Quitar filtro</a>
+                </div>
+                <div class="o_it_fy_list">
+                    <article t-foreach="fy['detail']" t-as="r" t-attf-class="o_it_fy_row o_it_fy_l_#{r['color']}">
+                        <t t-set="pol" t-value="r['policy']"/>
+                        <div class="o_it_fy_row_main">
+                            <i class="o_it_dot" t-att-title="fy['lights'][r['color']][0]"/>
+                            <div class="o_it_fy_row_who">
+                                <a t-if="can_portfolio" t-att-href="'/equipo/cartera/%s' % pol.id" class="o_it_fy_num" t-out="pol.name"/>
+                                <b t-else="" class="o_it_fy_num" t-out="pol.name"/>
+                                <span t-out="pol.partner_id.name"/>
+                                <small><t t-out="r['product']"/> · <t t-out="fy['freq'].get(pol.premium_type)"/> · emitida <t t-out="r['emission'].strftime('%d/%m/%Y')"/></small>
+                            </div>
+                            <span t-attf-class="o_it_fy_state o_it_fy_l_#{r['color']}" t-out="('Aportación atrasada' if r['family'] == 'universal' and r['color'] == 'orange' else fy['lights'][r['color']][0])"/>
+                        </div>
+                        <div class="o_it_fy_row_nums">
+                            <div><small>Prima anual</small><b t-out="money(r['annual'], cur)"/></div>
+                            <div><small>Pagado</small><b t-out="money(r['paid'], cur)"/><small><t t-out="r['receipts_paid']"/> de <t t-out="r['receipts']"/> recibos</small></div>
+                            <div><small>Pendiente</small><b t-attf-class="#{'o_it_bad_t' if r['pending'] else ''}" t-out="money(r['pending'], cur)"/><small t-if="r['overdue_count']"><t t-out="r['overdue_count']"/> atrasado(s)</small></div>
+                            <div><small>Próximo recibo</small><b t-out="r['next_due'] and r['next_due'].strftime('%d/%m/%Y') or '—'"/></div>
+                            <div t-if="r['rehab']"><small>Rehabilitación</small><b class="o_it_warn_t"><i class="fa fa-refresh"/> En proceso</b></div>
+                        </div>
+                        <div class="o_it_fy_row_actions">
+                            <t t-call="insurance_management.team_contact_mini"><t t-set="partner" t-value="pol.partner_id"/></t>
+                            <form t-if="can_pay and not r['cancelled'] and r['receipts_paid'] &lt; r['receipts']" t-att-action="'/equipo/cobranza/p/%s/pagado' % pol.id" method="post"
+                                  t-att-data-confirm="'¿Confirmar el pago del recibo del %s de %s?' % (pol.coll_next_date and pol.coll_next_date.strftime('%d/%m/%Y') or '', pol.partner_id.name)">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="back" t-att-value="here + '#detalle'"/>
+                                <button class="btn btn-sm o_it_btn" type="submit"><i class="fa fa-money"/> Confirmar pago</button>
+                            </form>
+                        </div>
+                    </article>
+                    <p t-if="not fy['detail']" class="o_it_empty_line">No hay pólizas con este filtro.</p>
+                    <p t-if="fy['detail_total'] &gt; len(fy['detail'])" class="o_it_hint">Se muestran las primeras <t t-out="len(fy['detail'])"/>; usa los filtros para ver el resto.</p>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="team_contact_mini" name="Equipo: contacto (botones)">
+        <t t-set="mphone" t-value="partner and partner._insurance_phone() or ''"/>
+        <span class="o_it_contact_mini">
+            <a t-if="mphone" t-att-href="svc.wa_link(mphone, 'Hola %s, ' % (partner.name or '').split(' ')[0].title())" target="_blank" rel="noopener" class="btn btn-sm o_it_btn_wa" aria-label="WhatsApp"><i class="fa fa-whatsapp"/></a>
+            <a t-if="mphone" t-att-href="'tel:%s' % mphone.replace(' ', '')" class="btn btn-sm o_it_btn_light" aria-label="Llamar"><i class="fa fa-phone"/></a>
+            <a t-if="partner and partner.email" t-att-href="'mailto:%s' % partner.email" class="btn btn-sm o_it_btn_light" aria-label="Correo"><i class="fa fa-envelope"/></a>
+        </span>
+    </template>
+
+    <!-- ===================== Mensajes masivos ===================== -->
+    <template id="team_messages" name="Equipo: mensajes masivos">
+        <t t-call="insurance_management.team_layout">
+            <t t-call="insurance_management.team_block_title">
+                <t t-set="icon" t-value="'fa-bullhorn'"/>
+                <t t-set="title" t-value="'Mensajes masivos'"/>
+                <t t-set="hint" t-value="'Comunicados a tu cartera. Cada cliente recibe su propio correo: nadie ve los correos de los demás.'"/>
+                <t t-set="scope_url" t-value="'/equipo/mensajes' + (('?' + filter_q) if filter_q else '')"/>
+            </t>
+            <nav class="o_it_chips o_it_msg_tabs" aria-label="Canal">
+                <a t-att-href="'/equipo/mensajes?canal=correo' + (('&amp;' + filter_q) if filter_q else '') + (('&amp;' + scope_q) if scope_q else '')" t-attf-class="o_it_chip #{'active' if canal != 'whatsapp' else ''}"><i class="fa fa-envelope"/> Correo masivo</a>
+                <a t-att-href="'/equipo/mensajes?canal=whatsapp' + (('&amp;' + filter_q) if filter_q else '') + (('&amp;' + scope_q) if scope_q else '')" t-attf-class="o_it_chip #{'active' if canal == 'whatsapp' else ''}"><i class="fa fa-whatsapp"/> WhatsApp</a>
+                <a href="#historial" class="o_it_chip"><i class="fa fa-history"/> Historial</a>
+            </nav>
+
+            <!-- 1. A quién -->
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><span class="o_it_step">1</span> ¿A quién?</h2>
+                <form action="/equipo/mensajes" method="get" class="o_it_msg_filters">
+                    <input type="hidden" name="canal" t-att-value="canal"/>
+                    <input t-if="scope_q" type="hidden" name="ver" value="mio"/>
+                    <div class="o_it_field"><label for="mf_ramo">Tipo de seguro</label>
+                        <select id="mf_ramo" name="ramo" class="form-select">
+                            <option value="">Todos</option>
+                            <option t-foreach="mcat['ramos']" t-as="r" t-att-value="r.id" t-att-selected="str(r.id) == str(filters.get('ramo')) or None" t-out="r.name"/>
+                        </select>
+                    </div>
+                    <div class="o_it_field"><label for="mf_prod">Producto</label>
+                        <select id="mf_prod" name="producto" class="form-select">
+                            <option value="">Todos</option>
+                            <option t-foreach="mcat['productos']" t-as="r" t-att-value="r.id" t-att-selected="str(r.id) == str(filters.get('producto')) or None" t-out="r.name"/>
+                        </select>
+                    </div>
+                    <div class="o_it_field"><label for="mf_st">Estatus de la póliza</label>
+                        <select id="mf_st" name="estatus" class="form-select">
+                            <option t-foreach="mcat['estatus']" t-as="r" t-att-value="r[0]" t-att-selected="r[0] == (filters.get('estatus') or 'vigentes') or None" t-out="r[1]"/>
+                        </select>
+                    </div>
+                    <div class="o_it_field"><label for="mf_q">Buscar</label>
+                        <input id="mf_q" name="q" class="form-control" t-att-value="filters.get('q') or ''" placeholder="Cliente, póliza o correo"/>
+                    </div>
+                    <button class="btn o_it_btn_light" type="submit"><i class="fa fa-filter"/> Filtrar</button>
+                </form>
+                <t t-set="with_mail" t-value="[r for r in rows if r['valid']]"/>
+                <p class="o_it_hint mb-2">
+                    <b t-out="len(rows)"/> clientes con este filtro
+                    <t t-if="canal != 'whatsapp'"> · <b t-out="len(with_mail)"/> con correo válido<t t-if="len(rows) - len(with_mail)"> · <span class="o_it_warn_t"><t t-out="len(rows) - len(with_mail)"/> sin correo</span></t></t>
+                    · <t t-out="'Toda la cartera del equipo' if scope == 'all' and sees_all else 'Solo tu cartera'"/>
+                </p>
+            </section>
+
+            <!-- Correo masivo -->
+            <form t-if="canal != 'whatsapp'" action="/equipo/mensajes/preparar" method="post" enctype="multipart/form-data" class="o_it_msg_form">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input t-foreach="filters.items()" t-as="f" type="hidden" t-att-name="f[0]" t-att-value="f[1]"/>
+                <input t-if="scope_q" type="hidden" name="ver" value="mio"/>
+                <section class="o_it_panel">
+                    <div class="o_it_title_row mb-2">
+                        <h2 class="o_it_h2 mb-0"><span class="o_it_step">2</span> Destinatarios <small class="o_it_hint">(<span class="o_it_msg_count" t-out="len(with_mail)"/> marcados)</small></h2>
+                        <div class="o_it_actions">
+                            <button type="button" class="btn btn-sm o_it_btn_light" data-check="all">Marcar todos</button>
+                            <button type="button" class="btn btn-sm o_it_btn_light" data-check="none">Quitar todos</button>
+                        </div>
+                    </div>
+                    <div class="o_it_msg_list">
+                        <label t-foreach="rows" t-as="r" t-attf-class="o_it_msg_row #{'o_it_off' if not r['valid'] else ''}">
+                            <input type="checkbox" name="partner_ids" t-att-value="r['partner'].id" t-att-checked="r['valid'] or None" t-att-disabled="not r['valid'] or None"/>
+                            <span class="o_it_msg_who"><b t-out="r['partner'].name"/><small t-out="r['products'] or r['policies']"/></span>
+                            <span class="o_it_msg_mail" t-out="r['email'] or 'Sin correo'"/>
+                        </label>
+                        <p t-if="not rows" class="o_it_empty_line">No hay clientes con este filtro.</p>
+                    </div>
+                </section>
+                <section class="o_it_panel">
+                    <h2 class="o_it_h2"><span class="o_it_step">3</span> Mensaje</h2>
+                    <div class="o_it_grid">
+                        <div class="o_it_field o_it_wide"><label for="mm_subject">Asunto</label>
+                            <input id="mm_subject" name="subject" class="form-control" required="required" maxlength="200" placeholder="Ej. Aviso importante sobre su póliza"/>
+                        </div>
+                        <div class="o_it_field o_it_wide"><label for="mm_body">Mensaje</label>
+                            <div class="o_it_voice">
+                                <textarea id="mm_body" name="body" rows="9" class="form-control" required="required"
+                                          placeholder="Hola {nombre},&#10;&#10;Le compartimos…&#10;&#10;Saludos cordiales."/>
+                                <button type="button" class="o_it_mic" data-target="mm_body" title="Dictar"><i class="fa fa-microphone"/></button>
+                            </div>
+                            <small class="text-muted">Escribe <b>{nombre}</b> y cada cliente verá su nombre. Deja una línea en blanco entre párrafos; <b>**texto**</b> sale en negritas y las ligas se pueden abrir.</small>
+                        </div>
+                        <div class="o_it_field o_it_wide"><label for="mm_files">Adjuntos (PDF, imágenes, documentos)</label>
+                            <input id="mm_files" type="file" name="files" multiple="multiple" class="form-control"/>
+                        </div>
+                    </div>
+                    <div t-if="not mail_ready['company_email']" class="alert alert-warning" role="alert"><i class="fa fa-exclamation-triangle"/> Falta el correo de la empresa (Ajustes › Empresa): se usa como remitente.</div>
+                    <button type="submit" class="btn o_it_btn o_it_btn_big" t-att-disabled="not with_mail or None"><i class="fa fa-eye"/> Vista previa</button>
+                    <small class="text-muted d-block mt-2">Antes de enviar verás cómo le llega a un cliente y a cuántos se enviará.</small>
+                </section>
+            </form>
+
+            <!-- WhatsApp asistido -->
+            <t t-if="canal == 'whatsapp'">
+                <section class="o_it_panel">
+                    <h2 class="o_it_h2"><span class="o_it_step">2</span> Mensaje de WhatsApp</h2>
+                    <div class="o_it_field"><label for="wa_text">Texto</label>
+                        <textarea id="wa_text" rows="5" class="form-control o_it_wa_text">Hola {nombre}, </textarea>
+                        <small class="text-muted"><b>{nombre}</b> se cambia por el nombre de cada cliente.</small>
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0" role="note">
+                        <b>¿Cómo funciona?</b> Toca «Enviar» en cada cliente: se abre WhatsApp con el mensaje listo y solo das enviar.
+                        Va desde tu propio número, sin costo y sin riesgo de bloqueo por envíos automáticos.
+                        Para envíos 100 % automáticos se necesita la API oficial de WhatsApp Business (ver abajo).
+                    </div>
+                </section>
+                <section class="o_it_panel">
+                    <h2 class="o_it_h2"><span class="o_it_step">3</span> Clientes <small class="o_it_hint">(<t t-out="len([r for r in rows if r['phone']])"/> con teléfono)</small></h2>
+                    <div class="o_it_msg_list">
+                        <div t-foreach="rows" t-as="r" t-attf-class="o_it_msg_row #{'o_it_off' if not r['phone'] else ''}">
+                            <span class="o_it_msg_who"><b t-out="r['partner'].name"/><small t-out="r['products'] or r['policies']"/></span>
+                            <span class="o_it_msg_mail" t-out="r['phone'] or 'Sin teléfono'"/>
+                            <a t-if="r['phone']" href="#" class="btn btn-sm o_it_btn_wa o_it_wa_send" t-att-data-phone="r['phone']" t-att-data-name="(r['partner'].name or '').split(' ')[0].title()"><i class="fa fa-whatsapp"/> Enviar</a>
+                        </div>
+                        <p t-if="not rows" class="o_it_empty_line">No hay clientes con este filtro.</p>
+                    </div>
+                </section>
+                <section class="o_it_panel o_it_msg_note">
+                    <h2 class="o_it_h2"><i class="fa fa-info-circle"/> WhatsApp 100 % automático: qué se necesita</h2>
+                    <ul>
+                        <li><b>API oficial de WhatsApp Business (Meta)</b>: es la única vía permitida para enviar en masa sin que bloqueen el número. Las apps o extensiones que automatizan WhatsApp Web violan sus reglas y suelen terminar en bloqueo.</li>
+                        <li><b>Número dedicado y negocio verificado</b> en Meta Business Manager (el número no puede seguir usándose en la app normal de WhatsApp).</li>
+                        <li><b>Plantillas aprobadas</b>: los mensajes que inicia la agencia (comunicados, recordatorios) deben usar plantillas que Meta revisa antes.</li>
+                        <li><b>Costo por mensaje</b>: Meta cobra por cada plantilla enviada según su categoría (marketing, utilidad, autenticación) y el país; las respuestas del cliente dentro de las 24 h no se cobran como plantilla.</li>
+                        <li><b>Con Odoo Enterprise</b> ya existe la app oficial <b>WhatsApp</b>, que se conecta a esa API: con ella se pueden enviar plantillas a una lista filtrada de clientes desde Vive Seguro. Es el siguiente paso recomendado cuando se tenga la cuenta de Meta lista.</li>
+                    </ul>
+                </section>
+            </t>
+
+            <!-- Historial -->
+            <section id="historial" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-history"/> Historial de mensajes</h2>
+                <div class="o_it_table_wrap">
+                    <table class="o_it_rank o_it_msg_hist">
+                        <thead><tr><th>Fecha</th><th>Asunto</th><th>Para</th><th>Enviados</th><th>En cola</th><th>Errores</th><th>Por</th><th></th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="history" t-as="h">
+                                <td t-out="svc.local(h.sent_date or h.create_date).strftime('%d/%m/%Y %H:%M')"/>
+                                <td class="o_it_rank_name"><t t-out="h.name"/><small t-if="h.state == 'draft'" class="o_it_tag o_it_tag_3 ms-1">Borrador</small></td>
+                                <td t-out="h.recipient_count"/>
+                                <td t-out="h.mail_sent_count"/>
+                                <td t-out="h.mail_pending_count"/>
+                                <td t-out="h.mail_failed_count"/>
+                                <td t-out="h.user_id.name"/>
+                                <td><a t-att-href="'/equipo/mensajes/%s' % h.id" class="btn btn-sm o_it_btn_light">Ver</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-if="not history" class="o_it_empty_line">Aún no se han enviado mensajes.</p>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="team_message" name="Equipo: mensaje masivo">
+        <t t-call="insurance_management.team_layout">
+            <a href="/equipo/mensajes" class="o_it_back"><i class="fa fa-arrow-left"/> Mensajes masivos</a>
+            <div class="o_it_title_row">
+                <div>
+                    <h1 class="o_it_h1"><i class="fa fa-envelope"/> <t t-out="msg.name"/></h1>
+                    <p class="o_it_hint mb-0"><t t-out="msg.filter_label or ''"/> · <t t-out="msg.recipient_count"/> clientes · <t t-out="msg.user_id.name"/></p>
+                </div>
+                <span t-attf-class="o_it_badge #{'o_it_badge_done' if msg.state == 'sent' else 'o_it_badge_new'}" t-out="'Enviado' if msg.state == 'sent' else 'Vista previa'"/>
+            </div>
+            <section t-if="msg.state == 'draft'" class="o_it_panel o_it_msg_confirm">
+                <p class="mb-2"><b>Así le llegará a <t t-out="msg.partner_ids[:1].name"/></b> (cada cliente lo recibe con su nombre y sin ver a los demás).</p>
+                <div class="o_it_actions">
+                    <form t-att-action="'/equipo/mensajes/%s/enviar' % msg.id" method="post"
+                          t-att-data-confirm="'¿Enviar «%s» a %s clientes? Cada uno recibe su propio correo.' % (msg.name, msg.recipient_count)">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button class="btn o_it_btn o_it_btn_big" type="submit"><i class="fa fa-paper-plane"/> Enviar a <t t-out="msg.recipient_count"/> clientes</button>
+                    </form>
+                    <form t-att-action="'/equipo/mensajes/%s/descartar' % msg.id" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button class="btn o_it_btn_ghost" type="submit"><i class="fa fa-times"/> Descartar y volver</button>
+                    </form>
+                </div>
+                <div t-if="not mail_ready['server']" class="alert alert-warning mt-3 mb-0" role="alert"><i class="fa fa-exclamation-triangle"/> No hay un servidor de correo de salida configurado en Odoo: los correos quedarán en cola hasta que se configure (Ajustes › Técnico › Servidores de correo saliente).</div>
+            </section>
+            <div t-else="" class="o_it_kpis">
+                <div class="o_it_kpi"><span class="o_it_kpi_icon"><i class="fa fa-users"/></span><small>Destinatarios</small><b t-out="msg.recipient_count"/></div>
+                <div class="o_it_kpi"><span class="o_it_kpi_icon"><i class="fa fa-check"/></span><small>Enviados</small><b t-out="msg.mail_sent_count"/></div>
+                <div class="o_it_kpi"><span class="o_it_kpi_icon"><i class="fa fa-clock-o"/></span><small>En cola</small><b t-out="msg.mail_pending_count"/></div>
+                <div class="o_it_kpi"><span class="o_it_kpi_icon"><i class="fa fa-exclamation-triangle"/></span><small>Con error</small><b t-out="msg.mail_failed_count"/></div>
+            </div>
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-eye"/> Mensaje</h2>
+                <div class="o_it_mail_preview">
+                    <div class="o_it_mail_head"><small>Asunto</small><b t-out="msg.name"/></div>
+                    <div class="o_it_mail_body" t-out="preview"/>
+                    <div t-if="msg.attachment_ids" class="o_it_mail_files">
+                        <span t-foreach="msg.attachment_ids" t-as="f" class="o_it_chip"><i class="fa fa-paperclip"/> <t t-out="f.name"/></span>
+                    </div>
+                </div>
+            </section>
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-users"/> Destinatarios (<t t-out="msg.recipient_count"/>)</h2>
+                <div class="o_it_msg_list">
+                    <t t-set="mails" t-value="{m.res_id: m for m in msg.mail_ids}"/>
+                    <div t-foreach="msg.partner_ids" t-as="pt" class="o_it_msg_row">
+                        <span class="o_it_msg_who"><b t-out="pt.name"/></span>
+                        <span class="o_it_msg_mail" t-out="pt.email"/>
+                        <t t-set="mm" t-value="mails.get(pt.id)"/>
+                        <span t-if="mm" t-attf-class="o_it_tag #{'o_it_tag_10' if mm.state in ('sent', 'received') else ('o_it_tag_1' if mm.state in ('exception', 'cancel') else 'o_it_tag_3')}"
+                              t-att-title="mm.failure_reason or ''"
+                              t-out="{'sent': 'Enviado', 'received': 'Enviado', 'outgoing': 'En cola', 'exception': 'Error', 'cancel': 'Cancelado'}.get(mm.state, mm.state)"/>
+                    </div>
+                </div>
             </section>
         </t>
     </template>
@@ -531,6 +977,7 @@
                     <p class="o_it_hint mb-0"><t t-out="policy.name"/> · <t t-out="policy.policy_type_id.name or 'Sin ramo'"/><t t-if="policy.offer_id"> · <t t-out="policy.offer_id.name"/></t></p>
                 </div>
             </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="policy.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <ol class="o_it_steps">
                 <t t-set="keys" t-value="[s[0] for s in emission_stages]"/>
                 <li t-foreach="emission_stages" t-as="st"
@@ -554,7 +1001,7 @@
                         <button class="btn o_it_btn" type="submit"><i class="fa fa-arrow-right"/> Pasar a la siguiente etapa</button>
                     </form>
                     <a t-if="svc.wa_link(policy.partner_id, '')" t-att-href="svc.wa_link(policy.partner_id, 'Hola %s, ' % (policy.partner_id.name or '').split(' ')[0])" target="_blank" class="btn o_it_btn_wa"><i class="fa fa-whatsapp"/> WhatsApp</a>
-                    <a t-att-href="'/equipo/pdf/emisiones/%s' % policy.id" target="_blank" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Resumen PDF</a>
+                    <a t-att-href="'/equipo/pdf/emisiones/%s' % policy.id" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Resumen PDF</a>
                 </div>
                 <details t-if="policy.emission_stage != 'delivered'" class="o_it_details" t-att-open="policy.emission_stage == 'issued' or None">
                     <summary><i class="fa fa-handshake-o"/> Registrar entrega al cliente</summary>
@@ -587,6 +1034,142 @@
     </template>
 
     <!-- ===================== Trámites ===================== -->
+    <!-- Ficha de trámite / rehabilitación (se usa en los dos tableros) -->
+    <!-- Visor de documentos con «Regresar» siempre visible -->
+    <template id="team_viewer" name="Equipo: visor de documentos">
+        <html lang="es">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="theme-color" content="#3b2f96"/>
+                <title t-out="name"/>
+                <link rel="icon" href="/insurance_management/static/img/app_icon_192.png"/>
+                <link rel="stylesheet" href="/web/static/src/libs/fontawesome/css/font-awesome.css"/>
+                <style>
+                    html, body { margin: 0; height: 100%; background: #eef0f6; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+                    .vbar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; gap: 10px;
+                            padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: linear-gradient(135deg, #5b3fd6, #3b2f96);
+                            color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+                    .vbar a, .vbar button { color: #fff; text-decoration: none; font: inherit; }
+                    .vback { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px;
+                             background: rgba(255,255,255,.18); border: 0; font-weight: 700; font-size: 16px; cursor: pointer; }
+                    .vname { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                    .vdl { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.18); }
+                    .vbody { position: fixed; inset: calc(env(safe-area-inset-top) + 60px) 0 0 0; }
+                    .vbody iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+                    .vimg { height: 100%; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 12px; box-sizing: border-box; }
+                    .vimg img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.15); background: #fff; }
+                    .vfile { max-width: 420px; margin: 40px auto; padding: 24px; background: #fff; border-radius: 16px; text-align: center; color: #1e1b3a; }
+                    .vfile a { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 999px; background: #5b47cc; color: #fff; text-decoration: none; font-weight: 700; }
+                </style>
+            </head>
+            <body>
+                <header class="vbar">
+                    <a class="vback" t-att-href="back" data-back="1"><i class="fa fa-arrow-left"/> Regresar</a>
+                    <span class="vname" t-out="name"/>
+                    <a class="vdl" t-att-href="file_url + ('&amp;' if '?' in file_url else '?') + 'descargar=1'" title="Descargar" aria-label="Descargar"><i class="fa fa-download"/></a>
+                </header>
+                <main class="vbody">
+                    <iframe t-if="kind == 'pdf'" t-att-src="pdfjs" t-att-title="name"/>
+                    <div t-elif="kind == 'image'" class="vimg"><img t-att-src="file_url" t-att-alt="name"/></div>
+                    <div t-else="" class="vfile">
+                        <p><i class="fa fa-file-o fa-3x"/></p>
+                        <p><b t-out="name"/></p>
+                        <p>Este tipo de archivo no se puede mostrar aquí.</p>
+                        <a t-att-href="file_url + '?descargar=1'"><i class="fa fa-download"/> Descargar</a>
+                    </div>
+                </main>
+                <script>
+                    (function () {
+                        var link = document.querySelector("[data-back]");
+                        link.addEventListener("click", function (ev) {
+                            var ref = document.referrer || "";
+                            if (history.length &gt; 1 &amp;&amp; ref.indexOf(location.origin + "/equipo") === 0) {
+                                ev.preventDefault();
+                                history.back();
+                            }
+                        });
+                    })();
+                </script>
+            </body>
+        </html>
+    </template>
+
+    <template id="team_procedure_card" name="Equipo: ficha de trámite">
+        <article t-attf-class="o_it_card #{'o_it_late' if t.is_late else ''} #{'o_it_card_rehab' if t.is_rehab else ''}" draggable="true" t-att-data-id="t.id">
+            <a t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_card_link">
+                <div t-if="t.policy_number" class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="t.policy_number"/></div>
+                <div class="o_it_card_title"><i t-attf-class="fa #{t.type_id.icon or 'fa-file-text-o'}"/> <b t-out="t.display_type_name"/></div>
+                <div class="o_it_card_meta"><t t-out="t.partner_id.name or 'Sin contratante'"/><t t-if="t.insured_name and t.insured_name != t.partner_id.name"> · Aseg. <t t-out="t.insured_name"/></t></div>
+                <div t-if="t.tag_ids" class="o_it_tags">
+                    <span t-foreach="t.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
+                </div>
+                <div t-if="t.date_deadline" class="o_it_card_meta o_it_due"><i class="fa fa-clock-o"/> <t t-if="t.date_start"><t t-out="t.date_start.strftime('%d/%m')"/> → </t><t t-out="t.date_deadline.strftime('%d/%m')"/></div>
+                <div t-if="scope == 'all' or t.is_rehab" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="t.user_id.name"/></div>
+            </a>
+            <t t-call="insurance_management.team_move_select">
+                <t t-set="block" t-value="'procedure'"/>
+                <t t-set="rec_id" t-value="t.id"/>
+                <t t-set="options" t-value="move_options"/>
+                <t t-set="current" t-value="t.state"/>
+                <t t-set="sortable" t-value="True"/>
+            </t>
+        </article>
+    </template>
+
+    <!-- Tablero de rehabilitaciones: el mismo en Trámites y en Cobranza -->
+    <template id="team_rehab_board" name="Equipo: rehabilitaciones">
+        <section class="o_it_rehab">
+            <div class="o_it_rehab_head">
+                <div>
+                    <h2 class="o_it_board_title"><i class="fa fa-refresh"/> Rehabilitaciones</h2>
+                    <p class="o_it_hint mb-0">Las mismas fichas se ven y se manejan en <b>Trámites</b> y en <b>Cobranza</b>; todo el equipo puede darles seguimiento.</p>
+                </div>
+                <a href="/equipo/tramites/nuevo?rehab=1" class="btn o_it_btn o_it_btn_rehab"><i class="fa fa-plus"/> Nueva rehabilitación</a>
+            </div>
+            <div class="o_it_board o_it_board_rehab" data-block="procedure">
+                <section t-foreach="rehab_columns" t-as="col" class="o_it_col" t-att-data-column="col[0]">
+                    <header class="o_it_col_head"><span t-out="col[1]"/><b t-out="len(col[2])"/></header>
+                    <div class="o_it_col_body">
+                        <t t-foreach="col[2]" t-as="t" t-call="insurance_management.team_procedure_card">
+                            <t t-set="move_options" t-value="rehab_states"/>
+                        </t>
+                        <p t-if="not col[2]" class="o_it_col_empty">Nada aquí</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </template>
+
+    <!-- Datos de contacto del cliente (en todas las fichas) -->
+    <template id="team_contact" name="Equipo: contacto del cliente">
+        <t t-set="cp" t-value="partner"/>
+        <t t-set="cname" t-value="(cp.name if cp else c_name) or ''"/>
+        <t t-set="cphone" t-value="(c_phone or (cp and cp._insurance_phone())) or ''"/>
+        <t t-set="cmail" t-value="(c_email or (cp and cp.email)) or ''"/>
+        <section t-if="cname" class="o_it_contact" aria-label="Contacto del cliente">
+            <t t-set="cwa" t-value="svc.wa_link(cphone, 'Hola %s, ' % cname.split(' ')[0].title()) if cphone else False"/>
+            <div class="o_it_contact_who">
+                <span class="o_it_contact_avatar" t-out="(cname or '?')[:1].upper()"/>
+                <div>
+                    <small t-out="label or 'Cliente'"/>
+                    <b t-out="cname"/>
+                </div>
+            </div>
+            <div class="o_it_contact_data">
+                <span><i class="fa fa-phone"/> <t t-out="cphone or 'Sin teléfono'"/></span>
+                <span><i class="fa fa-envelope-o"/> <t t-out="cmail or 'Sin correo'"/></span>
+            </div>
+            <div class="o_it_contact_btns">
+                <a t-if="cwa" t-att-href="cwa" target="_blank" rel="noopener" class="btn o_it_btn_wa"><i class="fa fa-whatsapp"/> WhatsApp</a>
+                <span t-else="" class="btn o_it_btn_light disabled" aria-disabled="true"><i class="fa fa-whatsapp"/> Sin teléfono</span>
+                <a t-if="cmail" t-att-href="'mailto:%s' % cmail" class="btn o_it_btn_light"><i class="fa fa-envelope"/> Correo</a>
+                <span t-else="" class="btn o_it_btn_light disabled" aria-disabled="true"><i class="fa fa-envelope"/> Sin correo</span>
+                <a t-if="cphone" t-att-href="'tel:%s' % cphone.replace(' ', '')" class="btn o_it_btn_light"><i class="fa fa-phone"/> Llamar</a>
+            </div>
+        </section>
+    </template>
+
     <template id="team_procedures" name="Equipo: trámites">
         <t t-call="insurance_management.team_layout">
             <t t-call="insurance_management.team_block_title">
@@ -601,7 +1184,7 @@
                 <span class="o_it_filterlabel">Tipo</span>
                 <div class="o_it_chips">
                     <a t-att-href="'/equipo/tramites?' + '&amp;'.join(x for x in [('etiqueta=%s' % current_tag) if current_tag else '', scope_q] if x)" t-attf-class="o_it_chip #{'active' if not current_type else ''}">Todos</a>
-                    <a t-foreach="cat['procedure_types']" t-as="pt" t-att-href="'/equipo/tramites?tipo=%s%s%s' % (pt.id, ('&amp;etiqueta=%s' % current_tag) if current_tag else '', ('&amp;' + scope_q) if scope_q else '')"
+                    <a t-foreach="cat['procedure_types'].filtered(lambda x: not x.is_rehab)" t-as="pt" t-att-href="'/equipo/tramites?tipo=%s%s%s' % (pt.id, ('&amp;etiqueta=%s' % current_tag) if current_tag else '', ('&amp;' + scope_q) if scope_q else '')"
                        t-attf-class="o_it_chip #{'active' if current_type == pt.id else ''}"><i t-attf-class="fa #{pt.icon or 'fa-file-text-o'}"/> <t t-out="pt.name"/></a>
                 </div>
             </div>
@@ -614,78 +1197,62 @@
                 </div>
             </div>
             <p class="o_it_hint o_it_drag_hint"><i class="fa fa-arrows"/> Arrastra las fichas para cambiarlas de etapa o acomodarlas en el orden que quieras dentro de la misma etapa.</p>
+            <h2 class="o_it_board_title"><i class="fa fa-tasks"/> Trámites</h2>
             <div class="o_it_board" data-block="procedure">
                 <section t-foreach="columns" t-as="col" class="o_it_col" t-att-data-column="col[0]">
                     <header class="o_it_col_head"><span t-out="col[1]"/><b t-out="len(col[2])"/></header>
                     <div class="o_it_col_body">
-                        <article t-foreach="col[2]" t-as="t" t-attf-class="o_it_card #{'o_it_late' if t.is_late else ''}" draggable="true" t-att-data-id="t.id">
-                            <a t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_card_link">
-                                <div t-if="t.policy_id" class="o_it_polchip"><i class="fa fa-file-text-o"/> <t t-out="t.policy_id.name"/></div>
-                                <div class="o_it_card_title"><i t-attf-class="fa #{t.type_id.icon or 'fa-file-text-o'}"/> <b t-out="t.title or t.display_type_name"/></div>
-                                <t t-set="custom_title" t-value="t.title and t.title != t._auto_title()"/>
-                                <div t-if="custom_title or (t.insured_name and t.insured_name != t.partner_id.name)" class="o_it_card_meta"><t t-if="custom_title"><t t-out="t.display_type_name"/> · <t t-out="t.partner_id.name or 'Sin contratante'"/></t><t t-if="t.insured_name and t.insured_name != t.partner_id.name"><t t-if="custom_title"> · </t>Aseg. <t t-out="t.insured_name"/></t></div>
-                                <div t-if="t.tag_ids" class="o_it_tags">
-                                    <span t-foreach="t.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
-                                </div>
-                                <div t-if="t.date_deadline" class="o_it_card_meta o_it_due"><i class="fa fa-clock-o"/> <t t-if="t.date_start"><t t-out="t.date_start.strftime('%d/%m')"/> → </t><t t-out="t.date_deadline.strftime('%d/%m')"/></div>
-                                <div t-if="scope == 'all'" class="o_it_card_who"><i class="fa fa-user"/> <t t-out="t.user_id.name"/></div>
-                            </a>
-                            <t t-call="insurance_management.team_move_select">
-                                <t t-set="block" t-value="'procedure'"/>
-                                <t t-set="rec_id" t-value="t.id"/>
-                                <t t-set="options" t-value="procedure_states"/>
-                                <t t-set="current" t-value="t.state"/>
-                                <t t-set="sortable" t-value="True"/>
-                            </t>
-                        </article>
+                        <t t-foreach="col[2]" t-as="t" t-call="insurance_management.team_procedure_card">
+                            <t t-set="move_options" t-value="procedure_states"/>
+                        </t>
                         <p t-if="not col[2]" class="o_it_col_empty">Nada aquí</p>
                     </div>
                 </section>
             </div>
+            <t t-if="rehab_columns" t-call="insurance_management.team_rehab_board"/>
         </t>
     </template>
 
     <template id="team_procedure_new" name="Equipo: nuevo trámite">
         <t t-call="insurance_management.team_layout">
             <t t-set="p" t-value="proc"/>
-            <a t-att-href="('/equipo/tramites/%s' % p.id) if p else '/equipo/tramites'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Volver al trámite' if p else 'Trámites'"/></a>
-            <h1 class="o_it_h1" t-out="('Editar trámite: %s' % (p.title or p.name)) if p else 'Nuevo trámite'"/>
+            <t t-set="noun" t-value="'rehabilitación' if rehab else 'trámite'"/>
+            <a t-att-href="('/equipo/tramites/%s' % p.id) if p else ('/equipo/tramites' if blocks.get('procedure') else '/equipo/cobranza')" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="('Volver a la %s' % noun if rehab else 'Volver al trámite') if p else ('Trámites' if blocks.get('procedure') else 'Cobranza')"/></a>
+            <h1 class="o_it_h1" t-out="(('Editar %s: %s') % (noun, p.display_type_name)) if p else ('Nueva rehabilitación' if rehab else 'Nuevo trámite')"/>
             <form t-att-action="('/equipo/tramites/%s/editar' % p.id) if p else '/equipo/tramites/nuevo'" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <p class="o_it_pick_title">¿Qué trámite es?</p>
-                <fieldset class="o_it_pick o_it_pick4">
+                <input t-if="rehab" type="hidden" name="rehab" value="1"/>
+                <input t-if="rehab" type="hidden" name="type_id" t-att-value="current_type"/>
+                <div t-if="rehab" class="alert alert-warning o_it_req_rehab" role="status"><i class="fa fa-refresh"/> <b>Rehabilitación:</b> <t t-out="cat['procedure_types'].filtered(lambda x: x.id == current_type).requirements or ''"/></div>
+                <p t-if="not rehab" class="o_it_pick_title">¿Qué trámite es?</p>
+                <fieldset t-if="not rehab" class="o_it_pick o_it_pick4">
                     <legend class="visually-hidden">Tipo de trámite</legend>
-                    <label t-foreach="cat['procedure_types']" t-as="pt" class="o_it_pick_item">
+                    <label t-foreach="cat['procedure_types'].filtered(lambda x: not x.is_rehab)" t-as="pt" class="o_it_pick_item">
                         <input type="radio" name="type_id" t-att-value="pt.id" required="required" t-att-checked="current_type == pt.id or None"
                                t-att-data-req="pt.requirements or ''" t-att-data-other="'1' if pt.is_other else None"/>
                         <span><i t-attf-class="fa #{pt.icon or 'fa-file-text-o'}"/> <t t-out="pt.name"/></span>
                     </label>
                 </fieldset>
-                <div class="o_it_field o_it_other_field">
+                <div t-if="not rehab" class="o_it_field o_it_other_field">
                     <label for="tr_other">Escribe qué trámite es</label>
                     <input id="tr_other" name="other_name" class="form-control" t-att-value="p and p.other_name or ''" placeholder="Ej. Cambio de forma de pago"/>
                 </div>
                 <div class="alert alert-info o_it_req d-none" role="status"><b>Pide al cliente:</b> <span/></div>
                 <div class="o_it_grid">
                     <div class="o_it_field o_it_wide">
-                        <label for="tr_title">Título</label>
-                        <input id="tr_title" name="title" class="form-control" maxlength="160" t-att-value="p and p.title or ''"
-                               placeholder="De qué trata, ej. «Cambio a pago mensual por domiciliación». Vacío = tipo · contratante"/>
-                    </div>
-                    <div class="o_it_field o_it_wide">
                         <label for="tr_policy">Póliza</label>
-                        <div class="o_it_combo" data-kind="policy" data-block="procedure"
+                        <div class="o_it_combo" data-kind="policy" t-att-data-block="'rehab' if rehab else 'procedure'" data-manual="1"
                              data-fill-contractor="#tr_client" data-fill-insured="#tr_insured" data-fill-phone="#tr_phone">
-                            <input id="tr_policy" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
-                                   placeholder="Toca para ver las pólizas o escribe número, contratante o asegurado"
-                                   t-att-value="p and p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or ''"/>
+                            <input id="tr_policy" name="policy_text" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
+                                   placeholder="Elige de la lista o escribe el número de póliza"
+                                   t-att-value="p and (p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or p.manual_policy_number) or ''"/>
                             <input type="hidden" name="policy_id" class="o_it_combo_id" t-att-value="p and p.policy_id.id or ''"/>
                             <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
                         </div>
-                        <small class="text-muted">Al elegir la póliza se llenan el contratante, el asegurado y el teléfono. Si aún no tiene póliza, elige o escribe el contratante abajo.</small>
+                        <small class="text-muted">Al elegir la póliza se llenan el contratante, el asegurado y el teléfono. ¿Es de otra aseguradora o aún no está en Vive Seguro? Escribe su número tal cual y se conserva.</small>
                     </div>
                     <div class="o_it_field"><label for="tr_client">Contratante</label>
-                        <div class="o_it_combo" data-kind="partner" data-block="procedure" data-fill-phone="#tr_phone">
+                        <div class="o_it_combo" data-kind="partner" t-att-data-block="'rehab' if rehab else 'procedure'" data-fill-phone="#tr_phone">
                             <input id="tr_client" name="client" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
                                    t-att-value="p and p.partner_id.name or ''" placeholder="Toca para ver los contratantes o escribe el nombre"/>
                             <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
@@ -718,27 +1285,29 @@
                         <input id="tr_files" type="file" name="files" multiple="multiple" class="form-control"/>
                     </div>
                 </div>
-                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> <t t-out="'Guardar cambios' if p else 'Registrar trámite'"/></button>
+                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> <t t-out="'Guardar cambios' if p else ('Registrar rehabilitación' if rehab else 'Registrar trámite')"/></button>
             </form>
         </t>
     </template>
 
     <template id="team_procedure" name="Equipo: trámite">
         <t t-call="insurance_management.team_layout">
-            <a href="/equipo/tramites" class="o_it_back"><i class="fa fa-arrow-left"/> Trámites</a>
+            <t t-set="rh" t-value="proc.is_rehab"/>
+            <a t-att-href="'/equipo/tramites' if blocks.get('procedure') else '/equipo/cobranza'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Trámites' if blocks.get('procedure') else 'Cobranza'"/></a>
             <div class="o_it_title_row">
                 <div>
-                    <h1 class="o_it_h1"><i t-attf-class="fa #{proc.type_id.icon or 'fa-file-text-o'}"/> <t t-out="proc.title or proc.display_type_name"/></h1>
-                    <p class="o_it_hint mb-0"><t t-out="proc.display_type_name"/><t t-if="proc.policy_id"> · Póliza <t t-out="proc.policy_id.name"/></t> · Folio <t t-out="proc.name"/></p>
+                    <h1 class="o_it_h1"><i t-attf-class="fa #{proc.type_id.icon or 'fa-file-text-o'}"/> <t t-out="proc.display_type_name"/></h1>
+                    <p class="o_it_hint mb-0"><t t-if="proc.policy_number">Póliza <t t-out="proc.policy_number"/><t t-if="not proc.policy_id"> (otra aseguradora)</t> · </t><t t-out="proc.partner_id.name or ''"/> · Folio <t t-out="proc.name"/></p>
                     <div t-if="proc.tag_ids" class="o_it_tags mt-1">
                         <span t-foreach="proc.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
                     </div>
                 </div>
-                <span t-attf-class="o_it_badge o_it_badge_#{proc.state} #{'o_it_badge_late' if proc.is_late else ''}" t-out="'Atrasado' if proc.is_late else dict(procedure_states).get(proc.state)"/>
+                <span t-attf-class="o_it_badge o_it_badge_#{proc.state} #{'o_it_badge_late' if proc.is_late else ''}" t-out="'Atrasado' if proc.is_late else dict(rehab_states if rh else procedure_states).get(proc.state, dict(procedure_states).get(proc.state))"/>
             </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="proc.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <section class="o_it_panel">
                 <div class="o_it_facts">
-                    <div><small>Póliza</small><b t-out="proc.policy_id.name or 'Sin póliza'"/></div>
+                    <div><small>Póliza</small><b t-out="proc.policy_number or 'Sin póliza'"/></div>
                     <div><small>Contratante</small><b t-out="proc.partner_id.name or '—'"/></div>
                     <div><small>Asegurado</small><b t-out="proc.insured_name or '—'"/></div>
                     <div><small>Fecha de inicio</small><b t-out="proc.date_start and proc.date_start.strftime('%d/%m/%Y') or '—'"/></div>
@@ -766,7 +1335,7 @@
                 <div class="o_it_actions o_it_actions_edit">
                     <a t-att-href="'/equipo/tramites/%s/editar' % proc.id" class="btn o_it_btn_light"><i class="fa fa-pencil"/> Editar</a>
                     <form t-att-action="'/equipo/tramites/%s/eliminar' % proc.id" method="post"
-                          t-att-data-confirm="'¿Eliminar el trámite «%s»? Se borra con sus notas y documentos y no se puede deshacer.' % (proc.title or proc.name)">
+                          t-att-data-confirm="'¿Eliminar %s «%s»? Se borra con sus notas y documentos y no se puede deshacer.' % ('la rehabilitación' if rh else 'el trámite', proc.display_type_name)">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <button class="btn o_it_btn_danger" type="submit"><i class="fa fa-trash"/> Eliminar</button>
                     </form>
@@ -883,6 +1452,7 @@
                 </div>
                 <span t-attf-class="o_it_badge o_it_badge_#{claim.state}" t-out="claim_states.get(claim.state)"/>
             </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="claim.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <section class="o_it_panel">
                 <div class="o_it_facts">
                     <div><small>Póliza</small><b t-out="claim.policy_id.name"/></div>
@@ -905,7 +1475,7 @@
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <button class="btn o_it_btn" type="submit"><i class="fa fa-paper-plane"/> Enviar a evaluación</button>
                     </form>
-                    <a t-att-href="'/equipo/pdf/siniestros/%s' % claim.id" target="_blank" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Seguimiento PDF</a>
+                    <a t-att-href="'/equipo/pdf/siniestros/%s' % claim.id" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Seguimiento PDF</a>
                     <form t-if="claim.state in ('paid', 'rejected', 'authorized')" t-att-action="'/equipo/siniestros/%s/accion/close' % claim.id" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <button class="btn o_it_btn_light" type="submit"><i class="fa fa-archive"/> Cerrar caso</button>
@@ -964,7 +1534,7 @@
                             <small t-if="doc.requires_signature and doc.state != 'signed'" class="text-danger">· requiere firma</small>
                         </div>
                         <div t-if="doc.attachment_ids" class="o_it_tl_files">
-                            <a t-foreach="doc.attachment_ids" t-as="f" t-att-href="'/equipo/archivo/siniestros/%s/%s' % (claim.id, f.id)" target="_blank" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
+                            <a t-foreach="doc.attachment_ids" t-as="f" t-att-href="'/equipo/archivo/siniestros/%s/%s' % (claim.id, f.id)" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
                         </div>
                         <form t-if="doc.state != 'signed'" t-att-action="'/equipo/siniestros/%s/documento/%s' % (claim.id, doc.id)" method="post" enctype="multipart/form-data" class="o_it_doc_form">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -1070,17 +1640,20 @@
                                 · <i class="fa fa-phone" aria-hidden="true"/>
                                 <t t-if="p.coll_phone"><t t-out="p.coll_phone"/></t>
                                 <span t-else="" class="o_vs_missing">Teléfono pendiente de captura</span>
+                                <t t-if="p.partner_id.email"> · <i class="fa fa-envelope-o" aria-hidden="true"/> <t t-out="p.partner_id.email"/></t>
                             </div>
                             <div class="o_vs_card_notice">
                                 <t t-set="last" t-value="p.coll_last_notice_id"/>
                                 <i class="fa fa-whatsapp" aria-hidden="true"/>
                                 Aviso: <b t-out="notice_labels.get(p.coll_notice_state)"/>
-                                <t t-if="last"> · último <t t-out="last.prepared_at and context_timestamp(last.prepared_at).strftime('%d/%m %H:%M')"/>
+                                <t t-if="last"> · último <t t-out="last.prepared_at and svc.local(last.prepared_at).strftime('%d/%m %H:%M')"/>
                                     (<t t-out="dict(last._fields['kind'].selection).get(last.kind)"/>, <t t-out="last.user_id.name"/>)</t>
                                 <span t-if="p.coll_needs_notice" class="o_vs_need">Falta avisar</span>
                             </div>
                             <div class="o_vs_card_actions">
                                 <a t-if="p.coll_phone" t-att-href="'/equipo/cobranza/p/%s/whatsapp?back=%s' % (p.id, here)" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> WhatsApp</a>
+                                <a t-if="p.coll_phone" t-att-href="'tel:%s' % p.coll_phone.replace(' ', '')" class="btn btn-sm o_it_btn_light"><i class="fa fa-phone"/> Llamar</a>
+                                <a t-if="p.partner_id.email" t-att-href="'mailto:%s' % p.partner_id.email" class="btn btn-sm o_it_btn_light"><i class="fa fa-envelope"/> Correo</a>
                                 <form t-if="p.coll_notice_state not in ('sent', 'delivered') and p.coll_status != 'paid'" t-att-action="'/equipo/cobranza/p/%s/enviado' % p.id" method="post">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <input type="hidden" name="back" t-att-value="here"/>
@@ -1109,6 +1682,7 @@
                     </section>
                 </div>
             </t>
+            <t t-if="rehab_columns" t-call="insurance_management.team_rehab_board"/>
         </t>
     </template>
 
@@ -1154,7 +1728,7 @@
                     </div>
                     <div class="o_it_row_amount" t-out="money(ln.paid_amount if view == 'paid' else (ln.balance or ln.amount), ln.currency_id)"/>
                     <div t-if="view == 'paid'" class="o_it_row_actions">
-                        <a t-att-href="'/equipo/pdf/cobranza/%s' % ln.id" target="_blank" class="btn btn-sm o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> <span>Comprobante</span></a>
+                        <a t-att-href="'/equipo/pdf/cobranza/%s' % ln.id" class="btn btn-sm o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> <span>Comprobante</span></a>
                         <a t-if="svc.wa_link(ln.partner_id, '')" t-att-href="svc.wa_link(ln.partner_id, 'Hola %s, recibimos su pago de la póliza %s. ¡Gracias!' % ((ln.partner_id.name or '').split(' ')[0], ln.policy_id.name))" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>Agradecer</span></a>
                     </div>
                     <div t-if="view != 'paid'" class="o_it_row_actions">
@@ -1281,7 +1855,7 @@
     <template id="team_request_files" name="Equipo: archivos del expediente">
         <ul class="o_it_req_files">
             <li t-foreach="files" t-as="f">
-                <a t-att-href="'/equipo/archivo/%s/%s/%s' % (slug, rec.id, f.id)" target="_blank" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
+                <a t-att-href="'/equipo/archivo/%s/%s/%s' % (slug, rec.id, f.id)" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
                 <form t-if="editable" t-att-action="'/equipo/crm/%s/quitar-archivo' % rec.id" method="post" class="d-inline"
                       data-confirm="¿Quitar este archivo del expediente?">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -1422,13 +1996,8 @@
                         <span t-foreach="lead.tag_ids" t-as="tg" t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/>
                     </div>
                 </div>
-                <div class="o_it_actions">
-                    <a t-if="lead.phone" t-att-href="'tel:%s' % lead.phone" class="btn o_it_btn_light"><i class="fa fa-phone"/> Llamar</a>
-                    <a t-if="svc.wa_link(lead.phone or lead.partner_id, '')"
-                       t-att-href="svc.wa_link(lead.phone or lead.partner_id, 'Hola %s, ' % ((lead.contact_name or '').split(' ') or [''])[0])" target="_blank" class="btn o_it_btn_wa"><i class="fa fa-whatsapp"/> WhatsApp</a>
-                    <a t-if="lead.email_from" t-att-href="'mailto:%s' % lead.email_from" class="btn o_it_btn_light"><i class="fa fa-envelope-o"/> Correo</a>
-                </div>
             </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="lead.partner_id"/><t t-set="c_name" t-value="lead.contact_name or lead.partner_id.name or lead.name"/><t t-set="c_phone" t-value="lead.phone"/><t t-set="c_email" t-value="lead.email_from"/><t t-set="label" t-value="'Prospecto'"/></t>
             <form t-att-action="'/equipo/crm/%s/etapa' % lead.id" method="post" class="o_it_stage_bar">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <button t-foreach="stages" t-as="st" type="submit" name="stage" t-att-value="st[0]"
@@ -1474,7 +2043,7 @@
                                 <div class="o_it_tl_head"><b t-out="m['author']"/> · <t t-out="m['date'].strftime('%d/%m/%Y %H:%M') if m['date'] else ''"/></div>
                                 <div t-if="m['text']" class="o_it_tl_text" t-out="m['text']"/>
                                 <div t-if="m['files']" class="o_it_tl_files">
-                                    <a t-foreach="m['files']" t-as="f" t-att-href="'/equipo/archivo/crm/%s/%s' % (lead.id, f.id)" target="_blank" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
+                                    <a t-foreach="m['files']" t-as="f" t-att-href="'/equipo/archivo/crm/%s/%s' % (lead.id, f.id)" class="o_it_chip"><i class="fa fa-file-o"/> <t t-out="f.name"/></a>
                                 </div>
                             </t>
                         </li>
@@ -1681,11 +2250,10 @@
                     <p class="o_it_hint mb-0"><t t-out="policy.name"/> · <t t-out="policy.policy_type_id.name or 'Sin ramo'"/><t t-if="policy.offer_id"> · <t t-out="policy.offer_id.name"/></t></p>
                 </div>
                 <div class="o_it_actions">
-                    <a t-if="policy.partner_id._insurance_phone()" t-att-href="'tel:%s' % policy.partner_id._insurance_phone()" class="btn o_it_btn_light"><i class="fa fa-phone"/> Llamar</a>
-                    <a t-if="svc.wa_link(policy.partner_id, '')" t-att-href="svc.wa_link(policy.partner_id, 'Hola %s, ' % (policy.partner_id.name or '').split(' ')[0])" target="_blank" class="btn o_it_btn_wa"><i class="fa fa-whatsapp"/> WhatsApp</a>
-                    <a t-att-href="'/equipo/pdf/cartera/%s' % policy.id" target="_blank" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Resumen PDF</a>
+                    <a t-att-href="'/equipo/pdf/cartera/%s' % policy.id" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Resumen PDF</a>
                 </div>
             </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="policy.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <div t-if="policy.attention_level in ('danger', 'warning')" t-attf-class="alert #{'alert-danger' if policy.attention_level == 'danger' else 'alert-warning'} o_it_alert_inline" role="alert">
                 <i class="fa fa-exclamation-triangle"/> <t t-out="policy.attention_reason or 'Esta póliza requiere atención.'"/>
             </div>
