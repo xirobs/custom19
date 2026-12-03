@@ -126,6 +126,7 @@
                             <field name="policy_id"/>
                             <field name="date_start"/>
                             <field name="date_end" invisible="state != 'inactive' and not date_end"/>
+                            <field name="baja_reason" invisible="state != 'inactive'"/>
                         </group>
                     </group>
                     <group string="Padre, madre o tutor">

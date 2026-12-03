@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rss_import_baja_wizard_view_form" model="ir.ui.view">
+        <field name="name">rss.import.baja.wizard.form</field>
+        <field name="model">rss.import.baja.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Dar de baja a los de la lista">
+                <p>Se da de baja a cada persona de la lista que esté en la plataforma (asegurada o en preinscripción).
+                    No se crea a nadie, la misma persona no se procesa dos veces y quien ya estaba de baja no se toca.
+                    Para dar de baja se exige el mismo nombre y la misma fecha de nacimiento (se toleran errores de
+                    captura en el nombre).</p>
+                <group>
+                    <field name="batch_id"/>
+                    <field name="line_count"/>
+                    <field name="date_end"/>
+                    <field name="reason" placeholder="Ej. Ya no pertenece al grupo"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Dar de baja" class="btn-primary"
+                            confirm="¿Dar de baja a las personas de esta lista? Saldrán de la relación mensual a partir de la fecha de baja."/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

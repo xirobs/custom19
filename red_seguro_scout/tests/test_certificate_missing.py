@@ -190,3 +190,54 @@ class TestInsuredTracking(_RssPortalCommon, TransactionCase):
         self.assertIn('search_default_to_insure', action.context)
         domain = [('has_certificate', '=', False), ('state', 'in', ('draft', 'active')), ('pay_status', '=', 'paid')]
         self.assertIn(rec, self.env['rss.insured'].search(domain))
+
+
+@tagged('post_install', '-at_install', 'red_seguro_scout')
+class TestImportBajas(_RssPortalCommon, TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._setup_data()
+
+    def test_bajas_from_list(self):
+        from .test_group_portal import _xlsx
+        import base64
+        from datetime import date
+        headers = ['Grupo', 'Primer Nombre', 'Segundo Nombre', 'Apellido paterno', 'Apellido materno',
+                   'Fecha de nacimiento', 'Sexo']
+        maria, jose = self.maria, self.jose
+        maria.action_activate()
+        jose.action_activate()
+
+        def row(rec, father=None):
+            return [self.g7.name, rec.first_name, rec.second_name or '', father or rec.last_name_father,
+                    rec.last_name_mother, rec.birthdate.strftime('%d/%m/%Y'), 'Femenino']
+        rows = [row(maria), row(maria),                         # repetida en la lista
+                row(jose, jose.last_name_father + 'z'),         # error de captura, misma fecha
+                [self.g7.name, 'Nadie', '', 'Inexistente', 'Persona', '01/01/2012', 'Femenino']]
+        before = self.env['rss.insured'].search_count([])
+        wiz = self.env['rss.import.wizard'].create({'file': base64.b64encode(_xlsx(rows, headers)),
+                                                    'filename': 'bajas.xlsx'})
+        wiz.action_load()
+        batch = self.env['rss.import.batch'].search([('filename', '=', 'bajas.xlsx')])
+        action = batch.action_open_baja_wizard()
+        baja = self.env['rss.import.baja.wizard'].with_context(action['context']).create(
+            {'date_end': date(2026, 12, 2), 'reason': 'Ya no pertenece al grupo'})
+        baja.action_apply()
+        self.assertEqual(batch.state, 'baja')
+        self.assertEqual(batch.baja_count, 2)
+        self.assertEqual((maria.state, maria.date_end, maria.baja_reason),
+                         ('inactive', date(2026, 12, 2), 'Ya no pertenece al grupo'))
+        self.assertEqual(jose.state, 'inactive')
+        self.assertEqual(self.env['rss.insured'].search_count([]), before, 'No crea a nadie')
+        msgs = batch.line_ids.sorted('sequence').mapped('message')
+        self.assertIn('Repetido en la lista', msgs[1])
+        self.assertIn('no está en la plataforma', msgs[3])
+        # Volver a cargarla en altas: no se duplica y avisa que está de baja
+        wiz2 = self.env['rss.import.wizard'].create({'file': base64.b64encode(_xlsx(rows[:1], headers)),
+                                                     'filename': 'altas.xlsx'})
+        wiz2.action_load()
+        line = self.env['rss.import.batch'].search([('filename', '=', 'altas.xlsx')]).line_ids
+        self.assertEqual(line.status, 'duplicate')
+        self.assertIn('DE BAJA', line.message)
