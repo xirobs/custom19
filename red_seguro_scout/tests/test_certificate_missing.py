@@ -241,3 +241,24 @@ class TestImportBajas(_RssPortalCommon, TransactionCase):
         line = self.env['rss.import.batch'].search([('filename', '=', 'altas.xlsx')]).line_ids
         self.assertEqual(line.status, 'duplicate')
         self.assertIn('DE BAJA', line.message)
+
+    def test_bajas_one_step_menu(self):
+        from .test_group_portal import _xlsx
+        import base64
+        from datetime import date
+        headers = ['Grupo', 'Primer Nombre', 'Segundo Nombre', 'Apellido paterno', 'Apellido materno',
+                   'Fecha de nacimiento', 'Sexo']
+        maria = self.maria
+        maria.action_activate()
+        r = [self.g7.name, maria.first_name, maria.second_name or '', maria.last_name_father,
+             maria.last_name_mother, maria.birthdate.strftime('%d/%m/%Y'), 'Femenino']
+        wiz = self.env['rss.baja.upload.wizard'].create({
+            'file': base64.b64encode(_xlsx([r, r], headers)), 'filename': 'bajas_menu.xlsx',
+            'date_end': date(2026, 12, 2)})
+        action = wiz.action_apply()
+        self.assertEqual(action['res_model'], 'rss.import.line')
+        self.assertEqual(maria.state, 'inactive')
+        batch = self.env['rss.import.batch'].search([('filename', '=', 'bajas_menu.xlsx')])
+        self.assertEqual((batch.state, batch.baja_count), ('baja', 1))
+        self.assertIn('Repetido en la lista', batch.line_ids.sorted('sequence')[1].message)
+        self.env.ref('red_seguro_scout.menu_rss_baja_upload')

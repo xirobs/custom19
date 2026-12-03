@@ -111,3 +111,42 @@ class RssImportBajaWizard(models.TransientModel):
                                     '(columna Observaciones).', n=len(done), m=skipped),
                        'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}},
         }
+
+
+class RssBajaUploadWizard(models.TransientModel):
+    """Menú «Baja de asegurados»: subir el Excel y aplicar las bajas en un solo paso."""
+    _name = 'rss.baja.upload.wizard'
+    _description = 'Baja de asegurados con una lista'
+
+    file = fields.Binary('Lista (Excel o PDF)', required=True)
+    filename = fields.Char()
+    group_id = fields.Many2one('rss.scout.group', string='Grupo',
+                               help='Déjalo vacío si el archivo trae la columna «Grupo».')
+    date_end = fields.Date('Fecha de baja', required=True, default=fields.Date.context_today)
+    reason = fields.Char('Motivo', help='Opcional; queda en la ficha de cada asegurado.')
+
+    def action_apply(self):
+        self.ensure_one()
+        import base64
+        Batch = self.env['rss.import.batch']
+        batches, unmatched = Batch.create_office_batches(
+            self.env['rss.scout.group'].search([]), self.filename or 'bajas.xlsx', base64.b64decode(self.file),
+            default_group=self.group_id or None)
+        if not batches:
+            raise UserError(_('No se encontró a nadie en la lista: revisa que traiga nombre, apellidos, fecha de '
+                              'nacimiento y grupo.'))
+        total = skipped = 0
+        for batch in batches:
+            done, skip = batch._apply_bajas(self.date_end, self.reason)
+            total += len(done)
+            skipped += skip
+        if unmatched:
+            batches[:1].message_post(body=_('%s personas sin grupo reconocido no se procesaron.', len(unmatched)))
+        view = self.env.ref('red_seguro_scout.rss_import_line_view_list_baja')
+        return {
+            'type': 'ir.actions.act_window', 'res_model': 'rss.import.line',
+            'name': _('Resultado: %(n)s bajas, %(m)s filas sin aplicar', n=total, m=skipped + len(unmatched)),
+            'view_mode': 'list', 'views': [(view.id, 'list')], 'target': 'current',
+            'domain': [('batch_id', 'in', batches.ids)],
+            'context': {'create': False, 'edit': False, 'delete': False},
+        }

@@ -23,4 +23,58 @@
             </form>
         </field>
     </record>
+    <record id="rss_baja_upload_wizard_view_form" model="ir.ui.view">
+        <field name="name">rss.baja.upload.wizard.form</field>
+        <field name="model">rss.baja.upload.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Baja de asegurados">
+                <p>Sube la lista de las personas que se dan de baja (grupo, nombre, apellidos y fecha de nacimiento).
+                    Se da de baja a cada una que esté en la plataforma; no se crea a nadie, la misma persona no se
+                    procesa dos veces y quien ya estaba de baja no se toca. Al terminar verás el resultado fila por fila.</p>
+                <group>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="group_id" options="{'no_create': True}"/>
+                    <field name="date_end"/>
+                    <field name="reason" placeholder="Ej. Ya no pertenece al grupo"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Dar de baja" class="btn-primary"
+                            confirm="¿Dar de baja a las personas de esta lista? Saldrán de la relación mensual a partir de la fecha de baja."/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="rss_import_line_view_list_baja" model="ir.ui.view">
+        <field name="name">rss.import.line.list.baja</field>
+        <field name="model">rss.import.line</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list string="Resultado de las bajas" create="0" edit="0" delete="0">
+                <field name="batch_id" string="Grupo / lista"/>
+                <field name="sequence" string="Fila"/>
+                <field name="first_name"/>
+                <field name="second_name" optional="show"/>
+                <field name="last_name_father"/>
+                <field name="last_name_mother"/>
+                <field name="birthdate"/>
+                <field name="insured_id" string="Asegurado"/>
+                <field name="message" string="Resultado"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rss_baja_upload" model="ir.actions.act_window">
+        <field name="name">Baja de asegurados</field>
+        <field name="res_model">rss.baja.upload.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_rss_baja_upload" name="Baja de asegurados" parent="menu_rss_members"
+              action="action_rss_baja_upload" sequence="47"/>
+    <menuitem id="menu_rss_clusters_config" name="Agrupaciones de grupos" parent="menu_rss_config"
+              action="rss_group_cluster_action" sequence="60"/>
 </odoo>

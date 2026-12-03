@@ -40,3 +40,4 @@ access_rss_service_charge_user,rss.service.charge.user,model_rss_service_charge,
 access_rss_service_charge_manager,rss.service.charge.manager,model_rss_service_charge,group_rss_manager,1,1,1,1
 access_rss_service_charge_wizard_user,rss.service.charge.wizard.user,model_rss_service_charge_wizard,group_rss_user,1,1,1,1
 access_rss_import_baja_wizard_user,rss.import.baja.wizard.user,model_rss_import_baja_wizard,group_rss_user,1,1,1,1
+access_rss_baja_upload_wizard_user,rss.baja.upload.wizard.user,model_rss_baja_upload_wizard,group_rss_user,1,1,1,1
