@@ -73,7 +73,7 @@ class InsuranceTeamPortal(http.Controller):
         if ok:
             params["ok"] = ok
         params = {k: v for k, v in params.items() if v}
-        return request.redirect(url + ("?" + urlencode(params) if params else ""))
+        return request.redirect(url + (("&" if "?" in url else "?") + urlencode(params) if params else ""))
 
     def _render(self, template, page="home", **values):
         svc = self._svc()
@@ -87,7 +87,8 @@ class InsuranceTeamPortal(http.Controller):
             "blocks": blocks,
             "nav": [n for n in NAV if blocks.get(n[0])],
             "block_url": BLOCK_URL,
-            "sees_all": svc.sees_all(),
+            "sees_all": svc.can_see_team(),
+            "scope_label": svc.scope_label(),
             "scope": request.params.get("ver") == "todos" and "all" or "mine",
             "error": request.params.get("error"),
             "ok": request.params.get("ok"),
@@ -450,8 +451,9 @@ class InsuranceTeamPortal(http.Controller):
         if redirect := self._guard("claim"):
             return redirect
         svc = self._svc()
-        return self._render("insurance_management.team_claim_new", "claim", cat=svc.catalogs(),
-                            policies=svc.policy_choices("claim"), mode=kw.get("modo") or "", claim=None)
+        mode = kw.get("modo") or ""
+        return self._render("insurance_management.team_claim_new", "hospital" if mode == "pd" else "claim",
+                            cat=svc.catalogs(), policies=svc.policy_choices("claim"), mode=mode, claim=None)
 
     @http.route(["/equipo/siniestros/nuevo"], type="http", auth="user", website=True, methods=["POST"])
     def team_claim_create(self, **post):
@@ -460,8 +462,10 @@ class InsuranceTeamPortal(http.Controller):
         try:
             claim = self._svc().claim_create(post, self._files())
         except ERRORS as e:
-            return self._back("/equipo/siniestros/nuevo", error=_msg(e))
-        return self._back("/equipo/siniestros/%s" % claim.id, ok=_("Siniestro registrado: %s") % claim.display_name)
+            return self._back("/equipo/siniestros/nuevo" + ("?modo=pd" if post.get("modo") == "pd" else ""),
+                              error=_msg(e))
+        msg = _("Hospitalización registrada: %s") if self._claim_mode(claim) == "pd" else _("Siniestro registrado: %s")
+        return self._back("/equipo/siniestros/%s" % claim.id, ok=msg % claim.display_name)
 
     @http.route(["/equipo/siniestros/<int:claim_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
     def team_claim_edit(self, claim_id, **kw):
@@ -472,8 +476,9 @@ class InsuranceTeamPortal(http.Controller):
             claim = svc._record("claim", claim_id)
         except ERRORS:
             return request.redirect("/equipo/siniestros")
-        return self._render("insurance_management.team_claim_new", "claim", cat=svc.catalogs(),
-                            claim=claim, mode="")
+        mode = self._claim_mode(claim)
+        return self._render("insurance_management.team_claim_new", "hospital" if mode == "pd" else "claim",
+                            cat=svc.catalogs(), claim=claim, mode=mode)
 
     @http.route(["/equipo/siniestros/<int:claim_id>/editar"], type="http", auth="user", website=True, methods=["POST"])
     def team_claim_save(self, claim_id, **post):
@@ -482,15 +487,24 @@ class InsuranceTeamPortal(http.Controller):
             self._svc().claim_update(claim_id, post, self._files())
         except ERRORS as e:
             return self._back(url + "/editar", error=_msg(e))
-        return self._back(url, ok=_("Siniestro actualizado."))
+        return self._back(url, ok=_("Cambios guardados."))
 
     @http.route(["/equipo/siniestros/<int:claim_id>/eliminar"], type="http", auth="user", website=True, methods=["POST"])
     def team_claim_delete(self, claim_id, **post):
         try:
-            name = self._svc().claim_delete(claim_id)
+            svc = self._svc()
+            mode = self._claim_mode(svc._record("claim", claim_id))
+            name = svc.claim_delete(claim_id)
         except ERRORS as e:
             return self._back("/equipo/siniestros/%s" % claim_id, error=_msg(e))
+        if mode == "pd":
+            return self._back("/equipo/siniestros?modo=pd", ok=_("Hospitalización eliminada: %s") % name)
         return self._back("/equipo/siniestros", ok=_("Siniestro eliminado: %s") % name)
+
+    @staticmethod
+    def _claim_mode(claim):
+        """«pd» cuando es hospitalización / programación (pago directo): se muestra dentro de ese apartado."""
+        return "pd" if claim.claim_type_id.code == "PD" else ""
 
     @http.route(["/equipo/siniestros/<int:claim_id>"], type="http", auth="user", website=True)
     def team_claim(self, claim_id, **kw):
@@ -500,8 +514,9 @@ class InsuranceTeamPortal(http.Controller):
             claim = self._svc()._record("claim", claim_id)
         except ERRORS:
             return request.redirect("/equipo/siniestros")
-        return self._render("insurance_management.team_claim", "claim", claim=claim,
-                            timeline=self._svc().timeline(claim))
+        mode = self._claim_mode(claim)
+        return self._render("insurance_management.team_claim", "hospital" if mode == "pd" else "claim",
+                            claim=claim, mode=mode, timeline=self._svc().timeline(claim))
 
     @http.route(["/equipo/siniestros/<int:claim_id>/accion/<string:action>"], type="http", auth="user",
                 website=True, methods=["POST"])

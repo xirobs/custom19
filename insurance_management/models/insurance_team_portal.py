@@ -77,30 +77,59 @@ class InsuranceTeamPortal(models.AbstractModel):
         return bool(self._user().sudo().ins_portal_all)
 
     @api.model
+    def _agency(self):
+        agency = self._user().sudo().ins_agency_id
+        return agency if agency and agency.share_records else self.env["insurance.agency"]
+
+    @api.model
+    def can_see_team(self):
+        """¿Tiene el botón para ver lo de los demás? (supervisión general o empresa que comparte)."""
+        return self.sees_all() or bool(self._agency())
+
+    @api.model
+    def scope_label(self):
+        if self.sees_all():
+            return _("Todo el equipo")
+        return self._agency().name or _("Todo el equipo")
+
+    @api.model
+    def _owner_ids(self, scope="mine"):
+        """Usuarios cuyos registros se ven. None = todos (supervisión general)."""
+        user = self._user()
+        if scope == "all":
+            if self.sees_all():
+                return None
+            agency = self._agency()
+            if agency:
+                return (self.env["res.users"].sudo().with_context(active_test=False)
+                        .search([("ins_agency_id", "=", agency.id)]) | user).ids
+        return [user.id]
+
+    @api.model
     def _mine_domain(self, block, scope="mine"):
-        uid = self._user().id
+        owners = self._owner_ids(scope)
         if block == "crm":
             # Solo oportunidades de seguros: en la misma base puede haber las de otros negocios.
             insurance = [("is_insurance_opportunity", "=", True), ("type", "=", "opportunity")]
-            if scope == "all" and self.sees_all():
+            if owners is None:
                 return insurance
-            return insurance + ["|", ("team_user_id", "=", uid), ("user_id", "=", uid)]
-        if scope == "all" and self.sees_all():
+            return insurance + ["|", ("team_user_id", "in", owners), ("user_id", "in", owners)]
+        if owners is None:
             return []
         if block == "procedure":
-            return [("user_id", "=", uid)]
+            return [("user_id", "in", owners)]
         if block == "collection":
             return []  # quien tiene Cobranza ve toda la cobranza
         if block == "portfolio":
-            return [("agent_id.user_id", "=", uid)]
+            return [("agent_id.user_id", "in", owners)]
         if block in ("renewal", "anniversary"):
             return []  # renovaciones y aniversarios los ve quien tenga el bloque
         if block == "emission":
             # Lo propio + las solicitudes nuevas que mandó un asesor sin acceso a Emisiones (bandeja común).
-            return ["|", ("team_user_id", "=", uid),
+            return ["|", ("team_user_id", "in", owners),
                     "&", ("emission_stage", "=", "request"),
                     "|", ("team_user_id", "=", False), ("team_user_id.ins_portal_emission", "=", False)]
-        return [("team_user_id", "=", uid)]
+        return [("team_user_id", "in", owners)]
 
     @api.model
     def _record(self, block, record_id):
@@ -1020,8 +1049,9 @@ class InsuranceTeamPortal(models.AbstractModel):
     def day_activities(self, crm_only=False, scope="mine"):
         """Actividades pendientes de hoy y atrasadas (las atrasadas primero)."""
         domain = [("state", "=", "todo"), ("date_deadline", "<=", self.today())]
-        if not (scope == "all" and self.sees_all()):
-            domain.append(("user_id", "=", self._user().id))
+        owners = self._owner_ids(scope)
+        if owners is not None:
+            domain.append(("user_id", "in", owners))
         if crm_only:
             domain.append(("lead_id.is_insurance_opportunity", "=", True))
         return self.env["insurance.task"].sudo().search(domain, order="date_deadline, date_start, id", limit=60)
@@ -1040,8 +1070,9 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def activity(self, task_id):
         domain = [("id", "=", int(task_id))]
-        if not self.sees_all():
-            domain += ["|", ("user_id", "=", self._user().id), ("create_uid", "=", self._user().id)]
+        owners = self._owner_ids("all")
+        if owners is not None:
+            domain += ["|", ("user_id", "in", owners), ("create_uid", "in", owners)]
         task = self.env["insurance.task"].sudo().search(domain, limit=1)
         if not task:
             raise MissingError(_("La actividad no existe o no está asignada a ti."))
@@ -1232,7 +1263,7 @@ class InsuranceTeamPortal(models.AbstractModel):
         today = self.today()
         month_start = today.replace(day=1)
         agents = self.env["insurance.agent"].sudo().search(
-            [] if (scope == "all" and self.sees_all()) else [("user_id", "=", self._user().id)])
+            [] if self._owner_ids(scope) is None else [("user_id", "in", self._owner_ids(scope))])
         Policy = self.env["insurance.policy"].sudo()
         base = [("agent_id", "in", agents.ids)]
         active = Policy.search(base + [("state", "=", "confirmed")])

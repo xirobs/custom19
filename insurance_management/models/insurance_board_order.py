@@ -170,7 +170,10 @@ class InsuranceClaim(models.Model):
 
     def _auto_title(self):
         self.ensure_one()
-        kind = self.claim_type_id.name or dict(self._fields["claim_kind"].selection).get(self.claim_kind) or _("Siniestro")
+        if self.claim_type_id.code == "PD":
+            kind = _("Hospitalización")
+        else:
+            kind = self.claim_type_id.name or dict(self._fields["claim_kind"].selection).get(self.claim_kind) or _("Siniestro")
         who = self.member_id.name or self.partner_id.name or ""
         parts = [kind, who, (self.diagnosis or "").strip()]
         return " · ".join(p for p in parts if p)

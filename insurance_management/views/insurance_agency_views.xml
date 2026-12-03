@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_insurance_agency_list" model="ir.ui.view">
+        <field name="name">insurance.agency.list</field>
+        <field name="model">insurance.agency</field>
+        <field name="arch" type="xml">
+            <list string="Empresas / despachos">
+                <field name="name"/>
+                <field name="member_count"/>
+                <field name="share_records" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_insurance_agency_form" model="ir.ui.view">
+        <field name="name">insurance.agency.form</field>
+        <field name="model">insurance.agency</field>
+        <field name="arch" type="xml">
+            <form string="Empresa / despacho">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ej. RP Asesores México"/></h1>
+                    </div>
+                    <group>
+                        <field name="share_records"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <div class="alert alert-info" role="status">
+                        Con <b>Comparten registros</b> activo, cada integrante ve en el portal (/equipo) los trámites,
+                        siniestros, prospectos, emisiones y cartera de todos sus compañeros: en cada tablero aparece
+                        el botón con el nombre de la empresa junto a «Lo mío». Lo de otras empresas no lo ven.
+                    </div>
+                    <notebook>
+                        <page string="Integrantes" name="members">
+                            <field name="member_ids" widget="many2many" options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="share" string="Portal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_insurance_agency" model="ir.actions.act_window">
+        <field name="name">Empresas / despachos</field>
+        <field name="res_model">insurance.agency</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea la empresa de tus agentes</p>
+            <p>Por ejemplo «RP Asesores México». Agrega a sus integrantes y entre ellos verán todos los registros.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_insurance_agency" name="Empresas / despachos" parent="menu_insurance_config"
+              action="action_insurance_agency" sequence="3"/>
+
+    <record id="view_insurance_agent_form_agency" model="ir.ui.view">
+        <field name="name">insurance.agent.form.agency</field>
+        <field name="model">insurance.agent</field>
+        <field name="inherit_id" ref="view_insurance_agent_form"/>
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="agency_id" invisible="not user_id" options="{'no_create_edit': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_insurance_agent_list_agency" model="ir.ui.view">
+        <field name="name">insurance.agent.list.agency</field>
+        <field name="model">insurance.agent</field>
+        <field name="inherit_id" ref="view_insurance_agent_list"/>
+        <field name="arch" type="xml">
+            <field name="agent_code" position="after">
+                <field name="agency_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

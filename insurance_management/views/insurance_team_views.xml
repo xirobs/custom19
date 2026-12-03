@@ -278,6 +278,10 @@
                             <field name="ins_portal_anniversary"/>
                         </group>
                         <group string="Supervisión">
+                            <field name="ins_agency_id" options="{'no_create_edit': True}"/>
+                            <div colspan="2" class="text-muted small">
+                                Las personas de la misma empresa ven en el portal los registros de todos sus compañeros.
+                            </div>
                             <field name="ins_portal_all"/>
                         </group>
                     </group>

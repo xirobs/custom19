@@ -77,3 +77,5 @@ access_insurance_collection_notice_user,insurance.collection.notice.user,model_i
 access_insurance_collection_notice_manager,insurance.collection.notice.manager,model_insurance_collection_notice,group_insurance_manager,1,1,1,1
 access_insurance_procedure_tag_user,insurance.procedure.tag user,model_insurance_procedure_tag,group_insurance_user,1,1,1,0
 access_insurance_procedure_tag_manager,insurance.procedure.tag manager,model_insurance_procedure_tag,group_insurance_manager,1,1,1,1
+access_insurance_agency_user,insurance.agency user,model_insurance_agency,group_insurance_user,1,0,0,0
+access_insurance_agency_manager,insurance.agency manager,model_insurance_agency,group_insurance_manager,1,1,1,1

@@ -72,7 +72,7 @@
             <div class="o_it_title_actions">
                 <div t-if="sees_all and scope_url" class="o_it_scope" role="group" aria-label="Qué ver">
                     <a t-att-href="scope_url" t-attf-class="#{'active' if scope == 'mine' else ''}">Lo mío</a>
-                    <a t-att-href="scope_url + ('&amp;' if '?' in scope_url else '?') + 'ver=todos'" t-attf-class="#{'active' if scope == 'all' else ''}">Todo el equipo</a>
+                    <a t-att-href="scope_url + ('&amp;' if '?' in scope_url else '?') + 'ver=todos'" t-attf-class="#{'active' if scope == 'all' else ''}"><t t-out="scope_label or 'Todo el equipo'"/></a>
                 </div>
                 <a t-if="new_url" t-att-href="new_url" class="btn o_it_btn"><i class="fa fa-plus"/> <t t-out="new_label"/></a>
             </div>
@@ -658,8 +658,8 @@
                 <t t-set="title" t-value="'Hospitalizaciones / Programaciones' if mode == 'pd' else 'Siniestros'"/>
                 <t t-set="hint" t-value="'Pago directo y programación de cirugías: del aviso a la autorización y el alta.' if mode == 'pd' else 'Pago directo y reembolso: del aviso al pago, con los documentos de cada caso.'"/>
                 <t t-set="scope_url" t-value="'/equipo/siniestros' + ('?modo=%s' % mode if mode else '')"/>
-                <t t-set="new_url" t-value="'/equipo/siniestros/nuevo'"/>
-                <t t-set="new_label" t-value="'Nuevo siniestro'"/>
+                <t t-set="new_url" t-value="'/equipo/siniestros/nuevo' + ('?modo=pd' if mode == 'pd' else '')"/>
+                <t t-set="new_label" t-value="'Nueva hospitalización' if mode == 'pd' else 'Nuevo siniestro'"/>
             </t>
             <div class="o_it_chips">
                 <a href="/equipo/siniestros" t-attf-class="o_it_chip #{'active' if not mode else ''}">Todos</a>
@@ -699,15 +699,17 @@
     <template id="team_claim_new" name="Equipo: nuevo siniestro">
         <t t-call="insurance_management.team_layout">
             <t t-set="c" t-value="claim"/>
-            <a t-att-href="('/equipo/siniestros/%s' % c.id) if c else '/equipo/siniestros'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Volver al siniestro' if c else 'Siniestros'"/></a>
-            <h1 class="o_it_h1" t-out="('Editar siniestro: %s' % (c.title or c.name)) if c else 'Nuevo siniestro'"/>
+            <t t-set="pd" t-value="mode == 'pd'"/>
+            <a t-att-href="('/equipo/siniestros/%s' % c.id) if c else ('/equipo/siniestros?modo=pd' if pd else '/equipo/siniestros')" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="('Volver a la hospitalización' if pd else 'Volver al siniestro') if c else ('Hospitalizaciones / programaciones' if pd else 'Siniestros')"/></a>
+            <h1 class="o_it_h1" t-out="(('Editar hospitalización: %s' if pd else 'Editar siniestro: %s') % (c.title or c.name)) if c else ('Nueva hospitalización / programación' if pd else 'Nuevo siniestro')"/>
             <form t-att-action="('/equipo/siniestros/%s/editar' % c.id) if c else '/equipo/siniestros/nuevo'" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="modo" t-att-value="mode or ''"/>
                 <div class="o_it_grid">
                     <div class="o_it_field o_it_wide">
                         <label for="cl_title">Título</label>
                         <input id="cl_title" name="title" class="form-control" maxlength="160" t-att-value="c and c.title or ''"
-                               placeholder="De qué trata, ej. «Cirugía de rodilla programada». Vacío = tipo · afectado · diagnóstico"/>
+                               t-att-placeholder="'De qué trata, ej. «Cirugía de rodilla programada en Hospital Ángeles». Vacío = tipo · afectado · diagnóstico' if pd else 'De qué trata, ej. «Fractura en clase de futbol». Vacío = tipo · afectado · diagnóstico'"/>
                     </div>
                     <div class="o_it_field o_it_wide">
                         <label for="cl_policy">Póliza del cliente</label>
@@ -735,17 +737,18 @@
                     <div class="o_it_field o_it_wide"><label for="cl_desc">¿Qué pasó?</label><textarea id="cl_desc" name="description" rows="3" class="form-control" t-out="c and c.description or ''"/></div>
                     <div class="o_it_field o_it_wide"><label for="cl_files" t-out="'Agregar documentos (facturas, informe médico…)' if c else 'Documentos (facturas, informe médico…)'"/><input id="cl_files" type="file" name="files" multiple="multiple" class="form-control"/></div>
                 </div>
-                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> <t t-out="'Guardar cambios' if c else 'Registrar siniestro'"/></button>
+                <button type="submit" class="btn o_it_btn o_it_btn_big"><i class="fa fa-check"/> <t t-out="'Guardar cambios' if c else ('Registrar hospitalización' if pd else 'Registrar siniestro')"/></button>
             </form>
         </t>
     </template>
 
     <template id="team_claim" name="Equipo: siniestro">
         <t t-call="insurance_management.team_layout">
-            <a href="/equipo/siniestros" class="o_it_back"><i class="fa fa-arrow-left"/> Siniestros</a>
+            <t t-set="pd" t-value="mode == 'pd'"/>
+            <a t-att-href="'/equipo/siniestros?modo=pd' if pd else '/equipo/siniestros'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Hospitalizaciones / programaciones' if pd else 'Siniestros'"/></a>
             <div class="o_it_title_row">
                 <div>
-                    <h1 class="o_it_h1" t-out="claim.title or claim.partner_id.name"/>
+                    <h1 class="o_it_h1"><i t-if="pd" class="fa fa-hospital-o"/> <t t-out="claim.title or claim.partner_id.name"/></h1>
                     <p class="o_it_hint mb-0"><t t-out="claim.partner_id.name"/><t t-if="claim.claim_type_id"> · <t t-out="claim.claim_type_id.name"/></t> · Póliza <t t-out="claim.policy_id.name"/> · Folio <t t-out="claim.name"/></p>
                 </div>
                 <span t-attf-class="o_it_badge o_it_badge_#{claim.state}" t-out="claim_states.get(claim.state)"/>
@@ -813,7 +816,7 @@
                 <div class="o_it_actions o_it_actions_edit">
                     <a t-att-href="'/equipo/siniestros/%s/editar' % claim.id" class="btn o_it_btn_light"><i class="fa fa-pencil"/> Editar</a>
                     <form t-att-action="'/equipo/siniestros/%s/eliminar' % claim.id" method="post"
-                          t-att-data-confirm="'¿Eliminar el siniestro «%s»? Se borra con sus documentos y notas y no se puede deshacer.' % (claim.title or claim.name)">
+                          t-att-data-confirm="'¿Eliminar %s «%s»? Se borra con sus documentos y notas y no se puede deshacer.' % ('la hospitalización' if pd else 'el siniestro', claim.title or claim.name)">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <button class="btn o_it_btn_danger" type="submit"><i class="fa fa-trash"/> Eliminar</button>
                     </form>
