@@ -32,3 +32,4 @@ from . import insurance_request
 from . import insurance_collection_board
 from . import insurance_board_order
 from . import insurance_agency
+from . import insurance_team_stats

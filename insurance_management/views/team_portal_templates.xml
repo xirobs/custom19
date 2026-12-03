@@ -71,8 +71,8 @@
             </div>
             <div class="o_it_title_actions">
                 <div t-if="sees_all and scope_url" class="o_it_scope" role="group" aria-label="Qué ver">
-                    <a t-att-href="scope_url" t-attf-class="#{'active' if scope == 'mine' else ''}">Lo mío</a>
-                    <a t-att-href="scope_url + ('&amp;' if '?' in scope_url else '?') + 'ver=todos'" t-attf-class="#{'active' if scope == 'all' else ''}"><t t-out="scope_label or 'Todo el equipo'"/></a>
+                    <a t-att-href="scope_url + ('&amp;' if '?' in scope_url else '?') + 'ver=mio'" t-attf-class="#{'active' if scope == 'mine' else ''}"><i class="fa fa-user"/> Lo mío</a>
+                    <a t-att-href="scope_url" t-attf-class="#{'active' if scope == 'all' else ''}"><i class="fa fa-users"/> <t t-out="scope_label or 'Todo el equipo'"/></a>
                 </div>
                 <a t-if="new_url" t-att-href="new_url" class="btn o_it_btn"><i class="fa fa-plus"/> <t t-out="new_label"/></a>
             </div>
@@ -247,22 +247,34 @@
             <div class="o_it_welcome">
                 <div>
                     <h1>¿Qué hacemos hoy?</h1>
-                    <p>Tus pendientes por área. Toca una tarjeta para entrar.</p>
+                    <p t-if="sees_all and scope == 'all'">Pendientes de <b t-out="'todo el equipo' if scope_label == 'Todo el equipo' else scope_label"/> por área. Toca una tarjeta para entrar.</p>
+                    <p t-else="">Tus pendientes por área. Toca una tarjeta para entrar.</p>
+                </div>
+                <div t-if="sees_all" class="o_it_scope" role="group" aria-label="Qué ver">
+                    <a href="/equipo?ver=mio" t-attf-class="#{'active' if scope == 'mine' else ''}"><i class="fa fa-user"/> Lo mío</a>
+                    <a href="/equipo" t-attf-class="#{'active' if scope == 'all' else ''}"><i class="fa fa-users"/> <t t-out="scope_label or 'Todo el equipo'"/></a>
                 </div>
             </div>
             <section class="o_it_tiles">
                 <t t-foreach="nav" t-as="n">
+                    <t t-if="n[0] != 'stats'">
                     <t t-set="c" t-value="cards.get(n[0], {})"/>
-                    <a t-att-href="block_url[n[0]]" t-attf-class="o_it_tile o_it_tile_#{n[0]}">
+                    <a t-att-href="block_url[n[0]] + ((('&amp;' if '?' in block_url[n[0]] else '?') + scope_q) if scope_q and n[0] not in ('collection', 'renewal', 'anniversary') else '')" t-attf-class="o_it_tile o_it_tile_#{n[0]}">
                         <span class="o_it_tile_icon"><i t-attf-class="fa #{n[2]}"/></span>
                         <i class="fa fa-arrow-right o_it_tile_go" aria-hidden="true"/>
                         <span class="o_it_tile_name"><t t-foreach="n[1].split(' / ')" t-as="part"><span class="d-inline-block" t-out="part + (' /' if not part_last else '')"/> </t></span>
                         <span class="o_it_tile_count"><b t-out="c.get('count', 0)"/> <small t-out="c.get('count_label') or ('pendiente' if c.get('count') == 1 else 'pendientes')"/></span>
                         <span t-if="c.get('hot')" class="o_it_tile_hot"><t t-out="c['hot']"/> <t t-out="c['hot_label']"/></span>
                     </a>
+                    </t>
                 </t>
             </section>
 
+            <a t-att-href="'/equipo/estadisticas' + (('?' + scope_q) if scope_q else '')" class="o_it_stats_link">
+                <span class="o_it_stats_link_icon"><i class="fa fa-bar-chart"/></span>
+                <span><b>Estadísticas del mes</b><small>Metas, logros, movimientos de cada proceso y ranking de asesores</small></span>
+                <i class="fa fa-arrow-right ms-auto"/>
+            </a>
             <section class="o_it_panel">
                 <div class="o_it_title_row mb-2">
                     <h2 class="o_it_h2 mb-0"><i class="fa fa-calendar-check-o"/> Actividades del día</h2>
@@ -272,6 +284,122 @@
                     <t t-set="activities" t-value="dash['tasks']"/>
                     <t t-set="back" t-value="'/equipo'"/>
                 </t>
+            </section>
+        </t>
+    </template>
+
+    <!-- ===================== Estadísticas ===================== -->
+    <template id="team_stats" name="Equipo: estadísticas">
+        <t t-call="insurance_management.team_layout">
+            <t t-set="cur" t-value="st['currency']"/>
+            <t t-set="q" t-value="('&amp;' + scope_q) if scope_q else ''"/>
+            <t t-call="insurance_management.team_block_title">
+                <t t-set="icon" t-value="'fa-bar-chart'"/>
+                <t t-set="title" t-value="'Estadísticas'"/>
+                <t t-set="hint" t-value="('Cómo va %s: metas, logros y movimientos del mes.' % ('todo el equipo' if scope_label == 'Todo el equipo' else scope_label)) if scope == 'all' and sees_all else 'Cómo vas: tus metas, logros y movimientos del mes.'"/>
+                <t t-set="scope_url" t-value="'/equipo/estadisticas?mes=%s' % st['start'].strftime('%Y-%m')"/>
+            </t>
+            <nav class="o_it_period" aria-label="Mes">
+                <a t-att-href="'/equipo/estadisticas?mes=%s%s' % (st['prev_period'], q)" class="o_it_period_btn" title="Mes anterior"><i class="fa fa-chevron-left"/></a>
+                <b t-out="st['period_label']"/>
+                <a t-if="st['next_period']" t-att-href="'/equipo/estadisticas?mes=%s%s' % (st['next_period'], q)" class="o_it_period_btn" title="Mes siguiente"><i class="fa fa-chevron-right"/></a>
+                <span t-else="" class="o_it_period_btn o_it_off"><i class="fa fa-chevron-right"/></span>
+                <span t-if="st['is_current']" class="o_it_hint small ms-2">Van <t t-out="st['month_pct']"/>% de los días del mes</span>
+            </nav>
+
+            <!-- Logros principales -->
+            <section class="o_it_kpis">
+                <t t-set="d" t-value="st['data']"/>
+                <t t-set="pv" t-value="st['prev']"/>
+                <t t-foreach="[('Prima vendida', money(d['premium'], cur), d['premium'], pv['premium'], 'fa-line-chart'), ('Pólizas emitidas', d['policies'], d['policies'], pv['policies'], 'fa-file-text-o'), ('Prospectos ganados', d['leads_won'], d['leads_won'], pv['leads_won'], 'fa-trophy'), ('Actividades hechas', d['tasks_done'], d['tasks_done'], pv['tasks_done'], 'fa-check-square-o')]" t-as="k">
+                    <div class="o_it_kpi">
+                        <span class="o_it_kpi_icon"><i t-attf-class="fa #{k[4]}"/></span>
+                        <small t-out="k[0]"/>
+                        <b t-out="k[1]"/>
+                        <t t-set="diff" t-value="k[2] - k[3]"/>
+                        <span t-if="diff &gt; 0" class="o_it_trend o_it_up"><i class="fa fa-arrow-up"/> más que el mes anterior</span>
+                        <span t-elif="diff &lt; 0" class="o_it_trend o_it_down"><i class="fa fa-arrow-down"/> menos que el mes anterior</span>
+                        <span t-else="" class="o_it_trend">igual que el mes anterior</span>
+                    </div>
+                </t>
+            </section>
+
+            <!-- Metas -->
+            <section class="o_it_panel">
+                <div class="o_it_title_row mb-2">
+                    <h2 class="o_it_h2 mb-0"><i class="fa fa-bullseye"/> Metas del mes</h2>
+                    <span t-if="st['is_current']" class="o_it_hint small">La línea marca dónde deberían ir según los días que han pasado.</span>
+                </div>
+                <div class="o_it_goals">
+                    <div t-foreach="st['goals']" t-as="g" class="o_it_goal">
+                        <div class="o_it_goal_head">
+                            <span t-out="g['label']"/>
+                            <b><t t-out="money(g['value'], cur) if g['money'] else int(g['value'])"/>
+                                <small t-if="g['target']"> de <t t-out="money(g['target'], cur) if g['money'] else int(round(g['target']))"/></small></b>
+                        </div>
+                        <t t-if="g['target']">
+                            <div class="o_it_bar">
+                                <span t-attf-class="o_it_bar_fill #{'o_it_ok' if g['pct'] &gt;= 100 else ('o_it_warn' if st['is_current'] and g['pct'] &lt; st['month_pct'] else '')}" t-attf-style="width: #{min(100, g['pct'])}%"/>
+                                <i t-if="st['is_current']" class="o_it_bar_mark" t-attf-style="left: #{st['month_pct']}%"/>
+                            </div>
+                            <small t-attf-class="o_it_goal_pct #{'o_it_ok_t' if g['pct'] &gt;= 100 else ''}">
+                                <t t-out="g['pct']"/>% <t t-if="g['pct'] &gt;= 100">· ¡Meta cumplida! <i class="fa fa-star"/></t>
+                            </small>
+                        </t>
+                        <small t-else="" class="o_it_hint">Sin meta para este mes. Se captura en Seguros › Configuración › Metas.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movimientos por proceso -->
+            <h2 class="o_it_h2 mt-4"><i class="fa fa-exchange"/> Movimientos del mes</h2>
+            <section class="o_it_moves">
+                <div t-foreach="st['movements']" t-as="mv" t-attf-class="o_it_move_card o_it_tone_#{mv['tone']}">
+                    <h3><i t-attf-class="fa #{mv['icon']}"/> <t t-out="mv['title']"/></h3>
+                    <ul>
+                        <li t-foreach="mv['rows']" t-as="r">
+                            <span t-out="r[0]"/>
+                            <b t-out="r[1]"/>
+                            <small t-if="r[2] is not None" class="o_it_prev" t-attf-title="Mes anterior: #{r[2]}">ant. <t t-out="r[2]"/></small>
+                        </li>
+                    </ul>
+                    <p t-if="mv['foot']" class="o_it_move_foot" t-out="mv['foot']"/>
+                </div>
+            </section>
+
+            <!-- Tendencia -->
+            <section class="o_it_panel mt-4">
+                <h2 class="o_it_h2"><i class="fa fa-area-chart"/> Prima vendida · últimos 6 meses</h2>
+                <div class="o_it_chart" role="img" aria-label="Prima vendida por mes">
+                    <div t-foreach="st['trend']" t-as="t" t-attf-class="o_it_chart_col #{'o_it_now' if t['current'] else ''}">
+                        <span class="o_it_chart_val" t-out="money(t['premium'], cur).split('.')[0]"/>
+                        <span class="o_it_chart_bar" t-attf-style="height: #{t['height']}%" t-attf-title="#{t['policies']} pólizas"/>
+                        <span class="o_it_chart_lbl"><t t-out="t['label']"/><small><t t-out="t['policies']"/> pól.</small></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ranking -->
+            <section t-if="st['ranking']" class="o_it_panel mt-4">
+                <h2 class="o_it_h2"><i class="fa fa-users"/> Cómo va cada asesor</h2>
+                <div class="o_it_table_wrap">
+                    <table class="o_it_rank">
+                        <thead><tr><th>#</th><th>Asesor</th><th>Prima</th><th>Pólizas</th><th>Prospectos nuevos</th><th>Ganados</th><th>Trámites terminados</th><th>Siniestros</th><th>Actividades</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="st['ranking']" t-as="r">
+                                <td><span t-attf-class="o_it_medal o_it_medal_#{r_index + 1}" t-out="r_index + 1"/></td>
+                                <td class="o_it_rank_name" t-out="r['user'].name"/>
+                                <td t-out="money(r['premium'], cur)"/>
+                                <td t-out="r['policies']"/>
+                                <td t-out="r['leads_new']"/>
+                                <td t-out="r['leads_won']"/>
+                                <td t-out="r['proc_done']"/>
+                                <td t-out="r['claims_new']"/>
+                                <td t-out="r['tasks_done']"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </t>
     </template>
@@ -470,16 +598,16 @@
             <div class="o_it_filterrow">
                 <span class="o_it_filterlabel">Tipo</span>
                 <div class="o_it_chips">
-                    <a t-att-href="'/equipo/tramites' + (('?etiqueta=%s' % current_tag) if current_tag else '')" t-attf-class="o_it_chip #{'active' if not current_type else ''}">Todos</a>
-                    <a t-foreach="cat['procedure_types']" t-as="pt" t-att-href="'/equipo/tramites?tipo=%s%s' % (pt.id, ('&amp;etiqueta=%s' % current_tag) if current_tag else '')"
+                    <a t-att-href="'/equipo/tramites?' + '&amp;'.join(x for x in [('etiqueta=%s' % current_tag) if current_tag else '', scope_q] if x)" t-attf-class="o_it_chip #{'active' if not current_type else ''}">Todos</a>
+                    <a t-foreach="cat['procedure_types']" t-as="pt" t-att-href="'/equipo/tramites?tipo=%s%s%s' % (pt.id, ('&amp;etiqueta=%s' % current_tag) if current_tag else '', ('&amp;' + scope_q) if scope_q else '')"
                        t-attf-class="o_it_chip #{'active' if current_type == pt.id else ''}"><i t-attf-class="fa #{pt.icon or 'fa-file-text-o'}"/> <t t-out="pt.name"/></a>
                 </div>
             </div>
             <div t-if="cat['procedure_tags']" class="o_it_filterrow">
                 <span class="o_it_filterlabel">Etiqueta</span>
                 <div class="o_it_chips">
-                    <a t-att-href="'/equipo/tramites' + (('?tipo=%s' % current_type) if current_type else '')" t-attf-class="o_it_chip #{'active' if not current_tag else ''}">Todas</a>
-                    <a t-foreach="cat['procedure_tags']" t-as="tg" t-att-href="'/equipo/tramites?etiqueta=%s%s' % (tg.id, ('&amp;tipo=%s' % current_type) if current_type else '')"
+                    <a t-att-href="'/equipo/tramites?' + '&amp;'.join(x for x in [('tipo=%s' % current_type) if current_type else '', scope_q] if x)" t-attf-class="o_it_chip #{'active' if not current_tag else ''}">Todas</a>
+                    <a t-foreach="cat['procedure_tags']" t-as="tg" t-att-href="'/equipo/tramites?etiqueta=%s%s%s' % (tg.id, ('&amp;tipo=%s' % current_type) if current_type else '', ('&amp;' + scope_q) if scope_q else '')"
                        t-attf-class="o_it_chip o_it_chip_tag #{'active' if current_tag == tg.id else ''}"><span t-attf-class="o_it_tag o_it_tag_#{tg.color or 0}" t-out="tg.name"/></a>
                 </div>
             </div>
@@ -662,9 +790,9 @@
                 <t t-set="new_label" t-value="'Nueva hospitalización' if mode == 'pd' else 'Nuevo siniestro'"/>
             </t>
             <div class="o_it_chips">
-                <a href="/equipo/siniestros" t-attf-class="o_it_chip #{'active' if not mode else ''}">Todos</a>
-                <a href="/equipo/siniestros?modo=pd" t-attf-class="o_it_chip #{'active' if mode == 'pd' else ''}"><i class="fa fa-hospital-o"/> Hospitalizaciones / programaciones</a>
-                <a href="/equipo/siniestros?modo=ree" t-attf-class="o_it_chip #{'active' if mode == 'ree' else ''}"><i class="fa fa-undo"/> Reembolso</a>
+                <a t-att-href="'/equipo/siniestros' + (('?' + scope_q) if scope_q else '')" t-attf-class="o_it_chip #{'active' if not mode else ''}">Todos</a>
+                <a t-att-href="'/equipo/siniestros?modo=pd' + (('&amp;' + scope_q) if scope_q else '')" t-attf-class="o_it_chip #{'active' if mode == 'pd' else ''}"><i class="fa fa-hospital-o"/> Hospitalizaciones / programaciones</a>
+                <a t-att-href="'/equipo/siniestros?modo=ree' + (('&amp;' + scope_q) if scope_q else '')" t-attf-class="o_it_chip #{'active' if mode == 'ree' else ''}"><i class="fa fa-undo"/> Reembolso</a>
             </div>
             <p class="o_it_hint o_it_drag_hint"><i class="fa fa-arrows"/> Arrastra las fichas para cambiarlas de etapa o acomodarlas en el orden que quieras. Al cargar documentos, la ficha pasa sola a «Documentos».</p>
             <div class="o_it_board" data-block="claim">
@@ -1466,7 +1594,7 @@
 
                 <div class="o_it_chips">
                     <t t-set="tabs" t-value="[('attention', 'Atención', 'fa-exclamation-circle', data['counts']['attention']), ('renewals', 'Renovaciones', 'fa-refresh', data['counts']['renewals']), ('collection', 'Cobranza', 'fa-money', data['counts']['collection']), ('policies', 'Pólizas', 'fa-folder-open-o', data['counts']['policies']), ('commissions', 'Comisiones', 'fa-percent', None)]"/>
-                    <a t-foreach="tabs" t-as="tb" t-att-href="'/equipo/cartera?vista=%s%s' % (tb[0], '&amp;ver=todos' if scope == 'all' else '')"
+                    <a t-foreach="tabs" t-as="tb" t-att-href="'/equipo/cartera?vista=%s%s' % (tb[0], ('&amp;' + scope_q) if scope_q else '')"
                        t-attf-class="o_it_chip #{'active' if view == tb[0] else ''} #{'o_it_chip_bad' if tb[0] in ('attention', 'collection') and tb[3] else ''}">
                         <i t-attf-class="fa #{tb[2]}"/> <t t-out="tb[1]"/> <b t-if="tb[3] is not None" t-out="tb[3]"/>
                     </a>
@@ -1511,7 +1639,7 @@
                 <t t-if="view == 'policies'">
                     <form action="/equipo/cartera" method="get" class="o_it_search" role="search">
                         <input type="hidden" name="vista" value="policies"/>
-                        <input t-if="scope == 'all'" type="hidden" name="ver" value="todos"/>
+                        <input t-if="scope_q" type="hidden" name="ver" value="mio"/>
                         <label class="visually-hidden" for="pf_q">Buscar</label>
                         <input id="pf_q" name="q" class="form-control" t-att-value="q" placeholder="Buscar cliente o número de póliza"/>
                         <button class="btn o_it_btn_light" type="submit" aria-label="Buscar"><i class="fa fa-search"/></button>

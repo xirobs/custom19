@@ -257,33 +257,34 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     # ------------------------------------------------------------------ inicio
     @api.model
-    def home(self):
+    def home(self, scope="all"):
+        """Portada: con «all» cuenta lo de todo el equipo (o de toda la empresa); sin permiso, solo lo propio."""
         user = self._user()
         blocks = self.blocks()
         today = self.today()
         cards = {}
         if blocks["portfolio"]:
             policies = self.env["insurance.policy"].sudo().search(
-                self._mine_domain("portfolio") + [("state", "=", "confirmed")])
+                self._mine_domain("portfolio", scope) + [("state", "=", "confirmed")])
             hot = len(policies.filtered(lambda p: p.renewal_state == "pending" or p.attention_level == "danger"))
             cards["portfolio"] = {"count": len(policies), "hot": hot, "hot_label": _("requieren atención"),
                                   "count_label": _("póliza vigente") if len(policies) == 1 else _("pólizas vigentes")}
         if blocks["emission"]:
             policies = self.env["insurance.policy"].sudo().search(
-                self._mine_domain("emission") + [("emission_stage", "!=", "delivered"), ("state", "!=", "cancelled")]
+                self._mine_domain("emission", scope) + [("emission_stage", "!=", "delivered"), ("state", "!=", "cancelled")]
             )
             cards["emission"] = {"count": len(policies),
                                  "hot": len(policies.filtered(lambda p: p.emission_stage == "issued")),
                                  "hot_label": _("por entregar")}
         if blocks["procedure"]:
             procs = self.env["insurance.procedure"].sudo().search(
-                self._mine_domain("procedure") + [("state", "not in", ["done", "cancelled"])]
+                self._mine_domain("procedure", scope) + [("state", "not in", ["done", "cancelled"])]
             )
             cards["procedure"] = {"count": len(procs), "hot": len(procs.filtered("is_late")),
                                   "hot_label": _("atrasados")}
         if blocks["claim"]:
             claims = self.env["insurance.claim"].sudo().search(
-                self._mine_domain("claim") + [("state", "not in", ["paid", "rejected", "closed"])]
+                self._mine_domain("claim", scope) + [("state", "not in", ["paid", "rejected", "closed"])]
             )
             cards["claim"] = {"count": len(claims), "hot": len(claims.filtered(lambda c: c.state == "documents")),
                               "hot_label": _("piden documentos")}
@@ -298,7 +299,7 @@ class InsuranceTeamPortal(models.AbstractModel):
                                    "hot_label": _("urgentes o vencidas")}
         if blocks["crm"]:
             leads = self.env["crm.lead"].sudo().search(
-                self._mine_domain("crm") + [("stage_id", "in", self._crm_open_stage_ids()),
+                self._mine_domain("crm", scope) + [("stage_id", "in", self._crm_open_stage_ids()),
                                             ("type", "=", "opportunity")]
             )
             cards["crm"] = {"count": len(leads), "hot": len(leads.filtered(

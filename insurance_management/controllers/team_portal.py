@@ -32,6 +32,7 @@ SLUGS = {
 BLOCK_URL = {v: "/equipo/" + k for k, v in SLUGS.items()}
 # Hospitalizaciones / programaciones: siniestros de pago directo o programación de cirugía
 BLOCK_URL["hospital"] = "/equipo/siniestros?modo=pd"
+BLOCK_URL["stats"] = "/equipo/estadisticas"
 NAV = [
     ("portfolio", "Mi cartera", "fa-briefcase"),
     ("crm", "CRM", "fa-handshake-o"),
@@ -42,6 +43,7 @@ NAV = [
     ("procedure", "Trámites", "fa-clipboard"),
     ("claim", "Siniestros", "fa-ambulance"),
     ("hospital", "Hospitalizaciones / Programaciones", "fa-hospital-o"),
+    ("stats", "Estadísticas", "fa-bar-chart"),
 ]
 CLAIM_STATE_LABELS = {
     "draft": "Aviso", "documents": "Documentos", "review": "En evaluación", "authorized": "Autorizado",
@@ -80,6 +82,7 @@ class InsuranceTeamPortal(http.Controller):
         base = CustomerPortal()._prepare_portal_layout_values()
         blocks = dict(svc.blocks())
         blocks["hospital"] = blocks.get("claim")
+        blocks["stats"] = True
         base.update({
             "page_name": "insurance_team",
             "team_page": page,
@@ -89,7 +92,8 @@ class InsuranceTeamPortal(http.Controller):
             "block_url": BLOCK_URL,
             "sees_all": svc.can_see_team(),
             "scope_label": svc.scope_label(),
-            "scope": request.params.get("ver") == "todos" and "all" or "mine",
+            "scope": self._scope(svc),
+            "scope_q": "ver=mio" if svc.can_see_team() and self._scope(svc) == "mine" else "",
             "error": request.params.get("error"),
             "ok": request.params.get("ok"),
             "money": svc.money,
@@ -140,15 +144,30 @@ class InsuranceTeamPortal(http.Controller):
             "all_tags": request.env["crm.tag"].sudo().search([]),
         }
 
-    def _scope(self):
-        return "all" if request.params.get("ver") == "todos" else "mine"
+    def _scope(self, svc=None):
+        """Por defecto se ve lo de todo el equipo (o la empresa) si la persona tiene permiso; «Lo mío» con ?ver=mio."""
+        svc = svc or self._svc()
+        if not svc.can_see_team() or request.params.get("ver") == "mio":
+            return "mine"
+        return "all"
 
     # ------------------------------------------------------------------ inicio
     @http.route(["/equipo"], type="http", auth="user", website=True)
     def team_home(self, **kw):
         if not request.env.user.ins_portal_access:
             return self._render("insurance_management.team_no_access", page="none")
-        return self._render("insurance_management.team_home", "home", dash=self._svc().home(), **self._log_values())
+        svc = self._svc()
+        # La portada muestra lo del equipo (o de la empresa) por defecto; «Lo mío» con ?ver=mio
+        return self._render("insurance_management.team_home", "home", dash=svc.home(self._scope(svc)),
+                            **self._log_values())
+
+    # ------------------------------------------------------------------ estadísticas
+    @http.route(["/equipo/estadisticas"], type="http", auth="user", website=True)
+    def team_stats(self, mes=None, **kw):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        svc = self._svc()
+        return self._render("insurance_management.team_stats", "stats", st=svc.stats(self._scope(svc), mes))
 
     # ------------------------------------------------------------------ actividades
     @http.route(["/equipo/actividad/<int:task_id>"], type="http", auth="user", website=True)

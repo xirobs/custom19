@@ -539,3 +539,69 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
 .o_ins_team .o_it_polchip { display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; margin-bottom: 0.3rem;
     background: #eef0ff; color: #3b2f96; border-radius: 999px; padding: 0.1rem 0.55rem; font-size: 0.78rem; font-weight: 800;
     font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+/* ===================== Estadísticas ===================== */
+.o_ins_team {
+    .o_it_stats_link { display: flex; align-items: center; gap: 0.85rem; margin: 0 0 1.2rem; padding: 0.9rem 1.1rem;
+        border-radius: 16px; background: $it-grad; color: #fff; text-decoration: none; box-shadow: $it-shadow;
+        b { display: block; font-size: 1.02rem; } small { display: block; opacity: 0.85; }
+        &:hover { color: #fff; filter: brightness(1.05); } }
+    .o_it_stats_link_icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.18);
+        display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+    .o_it_period { display: flex; align-items: center; gap: 0.6rem; margin: -0.25rem 0 1rem; flex-wrap: wrap;
+        b { font-size: 1.1rem; color: $it-deep; min-width: 9rem; text-align: center; } }
+    .o_it_period_btn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fff;
+        border: 1px solid $it-line; color: $it-deep; text-decoration: none;
+        &:hover { background: $it-bg; } &.o_it_off { opacity: 0.35; } }
+    .o_it_kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem;
+        @media (max-width: 991px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .o_it_kpi { background: #fff; border: 1px solid $it-line; border-radius: 16px; padding: 1rem; box-shadow: $it-shadow;
+        display: flex; flex-direction: column; gap: 0.15rem; min-width: 0;
+        small { color: $it-muted; font-weight: 600; }
+        > b { font-size: 1.55rem; color: $it-ink; line-height: 1.15; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; } }
+    .o_it_kpi_icon { width: 34px; height: 34px; border-radius: 10px; background: $it-bg; color: $it-primary;
+        display: grid; place-items: center; margin-bottom: 0.35rem; }
+    .o_it_trend { font-size: 0.78rem; color: $it-muted; &.o_it_up { color: $it-ok; } &.o_it_down { color: $it-bad; } }
+    .o_it_goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem;
+        @media (max-width: 767px) { grid-template-columns: 1fr; } }
+    .o_it_goal_head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; flex-wrap: wrap;
+        span { font-weight: 600; color: $it-ink; } b { color: $it-deep; font-variant-numeric: tabular-nums; }
+        small { color: $it-muted; font-weight: 500; } }
+    .o_it_bar { position: relative; height: 12px; border-radius: 999px; background: $it-bg; margin: 0.4rem 0 0.25rem; overflow: visible; }
+    .o_it_bar_fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: $it-grad;
+        &.o_it_ok { background: linear-gradient(90deg, #34c27a, #128a4f); }
+        &.o_it_warn { background: linear-gradient(90deg, #ffb15c, #e0670b); } }
+    .o_it_bar_mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: $it-ink; opacity: 0.45; border-radius: 2px; }
+    .o_it_goal_pct { color: $it-muted; font-weight: 700; &.o_it_ok_t { color: $it-ok; } }
+    .o_it_moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem;
+        @media (max-width: 991px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 575px) { grid-template-columns: 1fr; } }
+    .o_it_move_card { background: #fff; border: 1px solid $it-line; border-top: 5px solid #1f5fbf; border-radius: 16px;
+        padding: 0.9rem 1rem; box-shadow: $it-shadow;
+        h3 { font-size: 1rem; font-weight: 800; color: #1f5fbf; margin: 0 0 0.5rem; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px dashed $it-line;
+            &:last-child { border-bottom: 0; }
+            span { flex: 1; color: $it-ink; } b { font-size: 1.1rem; color: $it-ink; font-variant-numeric: tabular-nums; } }
+        &.o_it_tone_orange { border-top-color: #e0670b; h3 { color: #c45a08; } }
+        &.o_it_tone_green { border-top-color: #128a4f; h3 { color: #128a4f; } } }
+    .o_it_prev { color: $it-muted; font-size: 0.75rem; min-width: 3.2rem; text-align: right; }
+    .o_it_move_foot { margin: 0.5rem 0 0; font-size: 0.85rem; color: $it-muted; font-weight: 600; }
+    .o_it_chart { display: flex; align-items: flex-end; gap: 0.75rem; height: 220px; padding-top: 1.4rem; }
+    .o_it_chart_col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0;
+        &.o_it_now .o_it_chart_bar { background: $it-grad; } &.o_it_now .o_it_chart_lbl { color: $it-deep; font-weight: 800; } }
+    .o_it_chart_bar { width: 100%; max-width: 64px; border-radius: 10px 10px 4px 4px; background: #c9c0ef; }
+    .o_it_chart_val { font-size: 0.72rem; color: $it-muted; margin-bottom: 0.25rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .o_it_chart_lbl { margin-top: 0.4rem; font-size: 0.8rem; color: $it-muted; text-align: center;
+        small { display: block; font-size: 0.72rem; } }
+    .o_it_table_wrap { overflow-x: auto; }
+    .o_it_rank { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;
+        th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: $it-muted; padding: 0.5rem; text-align: right; white-space: nowrap; }
+        td { padding: 0.55rem 0.5rem; border-top: 1px solid $it-line; text-align: right; white-space: nowrap; }
+        th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+        .o_it_rank_name { font-weight: 700; color: $it-ink; } }
+    .o_it_medal { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: $it-bg;
+        color: $it-deep; font-weight: 800; font-size: 0.8rem;
+        &.o_it_medal_1 { background: #ffd76a; color: #6b4b00; } &.o_it_medal_2 { background: #dfe3ea; color: #3c4552; }
+        &.o_it_medal_3 { background: #f2c19b; color: #6b3a12; } }
+}
