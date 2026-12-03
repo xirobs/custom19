@@ -384,11 +384,13 @@
                 <h2 class="o_it_h2"><i class="fa fa-users"/> Cómo va cada asesor</h2>
                 <div class="o_it_table_wrap">
                     <table class="o_it_rank">
-                        <thead><tr><th>#</th><th>Asesor</th><th>Prima</th><th>Pólizas</th><th>Prospectos nuevos</th><th>Ganados</th><th>Trámites terminados</th><th>Siniestros</th><th>Actividades</th></tr></thead>
+                        <thead><tr><th>#</th><th>Asesor</th><th>Cartera vigente</th><th>Prima del mes</th><th>Pólizas del mes</th><th>Prospectos nuevos</th><th>Ganados</th><th>Trámites terminados</th><th>Siniestros</th><th>Actividades</th></tr></thead>
                         <tbody>
                             <tr t-foreach="st['ranking']" t-as="r">
                                 <td><span t-attf-class="o_it_medal o_it_medal_#{r_index + 1}" t-out="r_index + 1"/></td>
-                                <td class="o_it_rank_name" t-out="r['user'].name"/>
+                                <td class="o_it_rank_name"><t t-out="r['name']"/>
+                                    <small t-if="not r['linked']" class="o_it_hint d-block" title="Vincúlalo a su usuario en Seguros › Asesores para contar también su CRM, trámites y actividades">sin usuario vinculado</small></td>
+                                <td t-out="r['active']"/>
                                 <td t-out="money(r['premium'], cur)"/>
                                 <td t-out="r['policies']"/>
                                 <td t-out="r['leads_new']"/>

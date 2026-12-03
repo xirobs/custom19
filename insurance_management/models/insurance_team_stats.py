@@ -79,12 +79,20 @@ class InsuranceTeamPortalStats(models.AbstractModel):
 
     # ------------------------------------------------------------------ datos
     @api.model
-    def _stats_counts(self, owners, start, end):
-        """Números del periodo para un conjunto de usuarios (None = todos)."""
+    def _stats_counts(self, owners, start, end, agent=None):
+        """Números del periodo para un conjunto de usuarios (None = todos).
+
+        Con ``agent`` (asesor sin usuario, por ejemplo de pólizas importadas) cuenta sus pólizas y comisiones;
+        lo demás (CRM, trámites, actividades) queda en cero porque eso se registra por usuario.
+        """
         env = self.env
         d0, d1 = self._dt(start), self._dt(end)
+        if agent is not None:
+            owners = [0]
 
         def own(field):
+            if agent is not None and field == "agent_id.user_id":
+                return [("agent_id", "=", agent.id)]
             return [] if owners is None else [(field, "in", owners)]
 
         Policy = env["insurance.policy"].sudo()
@@ -208,14 +216,29 @@ class InsuranceTeamPortalStats(models.AbstractModel):
         ]
 
         # ranking por asesor (solo en vista de equipo)
+        # Se listan todos: usuarios del equipo y asesores de las pólizas aunque no tengan usuario vinculado.
         ranking = []
         if scope == "all" and self.can_see_team():
-            for user in self._stats_users(owners):
+            users = self._stats_users(owners)
+            Agent = env["insurance.agent"].sudo()
+            linked = Agent.search([("user_id", "in", users.ids)])
+            for user in users:
                 row = self._stats_counts([user.id], start, end)
-                score = row["policies"] * 5 + row["leads_won"] * 3 + row["proc_done"] + row["tasks_done"] + row["leads_new"]
-                if score or row["premium"]:
-                    ranking.append({"user": user, "score": score, **row})
-            ranking.sort(key=lambda r: (-r["premium"], -r["score"], r["user"].name or ""))
+                agent = linked.filtered(lambda a, u=user: a.user_id == u)[:1]
+                active = Policy.search_count([("state", "=", "confirmed"), ("agent_id.user_id", "=", user.id)])
+                busy = active or any(row[k] for k in ("policies", "leads_new", "leads_won", "proc_new", "proc_done",
+                                                       "claims_new", "tasks_done", "commissions"))
+                if not busy and not agent and not user.ins_portal_access:
+                    continue  # usuario interno sin cartera ni movimientos (p. ej. el administrador)
+                ranking.append({"name": agent.name or user.name, "user": user, "linked": True, "active": active, **row})
+            for agent in Agent.search([("user_id", "=", False)]):
+                row = self._stats_counts(None, start, end, agent=agent)
+                active = Policy.search_count([("agent_id", "=", agent.id), ("state", "=", "confirmed")])
+                if row["policies"] or active:
+                    ranking.append({"name": agent.name, "user": False, "linked": False, "active": active, **row})
+            for r in ranking:
+                r["score"] = r["policies"] * 5 + r["leads_won"] * 3 + r["proc_done"] + r["tasks_done"] + r["leads_new"]
+            ranking.sort(key=lambda r: (-r["premium"], -r["score"], -r["active"], r["name"] or ""))
 
         # tendencia 6 meses
         trend = []
