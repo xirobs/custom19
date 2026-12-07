@@ -5,21 +5,25 @@
         <t t-call="web.frontend_layout">
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
-            <t t-set="title" t-value="'Respaldo Patrimonial · Asesores de Seguros'"/>
+            <t t-set="title" t-value="'Vive Seguro · Respaldo Patrimonial, Asesores de Seguros'"/>
             <t t-set="body_classname" t-value="'o_vs_site_body'"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap"/>
             <div class="o_vs_site">
                 <!-- Encabezado -->
                 <header class="vs_nav">
                     <div class="vs_wrap vs_nav_in">
-                        <a href="/vive-seguro" class="vs_brand" aria-label="Respaldo Patrimonial, inicio">
-                            <img src="/insurance_management/static/img/logo_h_light.png" alt="Respaldo Patrimonial · Asesores de Seguros"/>
+                        <a href="/vive-seguro" class="vs_brand" aria-label="Vive Seguro, inicio">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="44" height="44"/>
+                            <span class="vs_brand_txt"><b>Vive Seguro</b><small>Respaldo Patrimonial · Asesores de Seguros</small></span>
                         </a>
                         <input type="checkbox" id="vs_menu" class="vs_menu_toggle" aria-label="Abrir menú"/>
                         <label for="vs_menu" class="vs_menu_btn" aria-hidden="true"><i class="fa fa-bars"/></label>
                         <nav class="vs_links" aria-label="Secciones">
                             <a href="#seguros">Seguros</a>
-                            <a href="#por-que">Por qué nosotros</a>
+                            <a href="#acompanamiento">Acompañamiento</a>
                             <a href="#como">Cómo trabajamos</a>
+                            <a href="#plataforma">Para asesores</a>
                             <a href="#contacto">Contacto</a>
                             <a href="/web/login" class="vs_btn vs_btn_ghost"><i class="fa fa-lock"/> Acceso asesores</a>
                         </nav>
@@ -28,39 +32,42 @@
 
                 <!-- Portada -->
                 <section class="vs_hero">
+                    <span class="vs_arc vs_arc_top" aria-hidden="true"/>
                     <div class="vs_wrap vs_hero_in">
                         <div class="vs_hero_text">
                             <span class="vs_kicker">Asesores de seguros</span>
-                            <h1>Protege lo que más quieres,<br/><span>con alguien que te acompaña.</span></h1>
+                            <h1>Vive seguro,<br/><span>vive tranquilo con tu familia.</span></h1>
                             <p>Gastos médicos, vida, ahorro y retiro. Te ayudamos a elegir el plan adecuado y te acompañamos
-                                en cada pago, renovación y siniestro, para que nunca te quedes sin protección.</p>
+                                en cada pago, trámite, hospitalización y renovación, para que nunca te quedes sin protección.</p>
                             <div class="vs_hero_cta">
-                                <a href="#contacto" class="vs_btn vs_btn_light">Quiero una cotización</a>
+                                <a href="#contacto" class="vs_btn vs_btn_light">Quiero una cotización <i class="fa fa-arrow-right"/></a>
                                 <a t-if="wa_url" t-att-href="wa_url" target="_blank" rel="noopener" class="vs_btn vs_btn_wa"><i class="fa fa-whatsapp"/> Escríbenos</a>
                             </div>
                             <ul class="vs_hero_points">
                                 <li><i class="fa fa-check-circle"/> Asesoría sin costo</li>
-                                <li><i class="fa fa-check-circle"/> Seguimiento personalizado</li>
+                                <li><i class="fa fa-check-circle"/> Seguimiento de cada trámite</li>
                                 <li><i class="fa fa-check-circle"/> Atención por WhatsApp</li>
                             </ul>
                         </div>
                         <div class="vs_hero_art" aria-hidden="true">
-                            <div class="vs_art_mark"><img src="/insurance_management/static/img/logo_mark_light.png" alt=""/></div>
+                            <div class="vs_art_glow"/>
+                            <img class="vs_art_logo" src="/insurance_management/static/description/icon.png" alt=""/>
                             <div class="vs_art_card vs_art_card_1">
                                 <i class="fa fa-heartbeat"/>
-                                <div><b>Gastos Médicos Mayores</b><small>Cobertura vigente</small></div>
+                                <div><b>Gastos Médicos Mayores</b><small>Póliza en vigor</small></div>
                                 <span class="vs_ok"><i class="fa fa-check"/></span>
                             </div>
                             <div class="vs_art_card vs_art_card_2">
-                                <i class="fa fa-calendar-check-o"/>
-                                <div><b>Recordatorio de pago</b><small>Te avisamos antes de tu fecha</small></div>
+                                <i class="fa fa-hospital-o"/>
+                                <div><b>Cirugía programada</b><small>Pago directo autorizado</small></div>
                             </div>
                             <div class="vs_art_card vs_art_card_3">
-                                <i class="fa fa-shield"/>
-                                <div><b>Seguro de Vida</b><small>Tu familia protegida</small></div>
+                                <i class="fa fa-bell"/>
+                                <div><b>Recordatorio de pago</b><small>Te avisamos antes de tu fecha</small></div>
                             </div>
                         </div>
                     </div>
+                    <span class="vs_arc vs_arc_bottom" aria-hidden="true"/>
                     <div class="vs_hero_wave"/>
                 </section>
 
@@ -74,32 +81,32 @@
                         </div>
                         <div class="vs_grid vs_grid_3">
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#5B47CC"><i class="fa fa-heartbeat"/></span>
+                                <span class="vs_icon vs_i1"><i class="fa fa-heartbeat"/></span>
                                 <h3>Gastos Médicos Mayores</h3>
                                 <p>Hospital, cirugía y tratamientos sin descapitalizarte. Planes individuales y familiares, nacionales e internacionales.</p>
                             </article>
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#3B2F96"><i class="fa fa-shield"/></span>
+                                <span class="vs_icon vs_i2"><i class="fa fa-shield"/></span>
                                 <h3>Seguro de Vida</h3>
-                                <p>Respaldo económico para tu familia si llegas a faltar, con planes temporales y de por vida.</p>
+                                <p>Respaldo económico para tu familia si llegas a faltar, con planes temporales, dotales y de por vida.</p>
                             </article>
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#208CEF"><i class="fa fa-line-chart"/></span>
+                                <span class="vs_icon vs_i3"><i class="fa fa-line-chart"/></span>
                                 <h3>Ahorro, inversión y retiro</h3>
                                 <p>Construye tu patrimonio con protección incluida y prepara un retiro tranquilo.</p>
                             </article>
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#1AD3B1"><i class="fa fa-graduation-cap"/></span>
+                                <span class="vs_icon vs_i4"><i class="fa fa-graduation-cap"/></span>
                                 <h3>Educación</h3>
                                 <p>Asegura la universidad de tus hijos pase lo que pase, con un ahorro garantizado.</p>
                             </article>
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#8963CA"><i class="fa fa-medkit"/></span>
+                                <span class="vs_icon vs_i5"><i class="fa fa-medkit"/></span>
                                 <h3>Accidentes personales</h3>
                                 <p>Protección accesible ante accidentes, para ti o para tu equipo de trabajo.</p>
                             </article>
                             <article class="vs_card">
-                                <span class="vs_icon" style="--c:#E8A33D"><i class="fa fa-car"/></span>
+                                <span class="vs_icon vs_i6"><i class="fa fa-car"/></span>
                                 <h3>Autos, hogar y empresa</h3>
                                 <p>Cuida tu auto, tu casa y tu negocio con la cobertura que realmente necesitas.</p>
                             </article>
@@ -107,20 +114,21 @@
                     </div>
                 </section>
 
-                <!-- Por qué -->
-                <section id="por-que" class="vs_section vs_section_soft">
-                    <div class="vs_wrap vs_split">
-                        <div>
-                            <span class="vs_kicker vs_kicker_dark">Por qué Respaldo Patrimonial</span>
+                <!-- Acompañamiento (lo que el cliente recibe gracias a Vive Seguro) -->
+                <section id="acompanamiento" class="vs_section vs_section_soft">
+                    <div class="vs_wrap">
+                        <div class="vs_head">
+                            <span class="vs_kicker vs_kicker_dark">Siempre contigo</span>
                             <h2>No solo vendemos un seguro: te acompañamos</h2>
-                            <p class="vs_lead">Tu póliza vale lo que vale el servicio que hay detrás. Por eso damos seguimiento a cada cliente
-                                desde la primera cita hasta el día en que más lo necesita.</p>
+                            <p>Cada cliente tiene un expediente vivo: sabemos en qué va tu trámite, cuándo es tu pago y quién te atiende.</p>
                         </div>
-                        <div class="vs_grid vs_grid_2">
-                            <div class="vs_feature"><i class="fa fa-user-circle-o"/><div><b>Asesoría personalizada</b><p>Analizamos tu situación y te proponemos solo lo que te conviene.</p></div></div>
-                            <div class="vs_feature"><i class="fa fa-ambulance"/><div><b>Apoyo en siniestros</b><p>Te guiamos en el pago directo o reembolso, paso a paso.</p></div></div>
-                            <div class="vs_feature"><i class="fa fa-bell-o"/><div><b>Pagos y renovaciones a tiempo</b><p>Te recordamos tus fechas para que tu póliza nunca se cancele.</p></div></div>
-                            <div class="vs_feature"><i class="fa fa-whatsapp"/><div><b>Cerca de ti</b><p>Atención directa por WhatsApp, teléfono o en persona.</p></div></div>
+                        <div class="vs_grid vs_grid_3">
+                            <div class="vs_feature"><i class="fa fa-clipboard"/><div><b>Trámites con seguimiento</b><p>Cambios de tarjeta, beneficiarios, datos o domicilio: te decimos en qué etapa va cada uno.</p></div></div>
+                            <div class="vs_feature"><i class="fa fa-hospital-o"/><div><b>Hospitalizaciones y programaciones</b><p>Te guiamos en el pago directo o reembolso, con tus documentos en orden.</p></div></div>
+                            <div class="vs_feature"><i class="fa fa-refresh"/><div><b>Rehabilitación de pólizas</b><p>Si tu póliza se atrasó o se anuló, te ayudamos a recuperarla sin perder tu antigüedad.</p></div></div>
+                            <div class="vs_feature"><i class="fa fa-bell"/><div><b>Pagos y renovaciones a tiempo</b><p>Te avisamos por WhatsApp antes de tu fecha para que tu póliza nunca se cancele.</p></div></div>
+                            <div class="vs_feature"><i class="fa fa-bullhorn"/><div><b>Información importante</b><p>Comunicados claros sobre cambios, beneficios y fechas clave de tu seguro.</p></div></div>
+                            <div class="vs_feature"><i class="fa fa-whatsapp"/><div><b>Cerca de ti</b><p>Atención directa por WhatsApp, teléfono, correo o en persona.</p></div></div>
                         </div>
                     </div>
                 </section>
@@ -136,8 +144,54 @@
                             <li><span>1</span><b>Platícanos</b><p>Cuéntanos qué quieres proteger y tu presupuesto.</p></li>
                             <li><span>2</span><b>Comparamos por ti</b><p>Te presentamos opciones claras, sin letras chiquitas.</p></li>
                             <li><span>3</span><b>Emitimos tu póliza</b><p>Nos encargamos del trámite y de tus documentos.</p></li>
-                            <li><span>4</span><b>Te acompañamos</b><p>Pagos, renovaciones y siniestros: siempre con nosotros.</p></li>
+                            <li><span>4</span><b>Te acompañamos</b><p>Pagos, trámites, hospitalizaciones y renovaciones: siempre con nosotros.</p></li>
                         </ol>
+                    </div>
+                </section>
+
+                <!-- Plataforma para asesores -->
+                <section id="plataforma" class="vs_section vs_platform">
+                    <span class="vs_arc vs_arc_platform" aria-hidden="true"/>
+                    <div class="vs_wrap">
+                        <div class="vs_platform_top">
+                            <div>
+                                <span class="vs_kicker">Para asesores y agencias</span>
+                                <h2>Vive Seguro: tu cartera, tus clientes y tu equipo en un solo lugar</h2>
+                                <p class="vs_lead_light">La plataforma con la que trabajamos todos los días. Pensada para el asesor, hecha para usarse desde el celular
+                                    y con <b>todo incluido</b>: sin módulos extra ni cobros por cada función.</p>
+                                <div class="vs_hero_cta">
+                                    <a href="#contacto" class="vs_btn vs_btn_light" data-interest="plataforma">Quiero Vive Seguro para mi agencia <i class="fa fa-arrow-right"/></a>
+                                    <a href="/web/login" class="vs_btn vs_btn_ghost"><i class="fa fa-lock"/> Ya tengo cuenta</a>
+                                </div>
+                            </div>
+                            <div class="vs_phone" aria-hidden="true">
+                                <div class="vs_phone_in">
+                                    <div class="vs_ph_head"><img src="/insurance_management/static/description/icon.png" alt=""/><b>Pólizas de primer año</b></div>
+                                    <div class="vs_ph_kpis">
+                                        <div><small>Emitidas</small><b>42</b></div>
+                                        <div><small>Pagadas</small><b class="ok">38</b></div>
+                                        <div><small>Atrasadas</small><b class="warn">3</b></div>
+                                        <div><small>En vigor</small><b>39</b></div>
+                                    </div>
+                                    <div class="vs_ph_bar"><span style="width: 78%"/></div>
+                                    <small class="vs_ph_note">Cobranza del mes: 78 %</small>
+                                    <div class="vs_ph_chart"><i style="height:35%"/><i style="height:55%"/><i style="height:45%"/><i style="height:70%"/><i style="height:60%"/><i style="height:85%"/><i class="now" style="height:95%"/></div>
+                                    <div class="vs_ph_row"><i class="g"/>GM07 · Al corriente</div>
+                                    <div class="vs_ph_row"><i class="y"/>VI02 · Pago próximo</div>
+                                    <div class="vs_ph_row"><i class="o"/>VI05 · Aportación atrasada</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vs_grid vs_grid_4 vs_platform_grid">
+                            <div class="vs_pf"><i class="fa fa-rocket"/><b>Pólizas de primer año</b><p>Emitidas vs. pagadas, prima pendiente y proyección de cobranza del mes para anticipar tus bonos.</p></div>
+                            <div class="vs_pf"><i class="fa fa-money"/><b>Cobranza con semáforo</b><p>Por ramo y producto, avisos por WhatsApp con historial y confirmación de pagos.</p></div>
+                            <div class="vs_pf"><i class="fa fa-tasks"/><b>Trámites y rehabilitaciones</b><p>Tableros para arrastrar fichas; cada una avanza sola con la información que se captura.</p></div>
+                            <div class="vs_pf"><i class="fa fa-hospital-o"/><b>Siniestros y hospitalizaciones</b><p>Aviso, documentos, evaluación y autorización con todos los archivos del caso.</p></div>
+                            <div class="vs_pf"><i class="fa fa-handshake-o"/><b>CRM y emisiones</b><p>Del prospecto ganado a la solicitud con expediente completo para emisión.</p></div>
+                            <div class="vs_pf"><i class="fa fa-bullhorn"/><b>Mensajes masivos</b><p>Comunicados por correo a toda tu cartera o a un segmento, con adjuntos e historial.</p></div>
+                            <div class="vs_pf"><i class="fa fa-bar-chart"/><b>Estadísticas y metas</b><p>Logros del mes, metas, movimientos por proceso y cómo va cada asesor.</p></div>
+                            <div class="vs_pf"><i class="fa fa-mobile"/><b>App en tu celular</b><p>Se instala como app, con el contacto del cliente y botón de regreso en cada pantalla.</p></div>
+                        </div>
                     </div>
                 </section>
 
@@ -145,7 +199,7 @@
                 <section id="contacto" class="vs_section vs_contact">
                     <div class="vs_wrap vs_split">
                         <div class="vs_contact_info">
-                            <span class="vs_kicker">Contacto</span>
+                            <span class="vs_kicker vs_kicker_dark">Contacto</span>
                             <h2>Recibe asesoría sin compromiso</h2>
                             <p>Déjanos tus datos y un asesor te contactará en el horario que prefieras.</p>
                             <ul>
@@ -203,9 +257,13 @@
 
                 <footer class="vs_footer">
                     <div class="vs_wrap vs_footer_in">
-                        <img src="/insurance_management/static/img/logo_h_light.png" alt="Respaldo Patrimonial"/>
+                        <div class="vs_footer_brand">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="48" height="48"/>
+                            <div><b>Vive Seguro</b><small>Respaldo Patrimonial · Asesores de Seguros</small></div>
+                        </div>
                         <div class="vs_footer_links">
                             <a href="#seguros">Seguros</a>
+                            <a href="#plataforma">Para asesores</a>
                             <a href="#contacto">Contacto</a>
                             <a href="/web/login">Acceso asesores</a>
                         </div>
@@ -213,6 +271,14 @@
                     </div>
                 </footer>
                 <a t-if="wa_url" t-att-href="wa_url" target="_blank" rel="noopener" class="vs_wa_float" aria-label="Escríbenos por WhatsApp"><i class="fa fa-whatsapp"/></a>
+                <script>
+                    document.querySelectorAll("[data-interest]").forEach(function (a) {
+                        a.addEventListener("click", function () {
+                            var sel = document.getElementById("vs_int");
+                            if (sel) { sel.value = a.dataset.interest; }
+                        });
+                    });
+                </script>
             </div>
         </t>
     </template>
@@ -226,23 +292,31 @@
                 <t t-set="body_classname" t-value="'o_vs_login_body'"/>
                 <t t-set="no_header" t-value="True"/>
                 <t t-set="no_footer" t-value="True"/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&amp;family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap"/>
                 <div class="o_vs_login">
                     <aside class="o_vs_login_brand">
-                        <img class="o_vs_login_logo" src="/insurance_management/static/img/logo_h_light.png" alt="Respaldo Patrimonial · Asesores de Seguros"/>
+                        <span class="o_vs_login_arc" aria-hidden="true"/>
+                        <div class="o_vs_login_logo">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="56" height="56"/>
+                            <span><b>Vive Seguro</b><small>Respaldo Patrimonial · Asesores de Seguros</small></span>
+                        </div>
                         <div class="o_vs_login_copy">
-                            <span>Vive Seguro</span>
+                            <span>Plataforma para asesores</span>
                             <h1>Tu cartera, tus clientes y tu equipo en un solo lugar.</h1>
                             <ul>
-                                <li><i class="fa fa-money"/> Cobranza con avisos por WhatsApp</li>
-                                <li><i class="fa fa-handshake-o"/> Prospectos y citas del día</li>
-                                <li><i class="fa fa-file-text-o"/> Emisiones, trámites y siniestros</li>
+                                <li><i class="fa fa-rocket"/> Pólizas de primer año y proyección de cobranza</li>
+                                <li><i class="fa fa-money"/> Cobranza con semáforo y avisos por WhatsApp</li>
+                                <li><i class="fa fa-tasks"/> Trámites, rehabilitaciones, siniestros y hospitalizaciones</li>
+                                <li><i class="fa fa-bullhorn"/> Mensajes masivos a tu cartera</li>
+                                <li><i class="fa fa-bar-chart"/> Estadísticas, metas y ranking del equipo</li>
                             </ul>
                         </div>
                         <small>© Respaldo Patrimonial · Asesores de Seguros</small>
                     </aside>
                     <main class="o_vs_login_main">
                         <div t-attf-class="o_vs_login_card {{login_card_classes}} o_database_list">
-                            <img class="o_vs_login_mark" src="/insurance_management/static/img/logo_mark.png" alt=""/>
+                            <img class="o_vs_login_mark" src="/insurance_management/static/description/icon.png" alt=""/>
                             <h2>Bienvenido</h2>
                             <p class="o_vs_login_sub">Entra con tu correo y contraseña.</p>
                             <t t-out="0"/>
@@ -269,7 +343,7 @@
             <meta name="apple-mobile-web-app-capable" content="yes"/>
             <meta name="apple-mobile-web-app-title" content="Vive Seguro"/>
             <meta name="application-name" content="Vive Seguro"/>
-            <meta name="theme-color" content="#5B47CC"/>
+            <meta name="theme-color" content="#2a1fc4"/>
         </xpath>
     </template>
 

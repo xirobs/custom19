@@ -61,6 +61,8 @@ class InsuranceMassMessage(models.Model):
     # ------------------------------------------------------------------ armado
     @staticmethod
     def _first_name(partner):
+        if "insurance_nickname" in partner._fields and partner.insurance_nickname:
+            return partner.insurance_nickname
         return ((partner.name or "").strip().split(" ") or [""])[0].title()
 
     def _render_for(self, partner):

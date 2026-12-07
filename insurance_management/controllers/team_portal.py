@@ -34,6 +34,7 @@ BLOCK_URL = {v: "/equipo/" + k for k, v in SLUGS.items()}
 # Hospitalizaciones / programaciones: siniestros de pago directo o programación de cirugía
 BLOCK_URL["hospital"] = "/equipo/siniestros?modo=pd"
 BLOCK_URL["stats"] = "/equipo/estadisticas"
+SEARCH_PAGES = ("portfolio", "crm", "emission", "collection", "anniversary", "renewal", "procedure", "claim", "hospital")
 BLOCK_URL["messages"] = "/equipo/mensajes"
 BLOCK_URL["firstyear"] = "/equipo/primer-ano"
 NAV = [
@@ -168,6 +169,44 @@ class InsuranceTeamPortal(http.Controller):
         # La portada muestra lo del equipo (o de la empresa) por defecto; «Lo mío» con ?ver=mio
         return self._render("insurance_management.team_home", "home", dash=svc.home(self._scope(svc)),
                             **self._log_values())
+
+    # ------------------------------------------------------------------ búsqueda y ficha completa
+    def _sel(self, model, field):
+        return dict(request.env[model]._fields[field]._description_selection(request.env))
+
+    @http.route(["/equipo/buscar"], type="http", auth="user", website=True)
+    def team_search(self, q=None, en=None, **kw):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        svc = self._svc()
+        block = en if en in SEARCH_PAGES else "home"
+        res = svc.search_all(q, block)
+        # una sola póliza y nada más: directo a su ficha
+        if len(res["policies"]) == 1 and res["total"] == 1:
+            return request.redirect("/equipo/poliza/%s?q=%s&en=%s" % (res["policies"].id, quote(res["q"]), block))
+        return self._render("insurance_management.team_search", block, res=res, search_en=block,
+                            portal_labels=self._sel("insurance.policy", "portal_status"),
+                            emission_labels=dict(EMISSION_STAGES), procedure_labels=dict(PROCEDURE_STATES),
+                            claim_labels=self._sel("insurance.claim", "state"))
+
+    @http.route(["/equipo/poliza/<int:policy_id>"], type="http", auth="user", website=True)
+    def team_policy360(self, policy_id, q=None, en=None, **kw):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        svc = self._svc()
+        try:
+            data = svc.policy_360(policy_id)
+        except ERRORS:
+            return self._back("/equipo", error=_("La póliza no existe o no está en tu cartera."))
+        block = en if en in SEARCH_PAGES else "home"
+        return self._render("insurance_management.team_policy360", block, d=data, search_q=q or "", search_en=block,
+                            portal_labels=self._sel("insurance.policy", "portal_status"),
+                            renewal_labels=self._sel("insurance.policy", "renewal_state"),
+                            freq_labels=self._sel("insurance.policy", "premium_type"),
+                            coll_labels=self._sel("insurance.policy", "coll_status"),
+                            emission_labels=dict(EMISSION_STAGES), procedure_labels=dict(PROCEDURE_STATES),
+                            claim_labels=self._sel("insurance.claim", "state"),
+                            notice_labels=self._sel("insurance.collection.notice", "state"))
 
     # ------------------------------------------------------------------ pólizas de primer año
     @http.route(["/equipo/primer-ano"], type="http", auth="user", website=True)

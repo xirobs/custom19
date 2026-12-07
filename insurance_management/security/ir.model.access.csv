@@ -81,3 +81,4 @@ access_insurance_agency_user,insurance.agency user,model_insurance_agency,group_
 access_insurance_agency_manager,insurance.agency manager,model_insurance_agency,group_insurance_manager,1,1,1,1
 access_insurance_mass_message_user,insurance.mass.message user,model_insurance_mass_message,group_insurance_user,1,1,1,0
 access_insurance_mass_message_manager,insurance.mass.message manager,model_insurance_mass_message,group_insurance_manager,1,1,1,1
+access_insurance_contact_import_user,insurance.contact.import user,model_insurance_contact_import,group_insurance_user,1,1,1,1

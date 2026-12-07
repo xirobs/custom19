@@ -28,6 +28,7 @@ INTERESTS = [
     ("autos", "Autos", ("auto",)),
     ("danos", "Hogar o empresa (daños)", ("dano", "daño", "hogar")),
     ("otro", "Otro / no estoy seguro", ()),
+    ("plataforma", "Vive Seguro para mi agencia (soy asesor)", ()),
 ]
 
 

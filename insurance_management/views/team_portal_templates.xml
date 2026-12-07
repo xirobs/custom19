@@ -77,6 +77,267 @@
                 <a t-if="new_url" t-att-href="new_url" class="btn o_it_btn"><i class="fa fa-plus"/> <t t-out="new_label"/></a>
             </div>
         </div>
+        <t t-if="team_page in ('portfolio', 'crm', 'emission', 'collection', 'anniversary', 'renewal', 'procedure', 'claim', 'hospital')" t-call="insurance_management.team_search_bar"/>
+    </template>
+
+    <!-- Barra de búsqueda (por póliza o nombre) en cada sección -->
+    <template id="team_search_bar" name="Equipo: barra de búsqueda">
+        <form action="/equipo/buscar" method="get" class="o_it_searchbar" role="search">
+            <input type="hidden" name="en" t-att-value="search_en or team_page"/>
+            <i class="fa fa-search" aria-hidden="true"/>
+            <input type="search" name="q" t-att-value="search_q or (res and res.get('q')) or ''" class="o_it_searchbar_input" autocomplete="off"
+                   enterkeyhint="search" aria-label="Buscar por número de póliza o nombre"
+                   placeholder="Buscar por número de póliza, contratante o asegurado"/>
+            <button type="submit" class="btn o_it_btn">Buscar</button>
+        </form>
+    </template>
+
+    <!-- ===================== Resultados de búsqueda ===================== -->
+    <template id="team_search" name="Equipo: búsqueda">
+        <t t-call="insurance_management.team_layout">
+            <div class="o_it_title_row">
+                <div>
+                    <h1 class="o_it_h1"><i class="fa fa-search"/> Búsqueda</h1>
+                    <p class="o_it_hint mb-0" t-if="res['q']"><b t-out="res['total']"/> resultados para «<t t-out="res['q']"/>»</p>
+                </div>
+            </div>
+            <t t-call="insurance_management.team_search_bar"/>
+            <p t-if="len(res['q']) &lt; 2" class="o_it_empty_line">Escribe al menos 2 letras o números: el número de póliza, o el nombre del contratante o de un asegurado.</p>
+            <p t-elif="not res['total']" class="o_it_empty_line">No encontramos nada con «<t t-out="res['q']"/>». Revisa la escritura (los acentos cuentan) o prueba con solo el apellido.</p>
+
+            <section t-if="res['policies']" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-file-text-o"/> Pólizas (<t t-out="len(res['policies'])"/>)</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="res['policies']" t-as="pol" t-att-href="'/equipo/poliza/%s?q=%s&amp;en=%s' % (pol.id, res['q'], search_en)" class="o_it_res">
+                        <span t-attf-class="o_it_res_icon o_it_ps_#{pol.portal_status or 'none'}"><i class="fa fa-file-text-o"/></span>
+                        <span class="o_it_res_main">
+                            <b><t t-out="pol.name or 'Sin número'"/> · <t t-out="pol.partner_id.name"/></b>
+                            <small><t t-out="pol.coll_product_text or pol.offer_id.name or pol.policy_type_id.name or ''"/><t t-if="pol.insured_partner_id and pol.insured_partner_id != pol.partner_id"> · Aseg. <t t-out="pol.insured_partner_id.name"/></t></small>
+                        </span>
+                        <span t-attf-class="o_it_fy_state o_it_ps_#{pol.portal_status or 'none'}" t-out="portal_labels.get(pol.portal_status) or '—'"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+            <section t-if="res['procedures']" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-clipboard"/> Trámites y rehabilitaciones (<t t-out="len(res['procedures'])"/>)</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="res['procedures']" t-as="t" t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i t-attf-class="fa #{t.type_id.icon or 'fa-clipboard'}"/></span>
+                        <span class="o_it_res_main"><b t-out="t.display_type_name"/><small><t t-out="t.policy_number or 'Sin póliza'"/> · <t t-out="t.partner_id.name or ''"/></small></span>
+                        <span class="o_it_fy_state" t-out="procedure_labels.get(t.state)"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+            <section t-if="res['claims']" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-ambulance"/> Siniestros y hospitalizaciones (<t t-out="len(res['claims'])"/>)</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="res['claims']" t-as="c" t-att-href="'/equipo/siniestros/%s' % c.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i t-attf-class="fa #{'fa-hospital-o' if c.claim_type_id.code == 'PD' else 'fa-ambulance'}"/></span>
+                        <span class="o_it_res_main"><b t-out="c.title or c.name"/><small><t t-out="c.policy_id.name"/> · <t t-out="c.occurrence_date and c.occurrence_date.strftime('%d/%m/%Y')"/></small></span>
+                        <span class="o_it_fy_state" t-out="claim_labels.get(c.state)"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+            <section t-if="res['emissions']" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-pencil-square-o"/> En emisión (<t t-out="len(res['emissions'])"/>)</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="res['emissions']" t-as="e" t-att-href="'/equipo/emisiones/%s' % e.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-pencil-square-o"/></span>
+                        <span class="o_it_res_main"><b t-out="e.partner_id.name"/><small t-out="e.name or 'Solicitud'"/></span>
+                        <span class="o_it_fy_state" t-out="emission_labels.get(e.emission_stage)"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+            <section t-if="res['leads']" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-handshake-o"/> CRM (<t t-out="len(res['leads'])"/>)</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="res['leads']" t-as="l" t-att-href="'/equipo/crm/%s' % l.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-handshake-o"/></span>
+                        <span class="o_it_res_main"><b t-out="l.contact_name or l.partner_id.name or l.name"/><small t-out="l.name"/></span>
+                        <span class="o_it_fy_state" t-out="('Ganado' if l.won_status == 'won' else ('Perdido' if l.won_status == 'lost' else l.stage_id.name)) or ''"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- ===================== Ficha completa de la póliza ===================== -->
+    <template id="team_policy360" name="Equipo: ficha completa de la póliza">
+        <t t-call="insurance_management.team_layout">
+            <t t-set="policy" t-value="d['policy']"/>
+            <t t-set="can" t-value="d['can']"/>
+            <a t-att-href="('/equipo/buscar?q=%s&amp;en=%s' % (search_q, search_en)) if search_q else '/equipo'" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="'Resultados de la búsqueda' if search_q else 'Inicio'"/></a>
+            <t t-call="insurance_management.team_search_bar"/>
+            <div class="o_it_title_row">
+                <div>
+                    <h1 class="o_it_h1"><i class="fa fa-file-text-o"/> Póliza <t t-out="policy.name or 'sin número'"/></h1>
+                    <p class="o_it_hint mb-0"><t t-out="policy.policy_type_id.name or 'Sin ramo'"/><t t-if="policy.coll_product_text or policy.offer_id"> · <t t-out="policy.coll_product_text or policy.offer_id.name"/></t> · <t t-out="policy.insurance_company_id.name or ''"/></p>
+                </div>
+                <div class="o_it_actions">
+                    <span t-attf-class="o_it_fy_state o_it_ps_#{policy.portal_status or 'none'} o_it_ps_big" t-out="portal_labels.get(policy.portal_status) or 'Sin estatus'"/>
+                    <a t-if="can.get('portfolio')" t-att-href="'/equipo/pdf/cartera/%s' % policy.id" class="btn o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> Resumen PDF</a>
+                </div>
+            </div>
+            <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="policy.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
+            <div t-if="policy.attention_level in ('danger', 'warning')" t-attf-class="alert #{'alert-danger' if policy.attention_level == 'danger' else 'alert-warning'} o_it_alert_inline" role="alert">
+                <i class="fa fa-exclamation-triangle"/> <t t-out="policy.attention_reason or 'Esta póliza requiere atención.'"/>
+            </div>
+
+            <nav class="o_it_chips o_it_360_nav" aria-label="Secciones de la ficha">
+                <a href="#p-datos" class="o_it_chip">Datos</a>
+                <a href="#p-asegurados" class="o_it_chip">Asegurados</a>
+                <a href="#p-cobranza" class="o_it_chip">Cobranza</a>
+                <a href="#p-tramites" class="o_it_chip">Trámites <b t-out="len(d['procedures'])"/></a>
+                <a href="#p-siniestros" class="o_it_chip">Siniestros <b t-out="len(d['claims'])"/></a>
+                <a href="#p-crm" class="o_it_chip">CRM y emisión</a>
+                <a t-if="d['other_policies']" href="#p-otras" class="o_it_chip">Otras pólizas <b t-out="len(d['other_policies'])"/></a>
+            </nav>
+
+            <section id="p-datos" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-id-card-o"/> Datos de la póliza</h2>
+                <div class="o_it_facts">
+                    <div><small>Número</small><b t-out="policy.name or '—'"/></div>
+                    <div><small>Estatus</small><b t-out="portal_labels.get(policy.portal_status) or '—'"/></div>
+                    <div><small>Ramo</small><b t-out="policy.policy_type_id.name or '—'"/></div>
+                    <div><small>Producto / plan</small><b t-out="policy.coll_product_text or policy.offer_id.name or '—'"/></div>
+                    <div><small>Prima anual</small><b t-out="money(policy.policy_amount, policy.currency_id)"/></div>
+                    <div><small>Suma asegurada</small><b t-out="money(policy.insured_amount, policy.currency_id)"/></div>
+                    <div><small>Forma de pago</small><b t-out="freq_labels.get(policy.premium_type) or '—'"/></div>
+                    <div><small>Medio de cobro</small><b><t t-out="policy.coll_medium or ('Domiciliado' if policy.collection_channel == 'domiciled' else 'Directo')"/><t t-if="policy.coll_bank"> · <t t-out="policy.coll_bank"/></t></b></div>
+                    <div><small>Emisión</small><b t-out="policy.emission_date and policy.emission_date.strftime('%d/%m/%Y') or '—'"/></div>
+                    <div><small>Vigencia</small><b><t t-out="policy.coverage_start_date and policy.coverage_start_date.strftime('%d/%m/%Y') or '—'"/> – <t t-out="policy.end_date and policy.end_date.strftime('%d/%m/%Y') or '—'"/></b></div>
+                    <div><small>Próximo aniversario</small><b t-out="policy.next_anniversary and policy.next_anniversary.strftime('%d/%m/%Y') or '—'"/></div>
+                    <div><small>Renovación</small><b t-out="renewal_labels.get(policy.renewal_state) or '—'"/></div>
+                    <div><small>Agente</small><b t-out="policy.agent_id.name or '—'"/></div>
+                    <div><small>Asesor en Vive Seguro</small><b t-out="policy.agent_id.user_id.name or policy.team_user_id.name or '—'"/></div>
+                </div>
+            </section>
+
+            <section id="p-asegurados" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-users"/> Contratante y asegurados</h2>
+                <div class="o_it_res_list">
+                    <div class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-user"/></span>
+                        <span class="o_it_res_main"><b t-out="policy.partner_id.name"/><small>Contratante<t t-if="policy.partner_id.vat"> · RFC <t t-out="policy.partner_id.vat"/></t></small></span>
+                    </div>
+                    <div t-foreach="policy.member_ids" t-as="m" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-user-o"/></span>
+                        <span class="o_it_res_main"><b t-out="m.name"/><small><t t-out="'Asegurado principal' if m.partner_id == policy.insured_partner_id else 'Asegurado'"/><t t-if="'birthdate' in m._fields and m.birthdate"> · nac. <t t-out="m.birthdate.strftime('%d/%m/%Y')"/></t></small></span>
+                    </div>
+                    <div t-if="not policy.member_ids and policy.insured_partner_id" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-user-o"/></span>
+                        <span class="o_it_res_main"><b t-out="policy.insured_partner_id.name"/><small>Asegurado principal</small></span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="p-cobranza" class="o_it_panel">
+                <div class="o_it_title_row mb-2">
+                    <h2 class="o_it_h2 mb-0"><i class="fa fa-money"/> Cobranza</h2>
+                    <a t-if="can.get('collection') and policy.coll_node_id" t-att-href="'/equipo/cobranza/r/%s' % policy.coll_node_id.id" class="btn btn-sm o_it_btn_light">Ver en Cobranza</a>
+                </div>
+                <div class="o_it_facts">
+                    <div><small>Situación</small><b t-attf-class="o_it_coll_#{policy.coll_status}" t-out="coll_labels.get(policy.coll_status) or '—'"/></div>
+                    <div><small>Próximo pago</small><b t-out="policy.coll_next_date and policy.coll_next_date.strftime('%d/%m/%Y') or '—'"/></div>
+                    <div><small>Importe</small><b t-out="money(policy.coll_amount, policy.currency_id)"/></div>
+                    <div><small>Último pago confirmado</small><b><t t-out="policy.coll_paid_on and policy.coll_paid_on.strftime('%d/%m/%Y') or '—'"/><t t-if="policy.coll_paid_for"> (recibo del <t t-out="policy.coll_paid_for.strftime('%d/%m/%Y')"/>)</t></b></div>
+                </div>
+                <p t-if="policy.coll_note" class="o_it_hint mt-2"><i class="fa fa-sticky-note-o"/> <t t-out="policy.coll_note"/></p>
+                <t t-if="policy.installment_ids">
+                    <h3 class="o_it_h3">Recibos</h3>
+                    <div class="o_it_list">
+                        <article t-foreach="policy.installment_ids.sorted('due_date')" t-as="ln" t-attf-class="o_it_row o_it_row_compact o_it_row_#{'paid' if ln.state == 'paid' else ln.collection_status}">
+                            <t t-set="stg" t-value="collection_stages.get(ln.collection_stage, ('', 'na'))"/>
+                            <div class="o_it_row_main">
+                                <div class="o_it_row_title"><b>Recibo <t t-out="ln.number"/></b> <span t-attf-class="o_it_pill o_it_pill_#{stg[1]}" t-out="stg[0]"/></div>
+                                <div class="o_it_row_meta">Vence <t t-out="ln.due_date and ln.due_date.strftime('%d/%m/%Y')"/><t t-if="ln.payment_date"> · pagó el <t t-out="ln.payment_date.strftime('%d/%m/%Y')"/></t></div>
+                            </div>
+                            <div class="o_it_row_amount" t-out="money(ln.amount, ln.currency_id)"/>
+                        </article>
+                    </div>
+                </t>
+                <t t-if="d['notices']">
+                    <h3 class="o_it_h3">Avisos de cobro</h3>
+                    <div class="o_it_res_list">
+                        <div t-foreach="d['notices']" t-as="n" class="o_it_res">
+                            <span class="o_it_res_icon"><i class="fa fa-whatsapp"/></span>
+                            <span class="o_it_res_main"><b>Recibo del <t t-out="n.due_date.strftime('%d/%m/%Y')"/></b><small><t t-out="notice_labels.get(n.state)"/><t t-if="n.sent_at"> · <t t-out="svc.local(n.sent_at).strftime('%d/%m/%Y %H:%M')"/></t><t t-if="n.user_id"> · <t t-out="n.user_id.name"/></t></small></span>
+                        </div>
+                    </div>
+                </t>
+            </section>
+
+            <section id="p-tramites" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-clipboard"/> Trámites y rehabilitaciones</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="d['procedures']" t-as="t" t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i t-attf-class="fa #{t.type_id.icon or 'fa-clipboard'}"/></span>
+                        <span class="o_it_res_main"><b t-out="t.display_type_name"/><small><t t-out="t.date_start and t.date_start.strftime('%d/%m/%Y') or ''"/><t t-if="t.user_id"> · <t t-out="t.user_id.name"/></t></small></span>
+                        <span class="o_it_fy_state" t-out="procedure_labels.get(t.state)"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                    <p t-if="not d['procedures']" class="o_it_empty_line">Sin trámites registrados.</p>
+                </div>
+                <a t-if="can.get('procedure')" t-att-href="'/equipo/tramites/nuevo'" class="btn btn-sm o_it_btn_light mt-2"><i class="fa fa-plus"/> Nuevo trámite</a>
+            </section>
+
+            <section id="p-siniestros" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-ambulance"/> Siniestros y hospitalizaciones</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="d['claims']" t-as="c" t-att-href="'/equipo/siniestros/%s' % c.id" class="o_it_res">
+                        <span class="o_it_res_icon"><i t-attf-class="fa #{'fa-hospital-o' if c.claim_type_id.code == 'PD' else 'fa-ambulance'}"/></span>
+                        <span class="o_it_res_main"><b t-out="c.title or c.name"/><small><t t-out="c.occurrence_date and c.occurrence_date.strftime('%d/%m/%Y')"/><t t-if="c.claimed_amount"> · <t t-out="money(c.claimed_amount, c.currency_id)"/></t></small></span>
+                        <span class="o_it_fy_state" t-out="claim_labels.get(c.state)"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                    <p t-if="not d['claims']" class="o_it_empty_line">Sin siniestros registrados.</p>
+                </div>
+            </section>
+
+            <section id="p-crm" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-handshake-o"/> CRM y emisión</h2>
+                <div class="o_it_facts">
+                    <div><small>Etapa de emisión</small><b t-out="emission_labels.get(policy.emission_stage) or '—'"/></div>
+                    <div t-if="can.get('emission') and policy.emission_stage and policy.emission_stage != 'delivered'"><small>Seguimiento</small><b><a t-att-href="'/equipo/emisiones/%s' % policy.id">Abrir en Emisiones</a></b></div>
+                </div>
+                <div class="o_it_res_list mt-2">
+                    <a t-foreach="d['leads']" t-as="l" t-att-href="'/equipo/crm/%s' % l.id if can.get('crm') else '#'" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-handshake-o"/></span>
+                        <span class="o_it_res_main"><b t-out="l.name"/><small><t t-out="l.user_id.name or l.team_user_id.name or ''"/> · <t t-out="l.create_date and svc.local(l.create_date).strftime('%d/%m/%Y')"/></small></span>
+                        <span class="o_it_fy_state" t-out="('Ganado' if l.won_status == 'won' else ('Perdido' if l.won_status == 'lost' else l.stage_id.name)) or ''"/>
+                    </a>
+                    <p t-if="not d['leads']" class="o_it_empty_line">Sin oportunidades en el CRM.</p>
+                </div>
+            </section>
+
+            <section t-if="d['other_policies']" id="p-otras" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-files-o"/> Otras pólizas del cliente</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="d['other_policies']" t-as="op" t-att-href="'/equipo/poliza/%s?q=%s&amp;en=%s' % (op.id, search_q, search_en)" class="o_it_res">
+                        <span class="o_it_res_icon"><i class="fa fa-file-text-o"/></span>
+                        <span class="o_it_res_main"><b t-out="op.name or 'Sin número'"/><small t-out="op.coll_product_text or op.offer_id.name or op.policy_type_id.name or ''"/></span>
+                        <span t-attf-class="o_it_fy_state o_it_ps_#{op.portal_status or 'none'}" t-out="portal_labels.get(op.portal_status) or '—'"/>
+                        <i class="fa fa-chevron-right o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+
+            <section t-if="d['files'] and can.get('portfolio')" class="o_it_panel">
+                <h2 class="o_it_h2"><i class="fa fa-paperclip"/> Documentos de la póliza</h2>
+                <div class="o_it_res_list">
+                    <a t-foreach="d['files']" t-as="f" t-att-href="'/equipo/archivo/cartera/%s/%s' % (policy.id, f.id)" class="o_it_res">
+                        <span class="o_it_res_icon"><i t-attf-class="fa #{'fa-file-pdf-o' if f.mimetype == 'application/pdf' else 'fa-file-o'}"/></span>
+                        <span class="o_it_res_main"><b t-out="f.name"/><small t-out="svc.local(f.create_date).strftime('%d/%m/%Y')"/></span>
+                        <i class="fa fa-eye o_it_res_go" aria-hidden="true"/>
+                    </a>
+                </div>
+            </section>
+        </t>
     </template>
 
     <!-- Selector "mover a" (celular) -->
@@ -1148,7 +1409,7 @@
         <t t-set="cphone" t-value="(c_phone or (cp and cp._insurance_phone())) or ''"/>
         <t t-set="cmail" t-value="(c_email or (cp and cp.email)) or ''"/>
         <section t-if="cname" class="o_it_contact" aria-label="Contacto del cliente">
-            <t t-set="cwa" t-value="svc.wa_link(cphone, 'Hola %s, ' % cname.split(' ')[0].title()) if cphone else False"/>
+            <t t-set="cwa" t-value="svc.wa_link(cphone, 'Hola %s, ' % ((cp and cp.insurance_nickname) or cname.split(' ')[0].title())) if cphone else False"/>
             <div class="o_it_contact_who">
                 <span class="o_it_contact_avatar" t-out="(cname or '?')[:1].upper()"/>
                 <div>
