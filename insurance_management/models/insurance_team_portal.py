@@ -89,27 +89,21 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     @api.model
     def can_see_team(self):
-        """¿Tiene el botón para ver lo de los demás? (supervisión general o empresa que comparte)."""
-        return self.sees_all() or bool(self._agency())
+        """Todo el equipo ve la información de todos (sin filtro «Lo mío»)."""
+        return True
 
     @api.model
     def scope_label(self):
-        if self.sees_all():
-            return _("Todo el equipo")
-        return self._agency().name or _("Todo el equipo")
+        return _("Todo el equipo")
 
     @api.model
     def _owner_ids(self, scope="mine"):
-        """Usuarios cuyos registros se ven. None = todos (supervisión general)."""
-        user = self._user()
-        if scope == "all":
-            if self.sees_all():
-                return None
-            agency = self._agency()
-            if agency:
-                return (self.env["res.users"].sudo().with_context(active_test=False)
-                        .search([("ins_agency_id", "=", agency.id)]) | user).ids
-        return [user.id]
+        """Usuarios cuyos registros se ven. None = todos.
+
+        Regla del equipo: cada sección muestra los registros de todos los asesores, sin filtrar por quién
+        los registró (cada quien solo entra a las secciones que tiene permitidas en su usuario).
+        """
+        return None
 
     @api.model
     def _mine_domain(self, block, scope="mine"):
@@ -194,6 +188,36 @@ class InsuranceTeamPortal(models.AbstractModel):
         if not phone:
             return False
         return "https://wa.me/%s?text=%s" % (phone, quote(text or ""))
+
+    @api.model
+    def insurer_contacts(self):
+        """Aseguradoras con números de contacto para el botón «Llamar a la aseguradora»."""
+        companies = self.env["insurance.company"].sudo().search([
+            "|", "|", ("contact_whatsapp", "!=", False), ("contact_gmm_phone", "!=", False),
+            ("contact_agent_phone", "!=", False)])
+        out = []
+        for comp in companies:
+            items = []
+            if comp.contact_whatsapp:
+                items.append(("whatsapp", _("Trámites WhatsApp"), comp.contact_whatsapp,
+                              self.wa_link(comp.contact_whatsapp, "")))
+            if comp.contact_gmm_phone:
+                items.append(("gmm", _("Gastos Médicos"), comp.contact_gmm_phone,
+                              "tel:%s" % re.sub(r"[^\d+]", "", comp.contact_gmm_phone)))
+            if comp.contact_agent_phone:
+                items.append(("agent", _("Agentel"), comp.contact_agent_phone,
+                              "tel:%s" % re.sub(r"[^\d+]", "", comp.contact_agent_phone)))
+            out.append({"name": comp.name, "items": items})
+        return out
+
+    @api.model
+    def set_insurer_folio(self, block, record_id, folio):
+        record = self._record(block, record_id)
+        folio = " ".join((folio or "").split())[:60] or False
+        record.write({"insurer_folio": folio})
+        record.message_post(body=_("Folio de la aseguradora: %s") % (folio or _("(borrado)")),
+                            author_id=self._author().id, subtype_xmlid="mail.mt_note")
+        return record
 
     @api.model
     def _author(self):
@@ -696,6 +720,8 @@ class InsuranceTeamPortal(models.AbstractModel):
             "description": post.get("description") or False,
             "title": " ".join((post.get("title") or "").split())[:160] or False,
         }
+        if "insurer_folio" in post:
+            vals["insurer_folio"] = " ".join((post.get("insurer_folio") or "").split())[:60] or False
         if claim_type and claim_type.claim_kind:
             vals["claim_kind"] = claim_type.claim_kind
         return vals
@@ -1190,6 +1216,22 @@ class InsuranceTeamPortal(models.AbstractModel):
             "policy_id": policy.id if policy else False,
             "description": post.get("next_note") or False,
         })
+        # invitados (como el calendario de Odoo): personas del equipo y, si se pide, el cliente
+        members = self.team_members()
+        guest_ids = {self._int(x) for x in request_list(post, "next_guest_ids")}
+        guests = members.filtered(lambda u: u.id in guest_ids) - task.user_id
+        minutes = self._int(post.get("next_duration")) or 60
+        task.write({"attendee_user_ids": [(6, 0, guests.ids)], "invite_client": bool(post.get("next_invite_client")),
+                    "duration_minutes": max(15, min(minutes, 600))})
+        if guests or task.invite_client or start:
+            task._sync_calendar_event()
+        if guests:
+            task.message_subscribe(partner_ids=guests.mapped("partner_id").ids)
+            task.message_post(body=_("%(who)s te invitó a «%(name)s» el %(day)s%(hour)s.") % {
+                "who": self._user().name, "name": task.name, "day": day.strftime("%d/%m/%Y"),
+                "hour": (" a las %s" % post["next_time"]) if post.get("next_time") else ""},
+                author_id=self._author().id, partner_ids=guests.mapped("partner_id").ids,
+                message_type="comment", subtype_xmlid="mail.mt_comment")
         if task.user_id != self._user():
             task.message_subscribe(partner_ids=task.user_id.partner_id.ids)
             task.message_post(body=_("%(who)s te asignó esta actividad para el %(day)s.") % {

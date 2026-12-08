@@ -164,6 +164,9 @@ class InsuranceProcedure(models.Model):
 class InsuranceClaim(models.Model):
     _name = "insurance.claim"
     _inherit = ["insurance.claim", "insurance.board.order.mixin"]
+
+    insurer_folio = fields.Char(string="Folio de la aseguradora", tracking=True, copy=False,
+                                help="Número de reporte o folio que da la aseguradora para este siniestro.")
     _order = "sequence, occurrence_date desc, id desc"
     _rec_names_search = ["name", "title", "policy_id.name", "partner_id.name"]
 

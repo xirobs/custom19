@@ -39,6 +39,11 @@
                             <field name="website"/>
                             <field name="active"/>
                         </group>
+                        <group string="Botón «Llamar a la aseguradora» (portal del equipo)">
+                            <field name="contact_whatsapp" widget="phone" placeholder="WhatsApp"/>
+                            <field name="contact_gmm_phone" widget="phone" placeholder="Gastos Médicos"/>
+                            <field name="contact_agent_phone" widget="phone" placeholder="Atención a agentes"/>
+                        </group>
                     </group>
                     <field name="note" placeholder="Notas internas..."/>
                 </sheet>

@@ -101,6 +101,7 @@ class InsuranceTeamPortal(http.Controller):
             "sees_all": svc.can_see_team(),
             "scope_label": svc.scope_label(),
             "scope": self._scope(svc),
+            "insurer_contacts": svc.insurer_contacts(),
             "scope_q": "ver=mio" if svc.can_see_team() and self._scope(svc) == "mine" else "",
             "error": request.params.get("error"),
             "ok": request.params.get("ok"),
@@ -139,6 +140,7 @@ class InsuranceTeamPortal(http.Controller):
         """Parámetros del formulario, conservando todas las etiquetas marcadas (casillas con el mismo nombre)."""
         post = dict(request.params)
         post["tag_ids"] = request.httprequest.form.getlist("tag_ids")
+        post["next_guest_ids"] = request.httprequest.form.getlist("next_guest_ids")
         return post
 
     def _log_values(self):
@@ -154,10 +156,7 @@ class InsuranceTeamPortal(http.Controller):
         }
 
     def _scope(self, svc=None):
-        """Por defecto se ve lo de todo el equipo (o la empresa) si la persona tiene permiso; «Lo mío» con ?ver=mio."""
-        svc = svc or self._svc()
-        if not svc.can_see_team() or request.params.get("ver") == "mio":
-            return "mine"
+        """Siempre se ve la información de todo el equipo (ya no hay filtro «Lo mío»)."""
         return "all"
 
     # ------------------------------------------------------------------ inicio
@@ -169,6 +168,18 @@ class InsuranceTeamPortal(http.Controller):
         # La portada muestra lo del equipo (o de la empresa) por defecto; «Lo mío» con ?ver=mio
         return self._render("insurance_management.team_home", "home", dash=svc.home(self._scope(svc)),
                             **self._log_values())
+
+    @http.route(["/equipo/<string:slug>/<int:record_id>/folio"], type="http", auth="user", website=True, methods=["POST"])
+    def team_set_folio(self, slug, record_id, folio=None, **post):
+        block = {"tramites": "procedure", "siniestros": "claim"}.get(slug)
+        if not block:
+            raise request.not_found()
+        url = "/equipo/%s/%s" % (slug, record_id)
+        try:
+            self._svc().set_insurer_folio(block, record_id, folio)
+        except ERRORS as e:
+            return self._back(url, error=_msg(e))
+        return self._back(url, ok=_("Folio guardado."))
 
     # ------------------------------------------------------------------ búsqueda y ficha completa
     def _sel(self, model, field):
@@ -324,6 +335,8 @@ class InsuranceTeamPortal(http.Controller):
             ok = _("Actividad hecha.")
         if nxt:
             ok += " " + _("Siguiente actividad agendada para %s.") % (nxt.user_id.name if nxt.user_id != request.env.user else _("ti"))
+            if nxt.attendee_user_ids:
+                ok += " " + _("Invitados: %s.") % ", ".join(nxt.attendee_user_ids.mapped("name"))
         return self._back(back, ok=ok)
 
     @http.route(["/equipo/tarea/<int:task_id>/hecha"], type="http", auth="user", website=True, methods=["POST"])
@@ -835,7 +848,7 @@ class InsuranceTeamPortal(http.Controller):
         svc = self._svc()
         try:
             policy = svc.followup_policy(block, policy_id)
-            svc.log_progress(dict(request.params), policy=policy,
+            svc.log_progress(self._post_with_tags(), policy=policy,
                              followup_field="renewal_followup" if block == "renewal" else "anniversary_followup")
         except ERRORS as e:
             return self._back(url, error=_msg(e))

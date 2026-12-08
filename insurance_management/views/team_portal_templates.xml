@@ -70,10 +70,7 @@
                 <p t-if="hint" class="o_it_hint" t-out="hint"/>
             </div>
             <div class="o_it_title_actions">
-                <div t-if="sees_all and scope_url" class="o_it_scope" role="group" aria-label="Qué ver">
-                    <a t-att-href="scope_url + ('&amp;' if '?' in scope_url else '?') + 'ver=mio'" t-attf-class="#{'active' if scope == 'mine' else ''}"><i class="fa fa-user"/> Lo mío</a>
-                    <a t-att-href="scope_url" t-attf-class="#{'active' if scope == 'all' else ''}"><i class="fa fa-users"/> <t t-out="scope_label or 'Todo el equipo'"/></a>
-                </div>
+                <t t-call="insurance_management.team_insurer_call"/>
                 <a t-if="new_url" t-att-href="new_url" class="btn o_it_btn"><i class="fa fa-plus"/> <t t-out="new_label"/></a>
             </div>
         </div>
@@ -439,7 +436,25 @@
                     </div>
                     <div class="o_it_field"><label t-att-for="'nd_%s' % fid">Fecha</label><input t-att-id="'nd_%s' % fid" type="date" name="next_date" class="form-control"/></div>
                     <div class="o_it_field"><label t-att-for="'nh_%s' % fid">Hora</label><input t-att-id="'nh_%s' % fid" type="time" name="next_time" class="form-control"/></div>
+                    <div class="o_it_field"><label t-att-for="'ndu_%s' % fid">Duración</label>
+                        <select t-att-id="'ndu_%s' % fid" name="next_duration" class="form-select">
+                            <option value="15">15 min</option><option value="30">30 min</option>
+                            <option value="60" selected="selected">1 hora</option><option value="90">1 h 30 min</option>
+                            <option value="120">2 horas</option><option value="240">Medio día</option>
+                        </select>
+                    </div>
                     <div class="o_it_field o_it_wide"><label t-att-for="'nn_%s' % fid">¿Qué hay que hacer?</label><input t-att-id="'nn_%s' % fid" name="next_name" class="form-control" placeholder="Ej. Llamar para confirmar la cita"/></div>
+                    <div class="o_it_field o_it_wide">
+                        <span class="o_it_lbl"><i class="fa fa-user-plus"/> Invitar a participar</span>
+                        <div class="o_it_guests">
+                            <label t-foreach="members" t-as="m" class="o_it_guest">
+                                <input type="checkbox" name="next_guest_ids" t-att-value="m.id"/>
+                                <span><i class="fa fa-check" aria-hidden="true"/> <t t-out="'Yo' if m == user else m.name"/></span>
+                            </label>
+                        </div>
+                        <label class="o_it_check mt-1"><input type="checkbox" name="next_invite_client" value="1"/> Enviar invitación al cliente por correo</label>
+                        <small class="text-muted d-block">Los invitados reciben la invitación del calendario (como en el Calendario de Odoo) y la ven en su agenda.</small>
+                    </div>
                 </div>
             </details>
             <button type="submit" class="btn o_it_btn w-100 mt-2"><i class="fa fa-check"/> Guardar</button>
@@ -510,10 +525,6 @@
                     <h1>¿Qué hacemos hoy?</h1>
                     <p t-if="sees_all and scope == 'all'">Pendientes de <b t-out="'todo el equipo' if scope_label == 'Todo el equipo' else scope_label"/> por área. Toca una tarjeta para entrar.</p>
                     <p t-else="">Tus pendientes por área. Toca una tarjeta para entrar.</p>
-                </div>
-                <div t-if="sees_all" class="o_it_scope" role="group" aria-label="Qué ver">
-                    <a href="/equipo?ver=mio" t-attf-class="#{'active' if scope == 'mine' else ''}"><i class="fa fa-user"/> Lo mío</a>
-                    <a href="/equipo" t-attf-class="#{'active' if scope == 'all' else ''}"><i class="fa fa-users"/> <t t-out="scope_label or 'Todo el equipo'"/></a>
                 </div>
             </div>
             <section class="o_it_tiles">
@@ -825,7 +836,7 @@
                 <p class="o_it_hint mb-2">
                     <b t-out="len(rows)"/> clientes con este filtro
                     <t t-if="canal != 'whatsapp'"> · <b t-out="len(with_mail)"/> con correo válido<t t-if="len(rows) - len(with_mail)"> · <span class="o_it_warn_t"><t t-out="len(rows) - len(with_mail)"/> sin correo</span></t></t>
-                    · <t t-out="'Toda la cartera del equipo' if scope == 'all' and sees_all else 'Solo tu cartera'"/>
+                    · Toda la cartera del equipo
                 </p>
             </section>
 
@@ -1356,6 +1367,36 @@
         </html>
     </template>
 
+    <!-- Cuadrito «Folio» editable ahí mismo -->
+    <template id="team_folio_box" name="Equipo: folio editable">
+        <div class="o_it_folio_box">
+            <small>Folio aseguradora</small>
+            <form t-att-action="folio_url" method="post" class="o_it_folio_form">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input name="folio" t-att-value="folio_rec.insurer_folio or ''" maxlength="60" placeholder="Escribe el folio" aria-label="Folio de la aseguradora"/>
+                <button type="submit" class="o_it_folio_save" title="Guardar folio" aria-label="Guardar folio"><i class="fa fa-check"/></button>
+            </form>
+            <small class="o_it_folio_int">Interno: <t t-out="folio_rec.name"/></small>
+        </div>
+    </template>
+
+    <!-- Botón «Llamar a la aseguradora» (WhatsApp, Gastos Médicos, agentes) -->
+    <template id="team_insurer_call" name="Equipo: llamar a la aseguradora">
+        <details t-if="insurer_contacts" class="o_it_call">
+            <summary class="btn o_it_btn_call"><i class="fa fa-phone"/> Llamar a la aseguradora</summary>
+            <div class="o_it_call_menu">
+                <t t-foreach="insurer_contacts" t-as="ic">
+                    <p t-if="len(insurer_contacts) &gt; 1" class="o_it_call_co" t-out="ic['name']"/>
+                    <a t-foreach="ic['items']" t-as="it" t-att-href="it[3]" t-att-target="'_blank' if it[0] == 'whatsapp' else None" rel="noopener"
+                       t-attf-class="o_it_call_item o_it_call_#{it[0]}">
+                        <i t-attf-class="fa #{'fa-whatsapp' if it[0] == 'whatsapp' else ('fa-heartbeat' if it[0] == 'gmm' else 'fa-user-circle')}"/>
+                        <span><b t-out="it[1]"/><small t-out="it[2]"/></span>
+                    </a>
+                </t>
+            </div>
+        </details>
+    </template>
+
     <template id="team_procedure_card" name="Equipo: ficha de trámite">
         <article t-attf-class="o_it_card #{'o_it_late' if t.is_late else ''} #{'o_it_card_rehab' if t.is_rehab else ''}" draggable="true" t-att-data-id="t.id">
             <a t-att-href="'/equipo/tramites/%s' % t.id" class="o_it_card_link">
@@ -1386,7 +1427,10 @@
                     <h2 class="o_it_board_title"><i class="fa fa-refresh"/> Rehabilitaciones</h2>
                     <p class="o_it_hint mb-0">Las mismas fichas se ven y se manejan en <b>Trámites</b> y en <b>Cobranza</b>; todo el equipo puede darles seguimiento.</p>
                 </div>
-                <a href="/equipo/tramites/nuevo?rehab=1" class="btn o_it_btn o_it_btn_rehab"><i class="fa fa-plus"/> Nueva rehabilitación</a>
+                <div class="o_it_actions">
+                    <t t-call="insurance_management.team_insurer_call"/>
+                    <a href="/equipo/tramites/nuevo?rehab=1" class="btn o_it_btn o_it_btn_rehab"><i class="fa fa-plus"/> Nueva rehabilitación</a>
+                </div>
             </div>
             <div class="o_it_board o_it_board_rehab" data-block="procedure">
                 <section t-foreach="rehab_columns" t-as="col" class="o_it_col" t-att-data-column="col[0]">
@@ -1568,12 +1612,15 @@
             <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="proc.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <section class="o_it_panel">
                 <div class="o_it_facts">
+                    <t t-call="insurance_management.team_folio_box">
+                        <t t-set="folio_rec" t-value="proc"/>
+                        <t t-set="folio_url" t-value="'/equipo/tramites/%s/folio' % proc.id"/>
+                    </t>
                     <div><small>Póliza</small><b t-out="proc.policy_number or 'Sin póliza'"/></div>
                     <div><small>Contratante</small><b t-out="proc.partner_id.name or '—'"/></div>
                     <div><small>Asegurado</small><b t-out="proc.insured_name or '—'"/></div>
                     <div><small>Fecha de inicio</small><b t-out="proc.date_start and proc.date_start.strftime('%d/%m/%Y') or '—'"/></div>
                     <div><small>Fecha límite</small><b t-out="proc.date_deadline and proc.date_deadline.strftime('%d/%m/%Y') or '—'"/></div>
-                    <div><small>Folio aseguradora</small><b t-out="proc.insurer_folio or '—'"/></div>
                     <div><small>Asignado a</small><b t-out="proc.user_id.name"/></div>
                     <div><small>Teléfono</small><b t-out="proc.partner_id and proc.partner_id._insurance_phone() or '—'"/></div>
                 </div>
@@ -1667,6 +1714,10 @@
                 <input type="hidden" name="modo" t-att-value="mode or ''"/>
                 <div class="o_it_grid">
                     <div class="o_it_field o_it_wide">
+                        <label for="cl_folio">Folio de la aseguradora</label>
+                        <input id="cl_folio" name="insurer_folio" class="form-control" maxlength="60" t-att-value="c and c.insurer_folio or ''" placeholder="Número de reporte que da la aseguradora"/>
+                    </div>
+                    <div class="o_it_field o_it_wide">
                         <label for="cl_title">Título</label>
                         <input id="cl_title" name="title" class="form-control" maxlength="160" t-att-value="c and c.title or ''"
                                t-att-placeholder="'De qué trata, ej. «Cirugía de rodilla programada en Hospital Ángeles». Vacío = tipo · afectado · diagnóstico' if pd else 'De qué trata, ej. «Fractura en clase de futbol». Vacío = tipo · afectado · diagnóstico'"/>
@@ -1716,6 +1767,10 @@
             <t t-call="insurance_management.team_contact"><t t-set="partner" t-value="claim.partner_id"/><t t-set="label" t-value="'Contratante'"/></t>
             <section class="o_it_panel">
                 <div class="o_it_facts">
+                    <t t-call="insurance_management.team_folio_box">
+                        <t t-set="folio_rec" t-value="claim"/>
+                        <t t-set="folio_url" t-value="'/equipo/siniestros/%s/folio' % claim.id"/>
+                    </t>
                     <div><small>Póliza</small><b t-out="claim.policy_id.name"/></div>
                     <div><small>Fecha del evento</small><b t-out="claim.occurrence_date.strftime('%d/%m/%Y')"/></div>
                     <div><small>Hospital / médico</small><b t-out="claim.provider_name or '—'"/></div>
@@ -2574,6 +2629,7 @@
             </div>
             <section class="o_it_panel">
                 <div class="o_it_facts">
+                    <div t-if="task.attendee_user_ids or task.invite_client"><small>Invitados</small><b><t t-out="', '.join(task.attendee_user_ids.mapped('name'))"/><t t-if="task.invite_client"><t t-if="task.attendee_user_ids">, </t>cliente (<t t-out="task.partner_id.email or 'sin correo'"/>)</t></b></div>
                     <div t-if="task.lead_id"><small>Prospecto</small><b t-out="task.lead_id.contact_name or task.lead_id.name"/></div>
                     <div t-if="task.partner_id"><small>Cliente</small><b t-out="task.partner_id.name"/></div>
                     <div t-if="task.policy_id"><small>Póliza</small><b t-out="task.policy_id.name"/></div>

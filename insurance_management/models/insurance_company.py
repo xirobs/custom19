@@ -23,6 +23,10 @@ class InsuranceCompany(models.Model):
     )
     active = fields.Boolean(default=True)
     note = fields.Text(string="Notas")
+    contact_whatsapp = fields.Char(string="Trámites WhatsApp",
+                                   help="Se muestra en el botón «Llamar a la aseguradora» del portal del equipo.")
+    contact_gmm_phone = fields.Char(string="Teléfono Gastos Médicos")
+    contact_agent_phone = fields.Char(string="Agentel (atención a agentes)")
     policy_ids = fields.One2many("insurance.policy", "insurance_company_id", string="Pólizas")
     policy_count = fields.Integer(compute="_compute_policy_count")
 

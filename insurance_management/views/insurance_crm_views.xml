@@ -295,6 +295,11 @@
                             <field name="calendar_event_id" readonly="1"/>
                         </group>
                     </group>
+                    <group string="Participantes">
+                        <field name="attendee_user_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
+                        <field name="invite_client"/>
+                        <field name="duration_minutes"/>
+                    </group>
                     <field name="description" placeholder="Descripción de la tarea..."/>
                     <group string="Resultado" invisible="state == 'todo'">
                         <field name="date_done"/>

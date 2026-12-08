@@ -46,6 +46,9 @@
             <field name="name">Seguros Monterrey New York Life</field>
             <field name="code">SMNYL</field>
             <field name="country_id" ref="base.mx"/>
+            <field name="contact_whatsapp">55 3722 0991</field>
+            <field name="contact_gmm_phone">800 906 2100</field>
+            <field name="contact_agent_phone">800 505 4000</field>
         </record>
         <record id="company_inbursa" model="insurance.company">
             <field name="name">Seguros Inbursa</field>

@@ -809,3 +809,48 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
         .o_it_res .o_it_fy_state { display: none; }
     }
 }
+
+/* ===================== Folio editable y «Llamar a la aseguradora» ===================== */
+.o_ins_team {
+    .o_it_folio_box { border: 2px solid #c9bdf5 !important; background: #fff !important;
+        small { display: block; } }
+    .o_it_folio_form { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.15rem;
+        input { flex: 1; min-width: 0; border: 0; border-bottom: 1.5px dashed #b9aef0; background: transparent; font-weight: 800;
+            color: $it-ink; padding: 0.1rem 0; font-size: 1rem;
+            &:focus { outline: none; border-bottom-style: solid; border-bottom-color: #5b47cc; } }
+        &:focus-within + .o_it_folio_int { display: none; } }
+    .o_it_folio_save { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: $it-grad; color: #fff; cursor: pointer; }
+    .o_it_folio_int { color: $it-muted; font-size: 0.72rem; margin-top: 0.2rem; text-transform: none !important; letter-spacing: 0 !important; }
+    .o_it_call { position: relative; display: inline-block;
+        > summary { list-style: none; cursor: pointer; &::-webkit-details-marker { display: none; } } }
+    .o_it_btn_call { display: inline-flex; align-items: center; gap: 0.4rem; background: #fff; color: #128a4f; border: 2px solid #34c27a;
+        border-radius: 12px; font-weight: 800; min-height: 42px;
+        &:hover { background: #effaf5; color: #128a4f; } }
+    .o_it_call[open] .o_it_btn_call { background: #effaf5; }
+    .o_it_call_menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 260px; background: #fff;
+        border: 1px solid $it-line; border-radius: 14px; box-shadow: 0 14px 36px rgba(30, 20, 90, 0.2); padding: 0.4rem; }
+    .o_it_call_co { margin: 0.3rem 0.5rem 0.1rem; font-size: 0.72rem; font-weight: 800; color: $it-muted; text-transform: uppercase; }
+    .o_it_call_item { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: 10px; text-decoration: none; color: $it-ink;
+        min-height: 52px;
+        &:hover { background: $it-bg; }
+        > i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 1.1rem; color: #fff; background: #5b47cc; }
+        b { display: block; } small { display: block; color: $it-muted; } }
+    .o_it_call_whatsapp > i { background: #1b9e57; }
+    .o_it_call_gmm > i { background: #d6336c; }
+    @media (max-width: 575px) {
+        .o_it_call_menu { position: fixed; left: 12px; right: 12px; top: auto; bottom: 84px; min-width: 0; }
+    }
+}
+
+/* Invitados de una actividad */
+.o_ins_team {
+    .o_it_lbl { display: block; font-weight: 700; font-size: 0.85rem; color: $it-deep; margin-bottom: 0.35rem; }
+    .o_it_guests { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .o_it_guest { margin: 0; cursor: pointer;
+        input { position: absolute; opacity: 0; pointer-events: none; }
+        span { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 38px; padding: 0 0.85rem; border-radius: 999px;
+            border: 1.5px solid $it-line; background: #fff; color: $it-ink; font-weight: 600; font-size: 0.88rem;
+            .fa-check { display: none; } }
+        input:checked + span { background: #ede8ff; border-color: #7a5cf0; color: #3b2f96; .fa-check { display: inline-block; } }
+        input:focus-visible + span { outline: 2px solid #7a5cf0; outline-offset: 2px; } }
+}

@@ -618,6 +618,14 @@ function init() {
     }
     setupNavigation(root);
     setupMessages(root);
+    // el menú «Llamar a la aseguradora» se cierra al tocar fuera
+    document.addEventListener("click", (ev) => {
+        root.querySelectorAll("details.o_it_call[open]").forEach((d) => {
+            if (!d.contains(ev.target)) {
+                d.removeAttribute("open");
+            }
+        });
+    });
     root.querySelectorAll(".o_it_board[data-block]").forEach(setupBoard);
     root.querySelectorAll(".o_it_policy_search").forEach(setupPolicySearch);
     root.querySelectorAll(".o_it_combo").forEach(setupCombo);

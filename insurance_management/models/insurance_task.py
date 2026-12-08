@@ -44,6 +44,11 @@ class InsuranceTask(models.Model):
     claim_id = fields.Many2one("insurance.claim", string="Siniestro")
     lead_id = fields.Many2one("crm.lead", string="Oportunidad")
     calendar_event_id = fields.Many2one("calendar.event", string="Cita en calendario", copy=False)
+    attendee_user_ids = fields.Many2many(
+        "res.users", "insurance_task_attendee_rel", "task_id", "user_id", string="Invitados",
+        help="Personas del equipo que participan en la actividad: reciben la invitación del calendario.")
+    invite_client = fields.Boolean(string="Invitar al cliente", help="Envía la invitación del calendario al correo del cliente.")
+    duration_minutes = fields.Integer(string="Duración (min)", default=60)
     state = fields.Selection(
         [("todo", "Pendiente"), ("done", "Realizada"), ("cancelled", "Cancelada")],
         string="Estado",
@@ -109,18 +114,43 @@ class InsuranceTask(models.Model):
     def action_send_message(self):
         return self.env["insurance.message.wizard"].action_open(self)
 
+    def _calendar_partners(self):
+        self.ensure_one()
+        partners = self.user_id.partner_id | self.attendee_user_ids.mapped("partner_id")
+        if self.invite_client and self.partner_id.email:
+            partners |= self.partner_id
+        return partners
+
+    def _sync_calendar_event(self):
+        """Cita en el Calendario de Odoo con el responsable y los invitados (como el calendario original):
+        cada invitado recibe la invitación por correo y la ve en su calendario."""
+        for task in self:
+            if not (task.date_start or task.date_deadline):
+                continue
+            partners = task._calendar_partners()
+            vals = {
+                "name": task.name,
+                "user_id": task.user_id.id,
+                "partner_ids": [(6, 0, partners.ids)],
+                "description": task.description or "",
+            }
+            if task.date_start:
+                minutes = task.duration_minutes or 60
+                vals.update({"allday": False, "start": task.date_start,
+                             "stop": task.date_start + relativedelta(minutes=minutes), "duration": minutes / 60.0})
+            else:
+                vals.update({"allday": True, "start_date": task.date_deadline, "stop_date": task.date_deadline,
+                             "start": fields.Datetime.to_datetime(task.date_deadline) + relativedelta(hours=8),
+                             "stop": fields.Datetime.to_datetime(task.date_deadline) + relativedelta(hours=18)})
+            if task.calendar_event_id:
+                task.calendar_event_id.sudo().write(vals)
+            else:
+                task.calendar_event_id = self.env["calendar.event"].sudo().with_user(task.user_id).create(vals)
+
     def action_schedule_meeting(self):
         self.ensure_one()
         if not self.calendar_event_id:
-            start = self.date_start or fields.Datetime.to_datetime(self.date_deadline) + relativedelta(hours=10)
-            self.calendar_event_id = self.env["calendar.event"].create({
-                "name": self.name,
-                "start": start,
-                "stop": start + relativedelta(hours=1),
-                "user_id": self.user_id.id,
-                "partner_ids": [(6, 0, (self.partner_id | self.user_id.partner_id).ids)],
-                "description": self.description or "",
-            })
+            self._sync_calendar_event()
         return {
             "type": "ir.actions.act_window",
             "name": _("Cita"),
@@ -128,6 +158,13 @@ class InsuranceTask(models.Model):
             "res_id": self.calendar_event_id.id,
             "view_mode": "form",
         }
+
+    def write(self, vals):
+        res = super().write(vals)
+        keys = {"attendee_user_ids", "invite_client", "duration_minutes", "date_start", "date_deadline", "name", "user_id"}
+        if keys & set(vals) and not self.env.context.get("insurance_no_cal_sync"):
+            self.filtered("calendar_event_id").with_context(insurance_no_cal_sync=True)._sync_calendar_event()
+        return res
 
     @api.model_create_multi
     def create(self, vals_list):

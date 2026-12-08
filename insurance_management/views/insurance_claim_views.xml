@@ -98,6 +98,7 @@
                             <field name="insurance_company_id"/>
                         </group>
                         <group>
+                            <field name="insurer_folio"/>
                             <field name="occurrence_date"/>
                             <field name="report_date"/>
                             <field name="provider_name"/>
