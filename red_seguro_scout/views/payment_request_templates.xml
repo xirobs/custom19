@@ -178,7 +178,8 @@
         </t>
     </template>
     <!-- Página de pago de Odoo (/payment/pay y su confirmación) con logo y pie de Red Seguro Scout -->
-    <template id="rss_payment_page_brand" inherit_id="portal.frontend_layout" name="Red Seguro Scout: página de pago" priority="90">
+    <!-- priority 1: se aplica antes que la app Sitio web reemplace encabezado y pie (si no, sus xpath fallan) -->
+    <template id="rss_payment_page_brand" inherit_id="portal.frontend_layout" name="Red Seguro Scout: página de pago" priority="1">
         <xpath expr="//div[@id='wrapwrap']" position="before">
             <t t-set="rss_pay_brand" t-value="request and request.env['rss.pay.brand'].sudo()._is_rss_payment_page()"/>
         </xpath>
