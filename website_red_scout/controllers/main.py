@@ -4,6 +4,8 @@ import re
 from odoo import http
 from odoo.http import request
 
+from ..models.red_scout_settings import platform_urls
+
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 PARTICIPATION = ('independent', 'associated', 'organization', 'other')
 
@@ -14,7 +16,7 @@ class RedScoutWebsite(http.Controller):
                 sitemap=True)
     def red_home(self, enviado=None, error=None, **kw):
         values = request.env['red.scout.directory']._public_directory()
-        values.update(sent=bool(enviado), error=error)
+        values.update(sent=bool(enviado), error=error, **platform_urls(request.env))
         return request.render('website_red_scout.page_red', values)
 
     @http.route(['/red/contacto'], type='http', auth='public', website=True, methods=['POST'], sitemap=False)

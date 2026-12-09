@@ -47,9 +47,11 @@
     .rsi-nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14.5px; }
     .rsi-nav a { color: rgba(255,255,255,.85); }
     .rsi-nav a:hover { color: var(--rsi-gold); }
-    .rsi-nav .rsi-nav__seguro { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rsi-gold);
-        color: var(--rsi-gold); padding: 8px 14px; border-radius: 999px; font-weight: 600; }
-    .rsi-nav .rsi-nav__seguro .rsi-ic { width: 16px; height: 16px; }
+    .rsi-nav .rsi-nav__app { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rsi-gold);
+        color: var(--rsi-gold); padding: 8px 14px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .rsi-nav .rsi-nav__app--bita { border-color: rgba(255,255,255,.45); color: #fff; }
+    .rsi-nav .rsi-nav__app + .rsi-nav__app { margin-left: -12px; }
+    .rsi-nav .rsi-nav__app .rsi-ic { width: 16px; height: 16px; }
     .rsi-burger { display: none; margin-left: auto; width: 44px; height: 44px; border-radius: 10px;
         border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; align-items: center; justify-content: center; }
 
@@ -155,6 +157,8 @@
     .rsi-project .rsi-link { margin-top: auto; padding-top: 14px; }
     .rsi-num { position: absolute; top: 24px; right: 22px; font-size: 12px; font-weight: 700; color: #A9A39A; letter-spacing: .08em; }
     .rsi-project--featured { border: 2px solid var(--rsi-wine); background: #FFFBF9; }
+    .rsi-project--bita { border-color: var(--rsi-navy); background: #F6F8FB; }
+    .rsi-project--bita .rsi-link { color: var(--rsi-navy); }
 
     // ---------- Cómo participamos
     .rsi-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
@@ -248,22 +252,27 @@
 
     // ---------- Tableta
     @media (max-width: 1080px) {
-        .rsi-grid--4 { grid-template-columns: repeat(2, 1fr); }
+        .rsi-grid--4, .rsi-grid--projects { grid-template-columns: repeat(2, 1fr); }
         .rsi-nav { gap: 16px; font-size: 14px; }
         .rsi-footer__in { grid-template-columns: 1fr 1fr; }
     }
-    @media (max-width: 960px) {
+    @media (max-width: 1140px) {
         .rsi-burger { display: inline-flex; }
         .rsi-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--rsi-navy);
             flex-direction: column; align-items: stretch; gap: 0; padding: 8px 20px 20px; border-top: 1px solid rgba(255,255,255,.08); }
         .rsi-nav a { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 16px; }
-        .rsi-nav .rsi-nav__seguro { margin-top: 14px; justify-content: center; border-bottom: 1px solid var(--rsi-gold); }
+        .rsi-nav .rsi-nav__app { margin-top: 12px; justify-content: center; border-bottom: 1px solid var(--rsi-gold); }
+        .rsi-nav .rsi-nav__app--bita { border-bottom-color: rgba(255,255,255,.45); }
+        .rsi-nav .rsi-nav__app + .rsi-nav__app { margin-left: 0; }
         .rsi-header.is-open .rsi-nav { display: flex; }
         .rsi-header__in { position: relative; }
+    }
+    @media (max-width: 960px) {
         .rsi-hero__in, .rsi-split, .rsi-join__in, .rsi-values__in { grid-template-columns: 1fr; gap: 36px; }
         .rsi-values__list { justify-content: flex-start; }
         .rsi-grid--3 { grid-template-columns: 1fr; }
         .rsi-hero__card { max-width: 460px; }
+        .rsi-grid--projects { grid-template-columns: repeat(2, 1fr); }
     }
     // ---------- Celular
     @media (max-width: 640px) {
@@ -280,7 +289,7 @@
         .rsi-head { margin-bottom: 32px; }
         .rsi-head--spaced { margin-top: 68px; }
         .rsi-head p, .rsi-lead { font-size: 16.5px; }
-        .rsi-grid--2, .rsi-grid--4, .rsi-grid--mv, .rsi-dir, .rsi-filter { grid-template-columns: 1fr; }
+        .rsi-grid--2, .rsi-grid--4, .rsi-grid--projects, .rsi-grid--mv, .rsi-dir, .rsi-filter { grid-template-columns: 1fr; }
         .rsi-card, .rsi-form { padding: 24px; }
         .rsi-xl { font-size: 26px !important; }
         .rsi-stats b { font-size: 32px; }

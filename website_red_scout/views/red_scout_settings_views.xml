@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_red_scout" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.red.scout</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Red de Grupos Scouts" name="website_red_scout" groups="website_red_scout.group_red_scout_web">
+                    <block title="Enlaces a las plataformas" name="red_scout_links">
+                        <setting string="Red Seguro Scout" help="A dónde lleva «Seguro Scout» en el menú, el proyecto 06 y el pie de página.">
+                            <field name="red_scout_seguro_url" placeholder="https://seguro.redscouts.services/seguro/entrar"/>
+                        </setting>
+                        <setting string="Bitácora Scout" help="A dónde lleva «Bitácora Scout» en el menú, el proyecto 09 y el pie de página.">
+                            <field name="red_scout_bitacora_url" placeholder="https://grupo7.redscouts.services/web/login"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_red_scout_settings" model="ir.actions.act_window">
+        <field name="name">Ajustes</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'website_red_scout', 'bin_size': False}</field>
+    </record>
+    <menuitem id="menu_red_scout_settings" name="Enlaces a las plataformas" parent="menu_red_scout_root"
+              action="action_red_scout_settings" sequence="30"/>
+</odoo>

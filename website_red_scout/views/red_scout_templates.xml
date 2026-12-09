@@ -22,6 +22,7 @@
             <t t-elif="i == 'search'"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></t>
             <t t-elif="i == 'chevron'"><path d="m6 9 6 6 6-6"/></t>
             <t t-elif="i == 'building'"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></t>
+            <t t-elif="i == 'book'"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></t>
             <t t-elif="i == 'flag'"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.8v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a8 8 0 0 0-4 1"/></t>
         </svg>
     </template>
@@ -62,9 +63,10 @@
                             <a href="#red">La Red</a>
                             <a href="#filosofia">Filosofía</a>
                             <a href="#proyectos">Proyectos</a>
-                            <a href="#participar">Cómo participar</a>
+                            <a href="#participar">Participar</a>
                             <a href="#directorio">Directorio</a>
-                            <a href="/seguro/entrar" class="rsi-nav__seguro"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t>Red Seguro Scout</a>
+                            <a t-att-href="bitacora_url" class="rsi-nav__app rsi-nav__app--bita"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'book'"/></t>Bitácora Scout</a>
+                            <a t-att-href="seguro_url" class="rsi-nav__app"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t>Seguro Scout</a>
                         </nav>
                         <button type="button" class="rsi-burger" aria-label="Abrir menú" aria-expanded="false">
                             <t t-call="website_red_scout.icon"><t t-set="i" t-value="'menu'"/></t>
@@ -193,7 +195,7 @@
                             <h2>Proyectos y áreas de colaboración</h2>
                             <p>Cada grupo se suma a los proyectos que le interesan.</p>
                         </div>
-                        <div class="rsi-grid rsi-grid--4">
+                        <div class="rsi-grid rsi-grid--3 rsi-grid--projects">
                             <article class="rsi-project"><span class="rsi-num">01</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'cap'"/></t></span>
                                 <h3>Capacitación Insignia de Madera</h3><p>Dos cursos de formación para personas adultas: Región Bajío y Región Centro Sur.</p></article>
                             <article class="rsi-project"><span class="rsi-num">02</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'tent'"/></t></span>
@@ -206,11 +208,14 @@
                                 <h3>Uniformes y escudos</h3><p>Apoyo y asesoría en la manufactura de uniformes y escudos.</p></article>
                             <article class="rsi-project rsi-project--featured"><span class="rsi-num">06</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t></span>
                                 <h3>Seguro de accidentes</h3><p>Red Seguro Scout: colaboración para la protección en actividades.</p>
-                                <a href="/seguro/entrar" class="rsi-link">Entrar a Red Seguro Scout <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></article>
+                                <a t-att-href="seguro_url" class="rsi-link">Entrar a Red Seguro Scout <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></article>
                             <article class="rsi-project"><span class="rsi-num">07</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'globe'"/></t></span>
                                 <h3>Proyectos de servicio</h3><p>Oportunidades de servicio nacionales e internacionales.</p></article>
                             <article class="rsi-project"><span class="rsi-num">08</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'heart'"/></t></span>
                                 <h3>Compañerismo y comunidad</h3><p>Amistad, apoyo mutuo y trabajo en comunidad.</p></article>
+                            <article class="rsi-project rsi-project--featured rsi-project--bita"><span class="rsi-num">09</span><span class="rsi-icon rsi-icon--navy"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'book'"/></t></span>
+                                <h3>Bitácora Scout</h3><p>Plataforma de gestión para cada grupo: avances de los scouts, actividades y comunicación con las familias.</p>
+                                <a t-att-href="bitacora_url" class="rsi-link">Entrar a Bitácora Scout <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></article>
                         </div>
                     </div>
                 </section>
@@ -370,9 +375,9 @@
                             <a href="#directorio">Directorio público</a><a href="#unete">Únete a la Red</a>
                         </div>
                         <div>
-                            <h4>Red Seguro Scout</h4>
-                            <a href="/seguro/entrar">Entrar al portal del seguro</a>
-                            <a href="/aviso-de-privacidad-seguro">Aviso de privacidad del seguro</a>
+                            <h4>Plataformas</h4>
+                            <a t-att-href="seguro_url">Red Seguro Scout</a>
+                            <a t-att-href="bitacora_url">Bitácora Scout</a>
                             <a href="/red/privacidad">Aviso de privacidad de la Red</a>
                         </div>
                         <div>

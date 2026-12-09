@@ -18,11 +18,18 @@ class TestRedScoutWebsite(HttpCase):
         res = self.url_open('/red')
         self.assertEqual(res.status_code, 200)
         for text in ('Una misma hermandad', 'Capacitación Insignia de Madera', 'Directorio público',
-                     'Tenochtitlán ASMI', 'Quiero conocer la Red', '/seguro/entrar'):
+                     'Tenochtitlán ASMI', 'Quiero conocer la Red', 'Bitácora Scout',
+                     'https://seguro.redscouts.services/seguro/entrar'):
             self.assertIn(text, res.text)
         home = self.url_open('/')
         self.assertIn('Una misma hermandad', home.text)
         self.assertEqual(self.url_open('/red/privacidad').status_code, 200)
+
+    def test_platform_links_configurable(self):
+        self.env['ir.config_parameter'].sudo().set_param('website_red_scout.bitacora_url', 'https://g7.example.com/web/login')
+        text = self.url_open('/red').text
+        self.assertEqual(text.count('https://g7.example.com/web/login'), 3)
+        self.assertNotIn('href="/seguro/entrar"', text)
 
     def test_unpublished_hidden(self):
         self.env.ref('website_red_scout.dir_g02').published = False
