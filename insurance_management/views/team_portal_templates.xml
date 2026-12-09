@@ -245,6 +245,63 @@
                     <div><small>Último pago confirmado</small><b><t t-out="policy.coll_paid_on and policy.coll_paid_on.strftime('%d/%m/%Y') or '—'"/><t t-if="policy.coll_paid_for"> (recibo del <t t-out="policy.coll_paid_for.strftime('%d/%m/%Y')"/>)</t></b></div>
                 </div>
                 <p t-if="policy.coll_note" class="o_it_hint mt-2"><i class="fa fa-sticky-note-o"/> <t t-out="policy.coll_note"/></p>
+                <t t-if="policy.smnyl_receipt_ids">
+                    <h3 class="o_it_h3">En Seguros Monterrey <small class="o_it_hint">actualizado <t t-out="policy.smnyl_synced_at and svc.local(policy.smnyl_synced_at).strftime('%d/%m/%Y %H:%M')"/></small></h3>
+                    <div class="o_it_facts">
+                        <t t-if="policy.smnyl_status">
+                            <div><small>Estatus del recibo</small><b t-out="policy.smnyl_status"/></div>
+                            <div><small>Prima al cobro</small><b t-out="policy.smnyl_receipt_ids[:1].money_text(policy.smnyl_amount) if policy.smnyl_amount else '—'"/></div>
+                            <div t-if="policy.smnyl_status != 'Cobrado'"><small>Fecha límite de pago</small><b t-out="policy.smnyl_limit_date and policy.smnyl_limit_date.strftime('%d/%m/%Y') or '—'"/></div>
+                            <div><small>Última fecha de pago</small><b t-out="policy.smnyl_paid_on and policy.smnyl_paid_on.strftime('%d/%m/%Y') or '—'"/></div>
+                        </t>
+                        <div t-if="policy.smnyl_conduct"><small>Conducto</small><b t-out="policy.smnyl_conduct"/></div>
+                        <t t-if="policy.smnyl_period_from">
+                            <div><small>Anualidad</small><b><t t-out="policy.smnyl_annuity or '—'"/> · <t t-out="policy.smnyl_period_from.strftime('%d/%m/%Y')"/> – <t t-out="policy.smnyl_period_to and policy.smnyl_period_to.strftime('%d/%m/%Y') or ''"/></b></div>
+                            <div><small>Prima básica / adicional</small><b><t t-out="'$ {:,.2f}'.format(policy.smnyl_basic_premium)"/> / <t t-out="'$ {:,.2f}'.format(policy.smnyl_additional_premium)"/></b></div>
+                            <div><small>Pagos ingresados del periodo</small><b t-out="'$ {:,.2f}'.format(policy.smnyl_paid_total)"/></div>
+                        </t>
+                        <div t-if="policy.smnyl_income_date"><small>Último ingreso</small><b><t t-out="policy.smnyl_income_date.strftime('%d/%m/%Y')"/> · <t t-out="'$ {:,.2f}'.format(policy.smnyl_income_amount)"/><t t-if="policy.smnyl_income_udi"> (<t t-out="'{:,.2f}'.format(policy.smnyl_income_udi)"/> UDI)</t></b></div>
+                        <t t-if="policy.smnyl_attempt_no or policy.smnyl_billing_status">
+                            <div><small>Estatus de cobranza</small><b t-out="policy.smnyl_billing_status or '—'"/></div>
+                            <div><small>Último intento</small><b><t t-if="policy.smnyl_attempt_no">N.º <t t-out="policy.smnyl_attempt_no"/></t><t t-else="">—</t><t t-if="policy.smnyl_attempt_date"> · <t t-out="policy.smnyl_attempt_date.strftime('%d/%m/%Y')"/></t></b></div>
+                            <div><small>Estatus último intento</small><b t-out="policy.smnyl_attempt_status or '—'"/></div>
+                        </t>
+                    </div>
+                    <t t-set="smnyl_incomes" t-value="policy.smnyl_receipt_ids.filtered(lambda r: r.source == 'ingresos').sorted(lambda r: str(r.payment_date or ''), reverse=True)"/>
+                    <t t-set="smnyl_rows" t-value="policy.smnyl_receipt_ids.filtered(lambda r: r.source in ('recibos', 'cobranza'))"/>
+                    <div t-if="smnyl_incomes" class="o_it_table_wrap mt-2">
+                        <h4 class="o_it_h4">Detalle de ingresos <small class="o_it_hint"><t t-out="len(smnyl_incomes)"/> pagos · total <t t-out="'$ {:,.2f}'.format(sum(smnyl_incomes.mapped('amount')))"/> · <t t-out="'{:,.2f}'.format(sum(smnyl_incomes.mapped('udi_amount')))"/> UDI</small></h4>
+                        <table class="o_it_table o_it_smnyl_table">
+                            <thead><tr><th>Fecha de ingreso</th><th>Importe</th><th>Moneda</th><th>Tipo de cambio</th><th>Importe UDI</th><th>Tipo de pago</th><th>Centro de pago</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="smnyl_incomes[:36]" t-as="r">
+                                    <td data-label="Fecha de ingreso"><t t-out="r.payment_date.strftime('%d/%m/%Y')"/></td>
+                                    <td data-label="Importe"><t t-out="'{:,.2f}'.format(r.amount)"/></td>
+                                    <td data-label="Moneda"><t t-out="r.currency_text or '—'"/></td>
+                                    <td data-label="Tipo de cambio"><t t-out="'{:,.6f}'.format(r.exchange_rate) if r.exchange_rate else '—'"/></td>
+                                    <td data-label="Importe UDI"><t t-out="'{:,.2f}'.format(r.udi_amount) if r.udi_amount else '—'"/></td>
+                                    <td data-label="Tipo de pago"><t t-out="r.payment_type or '—'"/></td>
+                                    <td data-label="Centro de pago"><t t-out="r.payment_center or '—'"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div t-if="smnyl_rows" class="o_it_table_wrap mt-2">
+                        <table class="o_it_table o_it_smnyl_table">
+                            <thead><tr><th>Recibo</th><th>Vence</th><th>Prima / importe</th><th>Fecha de pago</th><th>Estatus</th><th>Intento</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="smnyl_rows.sorted(lambda r: str(r.due_date or r.attempt_date or ''), reverse=True)[:24]" t-as="r">
+                                    <td data-label="Recibo"><t t-out="r.receipt_number or ('Cobranza' if r.source == 'cobranza' else '—')"/></td>
+                                    <td data-label="Vence"><t t-out="r.due_date and r.due_date.strftime('%d/%m/%Y') or '—'"/></td>
+                                    <td data-label="Prima / importe"><t t-out="r.money_text() if r.amount else ('$ {:,.2f}'.format(r.attempt_amount) if r.attempt_amount else '—')"/></td>
+                                    <td data-label="Fecha de pago"><t t-out="r.payment_date and r.payment_date.strftime('%d/%m/%Y') or (('límite ' + r.limit_date.strftime('%d/%m/%Y')) if r.limit_date else '—')"/></td>
+                                    <td data-label="Estatus"><span t-attf-class="o_it_fy_state o_it_smnyl_st_#{(r.status or r.billing_status or '').lower()}" t-out="r.status or r.billing_status or '—'"/></td>
+                                    <td data-label="Intento"><t t-if="r.attempt_no">N.º <t t-out="r.attempt_no"/><t t-if="r.attempt_date"> · <t t-out="r.attempt_date.strftime('%d/%m')"/></t><t t-if="r.attempt_status"> · <t t-out="r.attempt_status"/></t></t><t t-else="">—</t></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
                 <t t-if="policy.installment_ids">
                     <h3 class="o_it_h3">Recibos</h3>
                     <div class="o_it_list">
@@ -1870,6 +1927,58 @@
     </template>
 
     <!-- ===================== Cobranza ===================== -->
+    <template id="team_coll_smnyl" name="Equipo: recibos y cobranza de Seguros Monterrey">
+        <t t-call="insurance_management.team_layout">
+            <a href="/equipo/cobranza" class="o_it_back"><i class="fa fa-arrow-left"/> Cobranza</a>
+            <t t-call="insurance_management.team_block_title">
+                <t t-set="icon" t-value="'fa-refresh'"/>
+                <t t-set="title" t-value="'Actualizar desde Seguros Monterrey'"/>
+                <t t-set="hint" t-value="'Prima al cobro, fecha límite, fecha de pago y estatus de cada recibo (Gastos Médicos y Vida), y el número y estatus del último intento de cobro.'"/>
+            </t>
+            <section t-if="result" class="o_it_panel o_it_smnyl_result">
+                <h2 class="o_it_h2"><i class="fa fa-check-circle"/> Listo</h2>
+                <div class="o_it_facts">
+                    <div><small>Renglones leídos</small><b t-out="result['counts']['rows']"/></div>
+                    <div><small>Nuevos / actualizados</small><b><t t-out="result['counts']['created']"/> / <t t-out="result['counts']['updated']"/></b></div>
+                    <div><small>Pólizas actualizadas</small><b t-out="result['counts']['policies']"/></div>
+                    <div><small>Pagos reflejados en Cobranza</small><b t-out="result['counts']['paid']"/></div>
+                </div>
+                <p t-if="result['missing']" class="o_it_hint mt-2"><i class="fa fa-exclamation-triangle"/> No están en Vive Seguro (se ligarán solas cuando se importen): <t t-out="', '.join(result['missing'][:60])"/><t t-if="len(result['missing']) &gt; 60"> …</t></p>
+            </section>
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><span class="o_it_step">1</span> Consulta en el portal de agentes</h2>
+                <ul class="o_it_smnyl_list">
+                    <li><b>Consultas › Recibos</b>: Gastos Médicos y Vida, por póliza o con <i>Filtros</i> (ramo y fechas) para traer muchas a la vez.</li>
+                    <li><b>Consulta de Cobranza Referenciada</b>: elige el ramo y <i>Conductos de cobro: Todos</i>.</li>
+                    <li><b>Vida flexible / universal</b> (Imagina Ser, etc.): abre la póliza en la pantalla de <i>Periodos</i> y <i>Detalle Ingresos</i> (fecha de ingreso, importe, moneda, tipo de cambio, importe UDI). Corre el marcador en cada póliza; se van juntando.</li>
+                </ul>
+                <p class="o_it_hint mb-0">Da clic en <b>Aceptar</b> para que se vea la tabla de resultados.</p>
+            </section>
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><span class="o_it_step">2</span> Copia la tabla con el botón de Vive Seguro</h2>
+                <p>Arrastra este botón a tu barra de marcadores (una sola vez):</p>
+                <p><a href="#" t-att-data-bookmarklet="bookmarklet" class="btn o_it_btn o_it_bookmarklet" title="Arrástralo a la barra de marcadores"><i class="fa fa-bookmark"/> Vive Seguro · recibos</a> <span class="o_it_bm_tip o_it_hint" hidden="hidden">Arrástralo a la barra de marcadores; se usa dentro del portal de Seguros Monterrey.</span></p>
+                <p class="o_it_hint">Con la tabla en pantalla, da clic en el marcador. Aparece un recuadro morado que va <b>juntando</b> cada consulta (GMM, Vida, cobranza…). Al terminar pulsa <b>Descargar .csv</b>.</p>
+                <details class="o_it_smnyl_alt">
+                    <summary>¿No puedes usar el marcador?</summary>
+                    <p class="mb-1">Opción A: descarga <a t-att-href="script_url" download="descargar_recibos_smnyl.js">descargar_recibos_smnyl.js</a>, ábrelo, copia todo, abre la consola del navegador (<b>Cmd + Option + J</b>), pega y Enter.</p>
+                    <p class="mb-0">Opción B: sin script, guarda la página del resultado con <b>Cmd + S</b> (página web, .html) y súbela abajo.</p>
+                </details>
+                <p class="o_it_hint small mb-0"><i class="fa fa-lock"/> El botón usa tu sesión abierta en el portal; no pide ni guarda tu contraseña. No se copian tarjeta / CLABE, teléfono ni correo.</p>
+            </section>
+            <section class="o_it_panel">
+                <h2 class="o_it_h2"><span class="o_it_step">3</span> Sube el archivo</h2>
+                <form action="/equipo/cobranza/seguros-monterrey" method="post" enctype="multipart/form-data" class="o_it_smnyl_upload">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="visually-hidden" for="smnyl_files">Archivos</label>
+                    <input id="smnyl_files" type="file" name="files" multiple="multiple" accept=".csv,.html,.htm,.xls,text/csv,text/html" class="form-control" required="required"/>
+                    <button type="submit" class="btn o_it_btn"><i class="fa fa-upload"/> Actualizar recibos</button>
+                </form>
+                <p class="o_it_hint small mt-2 mb-0">Los recibos «Cobrado» con fecha de pago se marcan como pagados en Cobranza (y cuentan en Pólizas de primer año).<t t-if="last_sync"> Última actualización: <t t-out="svc.local(last_sync).strftime('%d/%m/%Y %H:%M')"/>.</t></p>
+            </section>
+        </t>
+    </template>
+
     <template id="team_coll_board" name="Equipo: cobranza por ramo">
         <t t-call="insurance_management.team_layout">
             <t t-set="here" t-value="('/equipo/cobranza/r/%s' % node.id) if node else '/equipo/cobranza'"/>
@@ -1884,6 +1993,7 @@
                     <i class="fa fa-angle-right" aria-hidden="true"/>
                     <a t-att-href="'/equipo/cobranza/r/%s' % tr.id" t-out="tr.name"/>
                 </t>
+                <a href="/equipo/cobranza/seguros-monterrey" class="o_it_crumbs_alt"><i class="fa fa-refresh"/> Actualizar desde Seguros Monterrey</a>
                 <a href="/equipo/cobranza/cuotas" class="o_it_crumbs_alt">Ver por cuotas</a>
             </nav>
             <form t-att-action="here" method="get" class="o_it_search" role="search">
@@ -1957,6 +2067,12 @@
                                 <t t-if="p.coll_phone"><t t-out="p.coll_phone"/></t>
                                 <span t-else="" class="o_vs_missing">Teléfono pendiente de captura</span>
                                 <t t-if="p.partner_id.email"> · <i class="fa fa-envelope-o" aria-hidden="true"/> <t t-out="p.partner_id.email"/></t>
+                            </div>
+                            <div t-if="p.smnyl_synced_at" class="o_vs_card_smnyl">
+                                <span class="o_vs_smnyl_tag">SMNYL</span>
+                                <t t-if="p.smnyl_status"> Recibo <b t-out="p.smnyl_status"/><t t-if="p.smnyl_amount"> · <t t-out="'$ {:,.2f}'.format(p.smnyl_amount) if (p.smnyl_currency or 'PESO').upper() in ('PESO', 'PESOS', 'MXN') else '{:,.2f} {}'.format(p.smnyl_amount, p.smnyl_currency)"/></t><t t-if="p.smnyl_limit_date and p.smnyl_status != 'Cobrado'"> · límite <t t-out="p.smnyl_limit_date.strftime('%d/%m/%Y')"/></t><t t-if="p.smnyl_paid_on"> · pagó <t t-out="p.smnyl_paid_on.strftime('%d/%m/%Y')"/></t></t>
+                                <t t-if="p.smnyl_income_date and not p.smnyl_status"> Último ingreso <b t-out="p.smnyl_income_date.strftime('%d/%m/%Y')"/> · <t t-out="'$ {:,.2f}'.format(p.smnyl_income_amount)"/><t t-if="p.smnyl_income_udi"> (<t t-out="'{:,.2f}'.format(p.smnyl_income_udi)"/> UDI)</t></t>
+                                <t t-if="p.smnyl_attempt_no or p.smnyl_billing_status"><t t-if="p.smnyl_status or p.smnyl_income_date"> · </t><t t-else=""> </t>Intento <b t-out="p.smnyl_attempt_no or '—'"/><t t-if="p.smnyl_attempt_date"> (<t t-out="p.smnyl_attempt_date.strftime('%d/%m')"/>)</t>: <b t-attf-class="o_vs_att_#{'ok' if (p.smnyl_billing_status or '').lower().startswith('acept') and not p.smnyl_attempt_status else 'bad'}" t-out="p.smnyl_attempt_status or p.smnyl_billing_status"/><t t-if="p.smnyl_attempt_status and p.smnyl_billing_status"> (<t t-out="p.smnyl_billing_status"/>)</t></t>
                             </div>
                             <div class="o_vs_card_notice">
                                 <t t-set="last" t-value="p.coll_last_notice_id"/>

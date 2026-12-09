@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Agenda del equipo: tareas asignadas con semáforo (rojo = atrasada, verde = al día)."""
 
+import logging
+
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, _
+
+_logger = logging.getLogger(__name__)
 
 TASK_TYPES = [
     ("call", "Llamada"),
@@ -142,10 +146,17 @@ class InsuranceTask(models.Model):
                 vals.update({"allday": True, "start_date": task.date_deadline, "stop_date": task.date_deadline,
                              "start": fields.Datetime.to_datetime(task.date_deadline) + relativedelta(hours=8),
                              "stop": fields.Datetime.to_datetime(task.date_deadline) + relativedelta(hours=18)})
-            if task.calendar_event_id:
-                task.calendar_event_id.sudo().write(vals)
-            else:
-                task.calendar_event_id = self.env["calendar.event"].sudo().with_user(task.user_id).create(vals)
+            # Siempre como superusuario: los asesores con acceso solo al portal del equipo (usuarios
+            # portal) no tienen permiso sobre Calendario/Tipos de actividad y la cita fallaría.
+            Event = self.env["calendar.event"].sudo().with_context(mail_create_nosubscribe=True)
+            try:
+                with self.env.cr.savepoint():
+                    if task.calendar_event_id:
+                        task.calendar_event_id.sudo().write(vals)
+                    else:
+                        task.sudo().calendar_event_id = Event.create(vals)
+            except Exception:  # la actividad se guarda aunque el calendario falle (p. ej. correo)
+                _logger.exception("No se pudo sincronizar la cita de la tarea %s", task.id)
 
     def action_schedule_meeting(self):
         self.ensure_one()

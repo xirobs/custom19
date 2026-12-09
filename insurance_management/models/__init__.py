@@ -37,3 +37,4 @@ from . import insurance_mass_message
 from . import insurance_team_messages
 from . import insurance_firstyear
 from . import insurance_team_search
+from . import insurance_smnyl_receipt

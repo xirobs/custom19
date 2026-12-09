@@ -781,6 +781,33 @@ class InsuranceTeamPortal(http.Controller):
             return self._back(back, error=_msg(e))
         return self._back(back, ok=msg)
 
+    # ------------------------------------------------------------------ recibos / cobranza del portal SMNYL
+    @http.route(["/equipo/cobranza/seguros-monterrey"], type="http", auth="user", website=True,
+                methods=["GET", "POST"])
+    def team_coll_smnyl(self, **post):
+        if redirect := self._guard("collection"):
+            return redirect
+        result = None
+        if request.httprequest.method == "POST":
+            from ..models import insurance_smnyl_receipt as smnyl_receipts
+            rows = []
+            for upload in request.httprequest.files.getlist("files"):
+                data = upload.read()
+                if data:
+                    rows += smnyl_receipts.parse_file(data)
+            if not rows:
+                return self._back("/equipo/cobranza/seguros-monterrey",
+                                  error=_("No encontré la tabla de «Consulta de Recibos» ni de «Cobranza Referenciada» en el archivo."))
+            counts, missing = request.env["insurance.smnyl.receipt"].sudo().import_rows(rows)
+            result = {"counts": counts, "missing": missing}
+        base = request.httprequest.host_url.rstrip("/")
+        script_url = base + "/insurance_management/static/smnyl/descargar_recibos_smnyl.js"
+        bookmarklet = ("javascript:(()=>{var s=document.createElement('script');s.src='%s?v='+Date.now();"
+                       "document.body.appendChild(s);})();" % script_url)
+        last = request.env["insurance.smnyl.receipt"].sudo().search([], order="synced_at desc", limit=1)
+        return self._render("insurance_management.team_coll_smnyl", "collection", result=result,
+                            bookmarklet=bookmarklet, script_url=script_url, last_sync=last.synced_at)
+
     # ------------------------------------------------------------------ cobranza por cuotas (vista anterior)
     @http.route(["/equipo/cobranza/cuotas"], type="http", auth="user", website=True)
     def team_collection(self, vista="pending", q=None, **kw):

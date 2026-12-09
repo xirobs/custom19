@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Vive Seguro",
-    "version": "19.0.13.4.0",
+    "version": "19.0.13.5.0",
     "author": "Jhuliana Delgado",
     "maintainer": "Jhuliana Delgado",
     "website": "",
@@ -68,6 +68,7 @@ Ver static/description/index.html para la ficha completa.
         "views/menus.xml",
         "wizard/insurance_smnyl_import_views.xml",
         "wizard/insurance_contact_import_views.xml",
+        "views/insurance_smnyl_receipt_views.xml",
         "views/insurance_team_views.xml",
         "views/insurance_agency_views.xml",
         "views/insurance_mass_message_views.xml",

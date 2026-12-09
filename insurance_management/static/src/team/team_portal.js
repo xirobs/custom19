@@ -626,6 +626,18 @@ function init() {
             }
         });
     });
+    // Marcador «Vive Seguro · recibos»: el enlace javascript: se arma aquí (el servidor no lo imprime)
+    root.querySelectorAll("a[data-bookmarklet]").forEach((a) => {
+        a.setAttribute("href", a.dataset.bookmarklet);
+        a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            a.classList.add("o_it_shake");
+            const tip = a.parentElement.querySelector(".o_it_bm_tip");
+            if (tip) {
+                tip.hidden = false;
+            }
+        });
+    });
     root.querySelectorAll(".o_it_board[data-block]").forEach(setupBoard);
     root.querySelectorAll(".o_it_policy_search").forEach(setupPolicySearch);
     root.querySelectorAll(".o_it_combo").forEach(setupCombo);
