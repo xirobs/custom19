@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="nosotros" name="Kodira - Nosotros">
+<t t-call="website.layout">
+<t t-set="pageName" t-value="'kodira_nosotros'"/>
+<t t-set="wa" t-value="'https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis'"/>
+<div id="wrap" class="oe_structure o_kodira">
+
+<section class="kd-page-hero" data-snippet="s_kodira_page_hero" data-name="Encabezado">
+    <span class="kd-pixel kd-pixel-2"/><span class="kd-pixel kd-pixel-4"/>
+    <div class="container text-center">
+        <span class="kd-eyebrow">Nosotros</span>
+        <h1 class="kd-display kd-display-sm">Tecnología que transforma empresas</h1>
+        <p class="kd-lead mx-auto">Kodira Solutions nace de 25 años de experiencia en proyectos ERP para ayudar a las empresas a crecer con orden, control e información confiable.</p>
+    </div>
+</section>
+
+<section class="kd-section" data-snippet="s_kodira_historia" data-name="Historia">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5 text-center">
+                <img src="/website_kodira/static/src/img/kodira_isotipo.png" alt="Kodira Solutions" class="kd-about-mark" loading="lazy"/>
+            </div>
+            <div class="col-lg-7">
+                <span class="kd-eyebrow">Quiénes somos</span>
+                <h2 class="kd-h2">Consultoría funcional y técnica en una sola mano</h2>
+                <p>En muchos proyectos el consultor entiende el negocio pero no el código, o el programador domina el código pero no el proceso. En Kodira hacemos ambas cosas: analizamos cómo trabaja tu empresa, diseñamos la solución en Odoo y la desarrollamos nosotros mismos.</p>
+                <p>Hemos acompañado implementaciones en áreas comerciales, contables, de manufactura, compras e inventario, además de crear soluciones propias para sectores como seguros y organizaciones.</p>
+                <div class="kd-founder">
+                    <div class="kd-founder-avatar">JD</div>
+                    <div><strong>Jhuliana Delgado</strong><span>Fundadora · Consultora funcional y técnica Odoo</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-section kd-bg-soft" data-snippet="s_kodira_mision" data-name="Misión y visión">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6"><div class="kd-card h-100"><i class="fa fa-bullseye kd-card-ico"/><h3 class="kd-h4">Misión</h3><p>Ayudar a pequeñas y medianas empresas a integrar su operación en Odoo con soluciones claras, bien hechas y que su equipo realmente use.</p></div></div>
+            <div class="col-lg-6"><div class="kd-card h-100"><i class="fa fa-eye kd-card-ico"/><h3 class="kd-h4">Visión</h3><p>Ser el aliado tecnológico de confianza de las empresas que quieren crecer con procesos ordenados y decisiones basadas en datos.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-section" data-snippet="s_kodira_valores" data-name="Valores">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Valores</span>
+            <h2 class="kd-h2">Cómo trabajamos contigo</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-comments"/><h3>Claridad</h3><p>Te explicamos todo en lenguaje de negocio, sin tecnicismos.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-thumbs-o-up"/><h3>Compromiso</h3><p>Fechas realistas y seguimiento constante hasta el arranque.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-cogs"/><h3>Excelencia técnica</h3><p>Buenas prácticas de Odoo para que tu sistema crezca sin problemas.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-heart"/><h3>Cercanía</h3><p>Trato directo y personal, en español, durante todo el proyecto.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-cta" data-snippet="s_kodira_cta" data-name="Llamado a la acción">
+    <span class="kd-pixel kd-pixel-5"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container text-center">
+        <h2 class="kd-h2">Conversemos sobre tu empresa</h2>
+        <p class="kd-lead mx-auto">Agenda tu diagnóstico gratuito y descubre qué puede hacer Odoo por tu operación.</p>
+        <div class="kd-actions justify-content-center">
+            <a class="btn kd-btn kd-btn-primary" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>WhatsApp 221 620 9805</a>
+            <a class="btn kd-btn kd-btn-light" href="/contactus">Enviar un mensaje</a>
+        </div>
+    </div>
+</section>
+
+</div>
+</t>
+</template>
+</odoo>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="servicios" name="Kodira - Servicios">
+<t t-call="website.layout">
+<t t-set="pageName" t-value="'kodira_servicios'"/>
+<t t-set="wa" t-value="'https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis'"/>
+<div id="wrap" class="oe_structure o_kodira">
+
+<section class="kd-page-hero" data-snippet="s_kodira_page_hero" data-name="Encabezado">
+    <span class="kd-pixel kd-pixel-1"/><span class="kd-pixel kd-pixel-3"/>
+    <div class="container text-center">
+        <span class="kd-eyebrow">Servicios</span>
+        <h1 class="kd-display kd-display-sm">Odoo de principio a fin, con un solo equipo</h1>
+        <p class="kd-lead mx-auto">Consultoría funcional para entender tu negocio y desarrollo técnico para resolverlo. Elige un servicio o arma el paquete que necesitas.</p>
+    </div>
+</section>
+
+<section class="kd-section" data-snippet="s_kodira_servicios_detalle" data-name="Detalle de servicios">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-rocket"/>
+                <div><h3>Implementación de Odoo</h3><p>Ponemos Odoo a trabajar con tus procesos reales.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Diagnóstico y análisis de brechas (Fit/Gap)</li><li>Configuración de módulos y flujos</li><li>Migración de clientes, productos y saldos</li><li>Arranque en vivo acompañado</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-handshake-o"/>
+                <div><h3>Ventas, CRM e inventario</h3><p>Visibilidad completa del prospecto a la entrega.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Embudo de oportunidades y cotizaciones</li><li>Listas de precios y descuentos</li><li>Almacenes, ubicaciones y trazabilidad</li><li>Reabastecimiento automático</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-calculator"/>
+                <div><h3>Contabilidad y facturación</h3><p>Finanzas al día, conectadas con cada operación.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Facturación electrónica</li><li>Conciliación bancaria</li><li>Cuentas por cobrar y por pagar</li><li>Reportes financieros</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-industry"/>
+                <div><h3>Producción y compras</h3><p>Planea, fabrica y compra con datos reales.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Listas de materiales y rutas</li><li>Órdenes de producción y centros de trabajo</li><li>Solicitudes y órdenes de compra</li><li>Costeo de productos</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-shopping-cart"/>
+                <div><h3>Sitio web y tienda en línea</h3><p>Vende en línea con el mismo inventario de tu operación.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Sitio corporativo editable</li><li>Catálogo, carrito y pagos en línea</li><li>Cálculo de envíos</li><li>SEO básico y bilingüe</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-code"/>
+                <div><h3>Módulos a la medida</h3><p>Cuando el estándar no alcanza, lo desarrollamos.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Modelos, vistas y reportes QWeb</li><li>Acciones automáticas y portales</li><li>Integraciones con otros sistemas (API)</li><li>Código mantenible y documentado</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-refresh"/>
+                <div><h3>Migraciones de versión</h3><p>Actualiza sin perder historia ni personalizaciones.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Análisis de módulos personalizados</li><li>Migración de datos a Odoo 17, 18 o 19</li><li>Ambiente de pruebas antes de producción</li><li>Validación con tu equipo</li></ul></div>
+            </div></div>
+            <div class="col-lg-6"><div class="kd-service-row">
+                <i class="fa fa-life-ring"/>
+                <div><h3>Soporte y capacitación</h3><p>Tu equipo seguro y tu sistema funcionando.</p>
+                <ul class="kd-list kd-list-check kd-list-sm"><li>Capacitación por área y por rol</li><li>Manuales y guías en video</li><li>Bolsa de horas de soporte</li><li>Mejora continua</li></ul></div>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Kodira Lab: 3D, videojuegos y soluciones digitales -->
+<section id="lab" class="kd-lab" data-snippet="s_kodira_lab" data-name="Kodira Lab">
+    <span class="kd-pixel kd-pixel-1"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <span class="kd-eyebrow kd-eyebrow-dark">Kodira Lab</span>
+                <h2 class="kd-h2">Modelado 3D, videojuegos y experiencias interactivas</h2>
+                <p class="kd-lead">Producción 3D y 2D en tiempo real con Unity 6 y Blender: desde un modelo suelto hasta un juego publicado, configuradores de producto, realidad aumentada y simuladores para empresas.</p>
+                <p class="kd-ally">En alianza con <a href="https://chrisdev-mu.vercel.app/" target="_blank" rel="noopener">chris.dev</a>, desarrollador full-stack y creador de videojuegos.</p>
+                <div class="kd-actions">
+                    <a class="btn kd-btn kd-btn-primary" href="https://chrisdev-mu.vercel.app/" target="_blank" rel="noopener">Ver portafolio <i class="fa fa-external-link ms-2"/></a>
+                    <a class="btn kd-btn kd-btn-light" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>Cotizar un proyecto</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="kd-gallery">
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-bosque.jpg" alt="KUBØRRØ, videojuego 3D en Unity 6: bosque" class="kd-gallery-main" loading="lazy"/>
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-jefe.jpg" alt="KUBØRRØ: combate contra jefe" loading="lazy"/>
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-personajes.jpg" alt="KUBØRRØ: personajes modelados en Blender" loading="lazy"/>
+                </div>
+                <p class="kd-gallery-caption">KUBØRRØ · plataformas 3D en Unity 6, modelos y animación en Blender</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-cube"/><h3>Modelado 3D</h3><p>Props, vehículos, edificios, kits modulares y personajes con esqueleto y animaciones, listos para Unity.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-gamepad"/><h3>Videojuegos y prototipos</h3><p>Prototipos jugables, vertical slices, juegos móviles, web (WebGL/WebGPU) y advergames de marca.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-map-o"/><h3>Entornos 2D y 3D</h3><p>Niveles jugables, tilesets, fondos parallax, iluminación, agua y optimización de escenas.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-wrench"/><h3>Unity 6 técnico</h3><p>Auditoría y optimización, multijugador, guardado en la nube, compras, anuncios y migración a URP.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-building-o"/><h3>Experiencias para empresas</h3><p>Configuradores 3D de producto, recorridos arquitectónicos, realidad aumentada, simuladores VR y kioscos.</p></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-lab-card"><i class="fa fa-graduation-cap"/><h3>Consultoría y formación</h3><p>Bolsas de horas, revisión de proyectos, clases de Unity o Blender y talleres para empresas y escuelas.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-section kd-bg-soft" data-snippet="s_kodira_paquetes" data-name="Paquetes Lab">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Paquetes Kodira Lab</span>
+            <h2 class="kd-h2">Precios de referencia</h2>
+            <p class="kd-sub">Precios en dólares (USD), sin impuestos. La cotización final se basa en un alcance escrito.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="kd-price">
+                    <h3><i class="fa fa-cube me-2"/>Modelado 3D</h3>
+                    <div class="kd-price-row"><div><strong>Esencial</strong><span>5 props low-poly, 1 ronda de cambios, FBX + prefab de Unity</span></div><b>desde $250</b></div>
+                    <div class="kd-price-row kd-price-reco"><div><strong>Recomendado</strong><span>Personaje estilizado con esqueleto + 5 animaciones, render de presentación</span></div><b>desde $900</b></div>
+                    <div class="kd-price-row"><div><strong>Completo</strong><span>Kit modular (30 piezas) + personaje + 10 props, escena demo en Unity</span></div><b>desde $2,800</b></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="kd-price">
+                    <h3><i class="fa fa-gamepad me-2"/>Videojuegos</h3>
+                    <div class="kd-price-row"><div><strong>Prototipo</strong><span>1 mecánica jugable en 2–3 semanas, build para PC o web</span></div><b>desde $1,200</b></div>
+                    <div class="kd-price-row kd-price-reco"><div><strong>Vertical slice</strong><span>1 nivel con calidad final y menú, ideal para inversionistas</span></div><b>desde $4,500</b></div>
+                    <div class="kd-price-row"><div><strong>Juego completo</strong><span>Juego acotado publicado en 1 tienda, con 3 meses de soporte</span></div><b>desde $9,000</b></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="kd-price">
+                    <h3><i class="fa fa-building-o me-2"/>Marcas y empresas</h3>
+                    <div class="kd-price-row"><div><strong>Demo web</strong><span>Minijuego o visor 3D de marca en el navegador</span></div><b>desde $2,000</b></div>
+                    <div class="kd-price-row kd-price-reco"><div><strong>Configurador</strong><span>Configurador 3D de producto con hasta 5 opciones y 20 variantes</span></div><b>desde $3,500</b></div>
+                    <div class="kd-price-row"><div><strong>Inmersivo</strong><span>Experiencia AR o VR a medida con evaluación o métricas</span></div><b>desde $7,000</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-section" data-snippet="s_kodira_micro" data-name="Micro soluciones">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Micro soluciones digitales</span>
+            <h2 class="kd-h2">Soluciones rápidas que le devuelven horas a tu negocio</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-bolt"/><h3>Web Express</h3><p>Página de aterrizaje lista en 72 horas.</p><span class="kd-from">desde $400 USD</span></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-whatsapp"/><h3>WhatsApp que trabaja solo</h3><p>Asistente que responde, agenda y cotiza; en línea en 7 días.</p><span class="kd-from">desde $500 USD</span></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-th-large"/><h3>Micro-app a tu medida</h3><p>Reemplaza procesos en Excel en 2 a 4 semanas, con pagos por hitos.</p><span class="kd-from">desde $900 USD</span></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-shopping-bag"/><h3>Tienda Express</h3><p>Tienda en línea con pagos y confirmación automática de pedidos.</p><span class="kd-from">desde $700 USD</span></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-magic"/><h3>Automatización Express</h3><p>Reportes, facturas y recordatorios automáticos en 3 a 5 días.</p><span class="kd-from">desde $250 USD por flujo</span></div></div>
+            <div class="col-md-6 col-lg-4"><div class="kd-service"><i class="fa fa-film"/><h3>Contenido para redes</h3><p>Tráileres y clips de avance para TikTok y Reels.</p><span class="kd-from">Cotización a medida</span></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="kd-cta" data-snippet="s_kodira_cta" data-name="Llamado a la acción">
+    <span class="kd-pixel kd-pixel-5"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container text-center">
+        <h2 class="kd-h2">¿No sabes por dónde empezar?</h2>
+        <p class="kd-lead mx-auto">En el diagnóstico gratuito revisamos tus procesos y te proponemos el camino más corto.</p>
+        <div class="kd-actions justify-content-center">
+            <a class="btn kd-btn kd-btn-primary" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>Agenda tu diagnóstico gratis</a>
+        </div>
+    </div>
+</section>
+
+</div>
+</t>
+</template>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="page_inicio" model="website.page">
+        <field name="url">/inicio</field>
+        <field name="is_published">True</field>
+        <field name="view_id" ref="website_kodira.inicio"/>
+        <field name="track">True</field>
+        <field name="website_meta_title">Kodira Solutions | Implementación y consultoría Odoo</field>
+        <field name="website_meta_description">Unimos ventas, inventario, contabilidad, producción y tu tienda en línea en Odoo. 25 años de experiencia en ERP. Agenda tu diagnóstico gratis.</field>
+    </record>
+    <record id="page_servicios" model="website.page">
+        <field name="url">/servicios</field>
+        <field name="is_published">True</field>
+        <field name="view_id" ref="website_kodira.servicios"/>
+        <field name="track">True</field>
+        <field name="website_meta_title">Servicios Odoo | Kodira Solutions</field>
+        <field name="website_meta_description">Implementación, módulos a la medida, migraciones, contabilidad, producción, tiendas en línea y soporte Odoo.</field>
+    </record>
+    <record id="page_nosotros" model="website.page">
+        <field name="url">/nosotros</field>
+        <field name="is_published">True</field>
+        <field name="view_id" ref="website_kodira.nosotros"/>
+        <field name="track">True</field>
+        <field name="website_meta_title">Nosotros | Kodira Solutions</field>
+        <field name="website_meta_description">Consultoría funcional y técnica en Odoo con 25 años de experiencia en proyectos ERP.</field>
+    </record>
+</odoo>

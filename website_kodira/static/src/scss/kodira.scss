@@ -1,0 +1,452 @@
+// Kodira Solutions — estilos del sitio
+$kd-navy: #032A55;
+$kd-navy-2: #0B3F78;
+$kd-teal: #029CB2;
+$kd-teal-2: #1BC6D9;
+$kd-soft: #F3F7FA;
+$kd-ink: #12263F;
+$kd-muted: #5B6B7F;
+$kd-line: #E3EAF1;
+$kd-radius: 18px;
+$kd-head: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+$kd-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+.o_kodira {
+    font-family: $kd-body;
+    color: $kd-ink;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    overflow-x: clip;
+
+    h1, h2, h3, h4, h5, h6 { font-family: $kd-head; color: $kd-navy; letter-spacing: -0.01em; }
+    a:not(.btn) { color: $kd-teal; text-decoration: none; font-weight: 600; }
+    a:not(.btn):hover { color: $kd-navy; }
+    p { color: $kd-muted; }
+
+    section { position: relative; }
+
+    // ---------- Tipografía ----------
+    .kd-eyebrow {
+        display: inline-block;
+        font-family: $kd-head;
+        font-weight: 700;
+        font-size: .78rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: $kd-teal;
+        background: rgba($kd-teal, .10);
+        border-radius: 999px;
+        padding: .35rem .9rem;
+        margin-bottom: 1rem;
+    }
+    .kd-display {
+        font-weight: 800;
+        font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+        line-height: 1.08;
+        margin-bottom: 1.25rem;
+    }
+    .kd-display-sm { font-size: clamp(2rem, 3.8vw, 3rem); }
+    .kd-accent {
+        background: linear-gradient(90deg, $kd-teal, $kd-teal-2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    .kd-lead { font-size: 1.15rem; max-width: 40rem; color: $kd-muted; }
+    .kd-h2 { font-weight: 800; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.2; margin-bottom: .75rem; }
+    .kd-h4 { font-weight: 700; font-size: 1.25rem; margin-bottom: 1rem; }
+    .kd-sub { max-width: 42rem; margin: 0 auto; }
+    .kd-heading { margin-bottom: 3rem; }
+
+    // ---------- Botones ----------
+    .kd-actions { display: flex; flex-wrap: wrap; gap: .85rem; margin: 2rem 0 1.5rem; }
+    .kd-btn {
+        font-family: $kd-head;
+        font-weight: 700;
+        font-size: .98rem;
+        border-radius: 999px;
+        padding: .85rem 1.6rem;
+        border: 2px solid transparent;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+        &:hover { transform: translateY(-2px); }
+    }
+    .kd-btn-sm { padding: .55rem 1.2rem; font-size: .88rem; }
+    .kd-btn-primary {
+        background: linear-gradient(90deg, $kd-teal, darken($kd-teal, 4%));
+        color: #fff !important;
+        box-shadow: 0 10px 24px rgba($kd-teal, .30);
+        &:hover { box-shadow: 0 14px 30px rgba($kd-teal, .40); color: #fff; }
+    }
+    .kd-btn-ghost { background: #fff; color: $kd-navy !important; border-color: $kd-line; &:hover { border-color: $kd-teal; } }
+    .kd-btn-outline { background: transparent; color: $kd-navy !important; border-color: $kd-navy; &:hover { background: $kd-navy; color: #fff !important; } }
+    .kd-btn-light { background: rgba(#fff, .12); color: #fff !important; border-color: rgba(#fff, .45); &:hover { background: #fff; color: $kd-navy !important; } }
+
+    // ---------- Decoración tipo píxel (como el logo) ----------
+    .kd-pixel {
+        position: absolute;
+        border-radius: 4px;
+        background: $kd-teal;
+        opacity: .18;
+        pointer-events: none;
+    }
+    .kd-pixel-1 { width: 26px; height: 26px; top: 14%; right: 6%; }
+    .kd-pixel-2 { width: 14px; height: 14px; top: 22%; right: 10%; opacity: .3; }
+    .kd-pixel-3 { width: 18px; height: 18px; bottom: 6%; left: 2%; }
+    .kd-pixel-4 { width: 10px; height: 10px; bottom: 10%; left: 4.5%; opacity: .35; }
+    .kd-pixel-5 { width: 34px; height: 34px; top: 18%; left: 7%; opacity: .25; }
+    .kd-pixel-6 { width: 18px; height: 18px; bottom: 18%; right: 9%; opacity: .35; }
+
+    // ---------- Portada ----------
+    .kd-hero {
+        padding: 5.5rem 0 5rem;
+        background:
+            radial-gradient(900px 480px at 88% 8%, rgba($kd-teal, .14), transparent 60%),
+            radial-gradient(700px 420px at 0% 100%, rgba($kd-navy, .07), transparent 60%),
+            linear-gradient(180deg, #fff, $kd-soft);
+        overflow: hidden;
+        h1 { color: $kd-navy; }
+    }
+    .kd-trust {
+        display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0;
+        li { color: $kd-muted; font-weight: 500; font-size: .95rem; }
+        .fa { color: $kd-teal; margin-right: .35rem; }
+    }
+
+    // Tablero de ejemplo (ilustración)
+    .kd-mock {
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 30px 70px rgba($kd-navy, .18), 0 0 0 1px rgba($kd-navy, .05);
+        overflow: hidden;
+        transform: perspective(1400px) rotateY(-6deg) rotateX(2deg);
+    }
+    .kd-mock-bar {
+        display: flex; align-items: center; gap: .4rem;
+        padding: .8rem 1.1rem;
+        background: $kd-navy;
+        span { width: 10px; height: 10px; border-radius: 50%; background: rgba(#fff, .35); }
+        em { margin-left: .6rem; color: rgba(#fff, .8); font-style: normal; font-size: .8rem; }
+    }
+    .kd-mock-body { padding: 1.4rem; }
+    .kd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+    .kd-kpi {
+        background: $kd-soft; border-radius: 14px; padding: .85rem;
+        small { display: block; color: $kd-muted; font-size: .72rem; }
+        strong { display: block; font-family: $kd-head; color: $kd-navy; font-size: 1.25rem; }
+        b { font-size: .72rem; color: $kd-muted; font-weight: 600; }
+        .kd-up { color: #0E9F6E; }
+    }
+    .kd-chart {
+        display: flex; align-items: flex-end; gap: .55rem;
+        height: 150px; margin: 1.3rem 0;
+        padding: 0 .3rem; border-bottom: 2px solid $kd-line;
+        span { flex: 1; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, $kd-teal-2, $kd-teal); }
+        span:nth-child(odd) { background: linear-gradient(180deg, $kd-navy-2, $kd-navy); }
+    }
+    .kd-mock-apps {
+        display: flex; flex-wrap: wrap; gap: .5rem;
+        span { font-size: .78rem; font-weight: 600; color: $kd-navy; background: rgba($kd-teal, .10); border-radius: 999px; padding: .3rem .7rem; }
+        .fa { color: $kd-teal; margin-right: .35rem; }
+    }
+
+    // ---------- Cifras ----------
+    .kd-stats {
+        background: $kd-navy;
+        padding: 2.6rem 0;
+        strong { display: block; font-family: $kd-head; font-weight: 800; font-size: 2.3rem; color: #fff; line-height: 1.1; }
+        span { color: rgba(#fff, .72); font-size: .95rem; }
+        .col-6:nth-child(odd) strong { color: $kd-teal-2; }
+    }
+
+    // ---------- Secciones ----------
+    .kd-section { padding: 5.5rem 0; }
+    .kd-section-tight { padding: 4.5rem 0; }
+    .kd-bg-soft { background: $kd-soft; }
+
+    .kd-card {
+        background: #fff; border-radius: $kd-radius; padding: 2.1rem;
+        border: 1px solid $kd-line;
+        box-shadow: 0 12px 30px rgba($kd-navy, .06);
+    }
+    .kd-card-muted { background: #FBFCFD; }
+    .kd-card-brand {
+        background: linear-gradient(150deg, $kd-navy, $kd-navy-2);
+        border: none;
+        h3 { color: #fff; }
+        li { color: rgba(#fff, .88); }
+    }
+    .kd-card-ico { font-size: 1.6rem; color: $kd-teal; margin-bottom: .9rem; display: block; }
+    .kd-ico-warn { color: #E0803A; }
+
+    .kd-list {
+        list-style: none; padding: 0; margin: 0;
+        li { position: relative; padding-left: 1.9rem; margin-bottom: .8rem; }
+        li::before { position: absolute; left: 0; top: .05rem; font-family: FontAwesome; font-size: 1.05rem; }
+    }
+    .kd-list-x li { color: $kd-muted; }
+    .kd-list-x li::before { content: "\f00d"; color: #E0803A; }
+    .kd-list-check li::before { content: "\f058"; color: $kd-teal-2; }
+    .kd-list-sm li { font-size: .95rem; margin-bottom: .45rem; padding-left: 1.7rem; color: $kd-ink; }
+    .kd-list-sm li::before { color: $kd-teal; }
+
+    // Tarjetas de servicio
+    .kd-service {
+        height: 100%;
+        background: #fff; border-radius: $kd-radius; padding: 1.8rem 1.6rem;
+        border: 1px solid $kd-line;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        > .fa {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 54px; height: 54px; border-radius: 15px;
+            font-size: 1.35rem; color: #fff;
+            background: linear-gradient(140deg, $kd-teal, $kd-navy-2);
+            margin-bottom: 1.1rem;
+        }
+        h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: .5rem; }
+        p { font-size: .95rem; margin: 0; }
+        &:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba($kd-navy, .10); border-color: rgba($kd-teal, .5); }
+    }
+    .kd-service-row {
+        display: flex; gap: 1.3rem; height: 100%;
+        background: #fff; border-radius: $kd-radius; padding: 2rem;
+        border: 1px solid $kd-line;
+        box-shadow: 0 10px 26px rgba($kd-navy, .05);
+        > .fa {
+            flex: 0 0 56px; height: 56px; border-radius: 16px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: #fff;
+            background: linear-gradient(140deg, $kd-teal, $kd-navy-2);
+        }
+        h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: .3rem; }
+        p { margin-bottom: .8rem; }
+    }
+
+    // Proceso
+    .kd-steps {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem;
+        position: relative;
+        &::before {
+            content: ""; position: absolute; top: 28px; left: 10%; right: 10%;
+            height: 2px; background: linear-gradient(90deg, $kd-teal, $kd-navy);
+            opacity: .35;
+        }
+    }
+    .kd-step {
+        text-align: center; position: relative;
+        h3 { font-size: 1.05rem; font-weight: 700; margin: 1rem 0 .4rem; }
+        p { font-size: .93rem; margin: 0; }
+    }
+    .kd-step-num {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 56px; height: 56px; border-radius: 50%;
+        font-family: $kd-head; font-weight: 800; font-size: 1.3rem;
+        color: #fff; background: $kd-navy;
+        box-shadow: 0 0 0 6px #fff, 0 0 0 7px rgba($kd-teal, .4);
+        position: relative; z-index: 1;
+    }
+    .kd-step:nth-child(even) .kd-step-num { background: $kd-teal; }
+
+    // Soluciones
+    .kd-product {
+        height: 100%; display: flex; flex-direction: column;
+        background: #fff; border-radius: $kd-radius; padding: 2.1rem;
+        border: 1px solid $kd-line;
+        box-shadow: 0 12px 30px rgba($kd-navy, .06);
+        h3 { font-size: 1.4rem; font-weight: 800; margin: .9rem 0 .6rem; }
+        p { flex: 1; }
+        a { margin-top: .5rem; }
+    }
+    .kd-product-dark {
+        background: linear-gradient(150deg, $kd-navy, $kd-navy-2);
+        border: none;
+        h3 { color: #fff; }
+        p { color: rgba(#fff, .8); }
+        a:not(.btn) { color: $kd-teal-2; }
+        .kd-tag { background: rgba(#fff, .14); color: #fff; }
+    }
+    .kd-tag {
+        align-self: flex-start;
+        font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        color: $kd-teal; background: rgba($kd-teal, .10);
+        border-radius: 999px; padding: .3rem .8rem;
+    }
+
+    // Industrias
+    .kd-chips {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem;
+        span {
+            background: #fff; border: 1px solid $kd-line; border-radius: 999px;
+            padding: .65rem 1.2rem; font-weight: 600; color: $kd-navy;
+            box-shadow: 0 6px 16px rgba($kd-navy, .05);
+        }
+        .fa { color: $kd-teal; margin-right: .5rem; }
+    }
+
+    // Preguntas frecuentes
+    .kd-faq {
+        details {
+            background: #fff; border: 1px solid $kd-line; border-radius: 14px;
+            padding: 1.1rem 1.4rem; margin-bottom: .8rem;
+            &[open] { border-color: rgba($kd-teal, .55); box-shadow: 0 10px 26px rgba($kd-navy, .06); }
+        }
+        summary {
+            cursor: pointer; list-style: none;
+            font-family: $kd-head; font-weight: 700; color: $kd-navy;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+            &::-webkit-details-marker { display: none; }
+            &::after { content: "+"; font-size: 1.4rem; color: $kd-teal; line-height: 1; }
+        }
+        details[open] summary::after { content: "–"; }
+        p { margin: .8rem 0 0; }
+    }
+
+    // Llamado final
+    .kd-cta {
+        padding: 5rem 0;
+        background:
+            radial-gradient(600px 300px at 85% 0%, rgba($kd-teal, .35), transparent 65%),
+            linear-gradient(140deg, $kd-navy, $kd-navy-2);
+        overflow: hidden;
+        h2 { color: #fff; }
+        .kd-lead { color: rgba(#fff, .8); }
+        .kd-pixel { background: $kd-teal-2; }
+    }
+
+    // Encabezado de páginas internas
+    .kd-page-hero {
+        padding: 5rem 0 4rem;
+        background:
+            radial-gradient(800px 380px at 50% 0%, rgba($kd-teal, .14), transparent 65%),
+            linear-gradient(180deg, #fff, $kd-soft);
+        overflow: hidden;
+        .kd-lead { margin-left: auto; margin-right: auto; }
+    }
+
+    // Nosotros
+    .kd-about-mark { max-width: 340px; width: 80%; filter: drop-shadow(0 24px 40px rgba($kd-navy, .18)); }
+    .kd-founder {
+        display: flex; align-items: center; gap: 1rem;
+        margin-top: 1.6rem; padding: 1rem 1.2rem;
+        background: $kd-soft; border-radius: 16px;
+        strong { display: block; font-family: $kd-head; color: $kd-navy; }
+        span { color: $kd-muted; font-size: .92rem; }
+    }
+    .kd-founder-avatar {
+        flex: 0 0 52px; height: 52px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: $kd-head; font-weight: 800; color: #fff;
+        background: linear-gradient(140deg, $kd-teal, $kd-navy);
+    }
+
+
+    // ---------- Kodira Lab ----------
+    .kd-lab {
+        padding: 5.5rem 0;
+        background:
+            radial-gradient(700px 360px at 90% 10%, rgba($kd-teal, .30), transparent 65%),
+            linear-gradient(150deg, #021D3D, $kd-navy 55%, $kd-navy-2);
+        overflow: hidden;
+        h2, h3 { color: #fff; }
+        .kd-lead, p { color: rgba(#fff, .78); }
+        .kd-ally { font-size: .95rem; a { color: $kd-teal-2; } }
+        .kd-pixel { background: $kd-teal-2; }
+    }
+    .kd-eyebrow-dark { background: rgba($kd-teal-2, .16); color: $kd-teal-2; }
+    .kd-gallery {
+        display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: .8rem;
+        img {
+            width: 100%; height: 100%; min-height: 130px; object-fit: cover;
+            border-radius: 16px; background: rgba(#fff, .06);
+            box-shadow: 0 18px 40px rgba(#000, .30);
+        }
+        .kd-gallery-main { grid-row: span 2; min-height: 280px; }
+    }
+    .kd-gallery-caption { font-size: .85rem; margin-top: .8rem; text-align: center; }
+    .kd-lab-card {
+        height: 100%; padding: 1.7rem; border-radius: $kd-radius;
+        background: rgba(#fff, .06); border: 1px solid rgba(#fff, .12);
+        transition: background .2s ease, transform .2s ease;
+        > .fa {
+            width: 50px; height: 50px; border-radius: 14px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; color: $kd-navy; background: $kd-teal-2; margin-bottom: 1rem;
+        }
+        h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .45rem; }
+        p { font-size: .94rem; margin: 0; }
+        &:hover { background: rgba(#fff, .10); transform: translateY(-4px); }
+    }
+    .kd-price {
+        height: 100%; background: #fff; border-radius: $kd-radius; padding: 1.8rem;
+        border: 1px solid $kd-line; box-shadow: 0 12px 30px rgba($kd-navy, .06);
+        h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 1.2rem; .fa { color: $kd-teal; } }
+    }
+    .kd-price-row {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+        padding: 1rem; border-radius: 12px; margin-bottom: .6rem; border: 1px solid $kd-line;
+        strong { display: block; font-family: $kd-head; color: $kd-navy; }
+        span { display: block; font-size: .88rem; color: $kd-muted; line-height: 1.45; }
+        b { white-space: nowrap; font-family: $kd-head; color: $kd-navy; font-size: .95rem; }
+    }
+    .kd-price-reco {
+        border-color: $kd-teal; background: rgba($kd-teal, .06); position: relative;
+        &::before {
+            content: "Recomendado"; position: absolute; top: -.65rem; right: 1rem;
+            font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+            color: #fff; background: $kd-teal; border-radius: 999px; padding: .12rem .6rem;
+        }
+        b { color: $kd-teal; }
+    }
+    .kd-from {
+        display: inline-block; margin-top: .9rem; font-family: $kd-head; font-weight: 700;
+        font-size: .88rem; color: $kd-teal; background: rgba($kd-teal, .10);
+        border-radius: 999px; padding: .25rem .8rem;
+    }
+
+    // ---------- Responsivo ----------
+    @media (max-width: 991.98px) {
+        .kd-pixel { display: none; }
+        .kd-hero { padding: 3.5rem 0; }
+        .kd-lab { padding: 4rem 0; }
+        .kd-mock { transform: none; }
+        .kd-section { padding: 4rem 0; }
+        .kd-steps { grid-template-columns: 1fr; gap: 1.2rem; &::before { display: none; } }
+        .kd-step { display: grid; grid-template-columns: 56px 1fr; gap: 0 1rem; text-align: left; align-items: center;
+            h3 { margin: 0; } p { grid-column: 2; } }
+        .kd-step-num { grid-row: span 2; }
+    }
+    @media (max-width: 575.98px) {
+        .kd-kpis { grid-template-columns: 1fr 1fr; .kd-kpi:last-child { display: none; } }
+        .kd-chart { height: 110px; }
+        .kd-actions .kd-btn { width: 100%; text-align: center; }
+        .kd-service-row { flex-direction: column; }
+    }
+}
+
+// ---------- Pie de página ----------
+.kd-footer {
+    background: $kd-navy;
+    color: rgba(#fff, .78);
+    font-family: $kd-body;
+    .kd-footer-main { padding: 4rem 0 3rem; }
+    .kd-footer-logo { max-width: 230px; margin-bottom: 1.2rem; }
+    .kd-footer-text { color: rgba(#fff, .7); max-width: 26rem; }
+    .kd-footer-title { font-family: $kd-head; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; margin-bottom: 1rem; }
+    .kd-footer-links li { margin-bottom: .55rem; }
+    .kd-footer-links a { color: rgba(#fff, .82); text-decoration: none; }
+    .kd-footer-links a:hover { color: $kd-teal-2; }
+    .kd-footer-links .fa { color: $kd-teal-2; }
+    .kd-btn {
+        font-family: $kd-head; font-weight: 700; border-radius: 999px;
+        background: $kd-teal; color: #fff; padding: .55rem 1.2rem; font-size: .88rem; border: none;
+        &:hover { background: $kd-teal-2; color: $kd-navy; }
+    }
+}
+
+// Botón del encabezado con el color de la marca (respaldo si el tema no toma la paleta)
+header#top .btn-primary,
+header#top .o_header_cta .btn {
+    background-color: #029CB2;
+    border-color: #029CB2;
+    color: #fff;
+    &:hover, &:focus { background-color: #032A55; border-color: #032A55; color: #fff; }
+}

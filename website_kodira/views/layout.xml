@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tipografías de la marca -->
+    <template id="kodira_fonts" inherit_id="website.layout" name="Kodira: tipografías" priority="99">
+        <xpath expr="//head" position="inside">
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap"/>
+        </xpath>
+    </template>
+
+    <!-- Pie de página Kodira -->
+    <template id="kodira_footer" inherit_id="website.layout" name="Kodira: pie de página" priority="99">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="oe_structure oe_structure_solo o_kodira kd-footer" t-ignore="true" t-if="not no_footer">
+                <section class="kd-footer-main" data-snippet="s_text_block" data-name="Pie Kodira">
+                    <div class="container">
+                        <div class="row g-5">
+                            <div class="col-lg-5">
+                                <img src="/website_kodira/static/src/img/kodira_logo_light.png" alt="Kodira Solutions" class="kd-footer-logo"/>
+                                <p class="kd-footer-text">Consultoría funcional y técnica en Odoo. Unimos tu operación en un solo sistema para que decidas con datos en tiempo real.</p>
+                            </div>
+                            <div class="col-6 col-lg-3">
+                                <h6 class="kd-footer-title">Navegación</h6>
+                                <ul class="list-unstyled kd-footer-links">
+                                    <li><a href="/">Inicio</a></li>
+                                    <li><a href="/servicios">Servicios</a></li>
+                                    <li><a href="/nosotros">Nosotros</a></li>
+                                    <li><a href="/contactus">Contacto</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6 col-lg-4">
+                                <h6 class="kd-footer-title">Hablemos</h6>
+                                <ul class="list-unstyled kd-footer-links">
+                                    <li><i class="fa fa-whatsapp fa-fw me-2"/><a href="https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis" target="_blank" rel="noopener">WhatsApp 221 620 9805</a></li>
+                                    <li><i class="fa fa-globe fa-fw me-2"/><a href="https://kodira.solutions">kodira.solutions</a></li>
+                                    <li><i class="fa fa-envelope-o fa-fw me-2"/><a href="/contactus">Escríbenos</a></li>
+                                </ul>
+                                <a class="btn kd-btn kd-btn-primary kd-btn-sm mt-2" href="https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis" target="_blank" rel="noopener">Diagnóstico gratis</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="kodira_copyright" inherit_id="website.layout" name="Kodira: copyright" priority="99">
+        <xpath expr="//footer//span[hasclass('o_footer_copyright_name')]" position="replace">
+            <span class="o_footer_copyright_name me-2 small">© <t t-esc="datetime.date.today().year"/> Kodira Solutions · Tecnología que transforma empresas</span>
+        </xpath>
+    </template>
+</odoo>

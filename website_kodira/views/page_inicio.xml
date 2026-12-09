@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="inicio" name="Kodira - Inicio">
+<t t-call="website.layout">
+<t t-set="pageName" t-value="'kodira_inicio'"/>
+<t t-set="wa" t-value="'https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis'"/>
+<div id="wrap" class="oe_structure o_kodira">
+
+<!-- 1. Portada -->
+<section class="kd-hero" data-snippet="s_kodira_hero" data-name="Portada">
+    <span class="kd-pixel kd-pixel-1"/><span class="kd-pixel kd-pixel-2"/><span class="kd-pixel kd-pixel-3"/><span class="kd-pixel kd-pixel-4"/>
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="kd-eyebrow">Consultoría e implementación Odoo</span>
+                <h1 class="kd-display">Tu empresa en <span class="kd-accent">un solo sistema</span></h1>
+                <p class="kd-lead">Conectamos ventas, inventario, contabilidad, producción y tu tienda en línea en Odoo, para que dejes de perseguir datos y empieces a decidir con ellos.</p>
+                <div class="kd-actions">
+                    <a class="btn kd-btn kd-btn-primary" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>Agenda tu diagnóstico gratis</a>
+                    <a class="btn kd-btn kd-btn-ghost" href="/servicios">Ver servicios <i class="fa fa-arrow-right ms-2"/></a>
+                </div>
+                <ul class="kd-trust list-unstyled">
+                    <li><i class="fa fa-check-circle"/> 25 años en proyectos ERP</li>
+                    <li><i class="fa fa-check-circle"/> Odoo 17, 18 y 19</li>
+                    <li><i class="fa fa-check-circle"/> Community y Enterprise</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="kd-mock" aria-hidden="true">
+                    <div class="kd-mock-bar"><span/><span/><span/><em>Panel de control · vista de ejemplo</em></div>
+                    <div class="kd-mock-body">
+                        <div class="kd-kpis">
+                            <div class="kd-kpi"><small>Ventas del mes</small><strong>$482,300</strong><b class="kd-up">▲ 12%</b></div>
+                            <div class="kd-kpi"><small>Pedidos por surtir</small><strong>18</strong><b>hoy</b></div>
+                            <div class="kd-kpi"><small>Facturas emitidas</small><strong>126</strong><b class="kd-up">al día</b></div>
+                        </div>
+                        <div class="kd-chart">
+                            <span style="height:38%"/><span style="height:52%"/><span style="height:45%"/><span style="height:63%"/><span style="height:58%"/><span style="height:74%"/><span style="height:69%"/><span style="height:88%"/>
+                        </div>
+                        <div class="kd-mock-apps">
+                            <span><i class="fa fa-line-chart"/>Ventas</span>
+                            <span><i class="fa fa-cubes"/>Inventario</span>
+                            <span><i class="fa fa-calculator"/>Contabilidad</span>
+                            <span><i class="fa fa-industry"/>Producción</span>
+                            <span><i class="fa fa-shopping-cart"/>Tienda</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Cifras -->
+<section class="kd-stats" data-snippet="s_kodira_stats" data-name="Cifras">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3"><strong>25+</strong><span>años en proyectos ERP</span></div>
+            <div class="col-6 col-lg-3"><strong>360°</strong><span>consultoría funcional y técnica</span></div>
+            <div class="col-6 col-lg-3"><strong>1</strong><span>solo sistema para toda tu operación</span></div>
+            <div class="col-6 col-lg-3"><strong>100%</strong><span>acompañamiento en español</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Problema → solución -->
+<section class="kd-section" data-snippet="s_kodira_problema" data-name="Problema y solución">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">¿Te suena familiar?</span>
+            <h2 class="kd-h2">Cuando cada área tiene su propio sistema, nadie tiene la foto completa</h2>
+        </div>
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6">
+                <div class="kd-card kd-card-muted h-100">
+                    <h3 class="kd-h4"><i class="fa fa-exclamation-circle kd-ico-warn me-2"/>Hoy</h3>
+                    <ul class="kd-list kd-list-x">
+                        <li>Excel por todos lados y datos capturados dos o tres veces.</li>
+                        <li>El inventario del sistema no cuadra con el almacén.</li>
+                        <li>Facturación y cobranza a mano, con errores y retrasos.</li>
+                        <li>Pedidos que viven en WhatsApp y nadie les da seguimiento.</li>
+                        <li>Reportes que llegan a fin de mes, cuando ya es tarde.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="kd-card kd-card-brand h-100">
+                    <h3 class="kd-h4"><i class="fa fa-check-circle me-2"/>Con Odoo y Kodira</h3>
+                    <ul class="kd-list kd-list-check">
+                        <li>Una sola base de datos para ventas, compras, almacén y finanzas.</li>
+                        <li>Existencias en tiempo real y alertas de reabastecimiento.</li>
+                        <li>Facturación electrónica y cobranza conectadas a cada venta.</li>
+                        <li>CRM con seguimiento de cada oportunidad y cotización.</li>
+                        <li>Tableros con indicadores actualizados al momento.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Servicios -->
+<section class="kd-section kd-bg-soft" data-snippet="s_kodira_servicios" data-name="Servicios">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Servicios</span>
+            <h2 class="kd-h2">Todo lo que necesitas para operar en Odoo</h2>
+            <p class="kd-sub">Desde el diagnóstico hasta el soporte diario, con un mismo equipo que entiende tu negocio y la tecnología.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-rocket"/><h3>Implementación de Odoo</h3><p>Levantamiento, configuración, migración de datos y arranque en vivo.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-handshake-o"/><h3>Ventas, CRM e inventario</h3><p>Del prospecto a la entrega, con existencias y almacenes bajo control.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-calculator"/><h3>Contabilidad y facturación</h3><p>Contabilidad, facturación electrónica, bancos y cobranza en un solo lugar.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-industry"/><h3>Producción y compras</h3><p>Listas de materiales, órdenes de producción, planeación y proveedores.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-shopping-cart"/><h3>Sitio web y tienda en línea</h3><p>Tu sitio y eCommerce conectados al inventario, pagos y envíos.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-code"/><h3>Módulos a la medida</h3><p>Desarrollo en Python y QWeb cuando el estándar no alcanza.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-refresh"/><h3>Migraciones de versión</h3><p>Llevamos tu Odoo a la versión más reciente sin perder información.</p></div></div>
+            <div class="col-md-6 col-lg-3"><div class="kd-service"><i class="fa fa-life-ring"/><h3>Soporte y capacitación</h3><p>Acompañamiento después del arranque para que tu equipo lo domine.</p></div></div>
+        </div>
+        <div class="text-center mt-5"><a class="btn kd-btn kd-btn-outline" href="/servicios">Conoce cada servicio <i class="fa fa-arrow-right ms-2"/></a></div>
+    </div>
+</section>
+
+<!-- 4b. Kodira Lab -->
+<section class="kd-lab kd-lab-band" data-snippet="s_kodira_lab_band" data-name="Kodira Lab">
+    <span class="kd-pixel kd-pixel-1"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5">
+                <span class="kd-eyebrow kd-eyebrow-dark">Nuevo · Kodira Lab</span>
+                <h2 class="kd-h2">3D, videojuegos y experiencias interactivas</h2>
+                <p class="kd-lead">Modelado 3D, juegos y prototipos en Unity 6, configuradores de producto, realidad aumentada y micro soluciones digitales como sitios express, automatizaciones y asistentes de WhatsApp.</p>
+                <div class="kd-actions">
+                    <a class="btn kd-btn kd-btn-primary" href="/servicios#lab">Conocer Kodira Lab <i class="fa fa-arrow-right ms-2"/></a>
+                    <a class="btn kd-btn kd-btn-light" href="https://chrisdev-mu.vercel.app/" target="_blank" rel="noopener">Ver portafolio</a>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="kd-gallery">
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-bosque.jpg" alt="KUBØRRØ, videojuego 3D en Unity 6" class="kd-gallery-main" loading="lazy"/>
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-jefe.jpg" alt="KUBØRRØ: combate contra jefe" loading="lazy"/>
+                    <img src="https://chrisdev-mu.vercel.app/assets/kb-personajes.jpg" alt="KUBØRRØ: personajes 3D" loading="lazy"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Cómo trabajamos -->
+<section class="kd-section" data-snippet="s_kodira_proceso" data-name="Cómo trabajamos">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Cómo trabajamos</span>
+            <h2 class="kd-h2">Un proceso claro, sin sorpresas</h2>
+        </div>
+        <div class="kd-steps">
+            <div class="kd-step"><span class="kd-step-num">1</span><h3>Diagnóstico</h3><p>Conocemos tus procesos, dolores y metas. Sin costo.</p></div>
+            <div class="kd-step"><span class="kd-step-num">2</span><h3>Diseño</h3><p>Definimos alcance, módulos, tiempos y presupuesto.</p></div>
+            <div class="kd-step"><span class="kd-step-num">3</span><h3>Implementación</h3><p>Configuramos, migramos datos y desarrollamos lo necesario.</p></div>
+            <div class="kd-step"><span class="kd-step-num">4</span><h3>Capacitación</h3><p>Tu equipo aprende con sus propios casos y datos.</p></div>
+            <div class="kd-step"><span class="kd-step-num">5</span><h3>Acompañamiento</h3><p>Soporte y mejora continua después del arranque.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Soluciones Kodira -->
+<section class="kd-section kd-bg-soft" data-snippet="s_kodira_soluciones" data-name="Soluciones Kodira">
+    <div class="container">
+        <div class="kd-heading text-center">
+            <span class="kd-eyebrow">Soluciones Kodira</span>
+            <h2 class="kd-h2">Soluciones listas para tu industria</h2>
+            <p class="kd-sub">Módulos que desarrollamos sobre Odoo para necesidades específicas.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="kd-product">
+                    <span class="kd-tag">Seguros</span>
+                    <h3>Vive Seguro</h3>
+                    <p>CRM para agentes y despachos de seguros: cartera de pólizas, cobranza, renovaciones, trámites y portal para el equipo.</p>
+                    <a t-att-href="wa" target="_blank" rel="noopener">Pedir una demostración <i class="fa fa-arrow-right ms-1"/></a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="kd-product">
+                    <span class="kd-tag">Organizaciones</span>
+                    <h3>BitaScout</h3>
+                    <p>Plataforma para grupos scout: registro, asistencia, progresión, tesorería y portal para familias y dirigentes.</p>
+                    <a t-att-href="wa" target="_blank" rel="noopener">Pedir una demostración <i class="fa fa-arrow-right ms-1"/></a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="kd-product kd-product-dark">
+                    <span class="kd-tag">A tu medida</span>
+                    <h3>Tu propia solución</h3>
+                    <p>¿Tu proceso es único? Diseñamos el módulo que tu operación necesita, integrado al resto de Odoo.</p>
+                    <a t-att-href="wa" target="_blank" rel="noopener">Cuéntanos tu idea <i class="fa fa-arrow-right ms-1"/></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. Industrias -->
+<section class="kd-section kd-section-tight" data-snippet="s_kodira_industrias" data-name="Industrias">
+    <div class="container text-center">
+        <span class="kd-eyebrow">Industrias</span>
+        <h2 class="kd-h2 mb-4">Experiencia en negocios como el tuyo</h2>
+        <div class="kd-chips">
+            <span><i class="fa fa-industry"/>Manufactura</span>
+            <span><i class="fa fa-truck"/>Comercio y distribución</span>
+            <span><i class="fa fa-briefcase"/>Servicios profesionales</span>
+            <span><i class="fa fa-shield"/>Seguros</span>
+            <span><i class="fa fa-diamond"/>Joyería y talleres</span>
+            <span><i class="fa fa-cube"/>Impresión 3D y personalización</span>
+            <span><i class="fa fa-users"/>Asociaciones y organizaciones</span>
+            <span><i class="fa fa-gamepad"/>Videojuegos y entretenimiento</span>
+        </div>
+    </div>
+</section>
+
+<!-- 8. Preguntas frecuentes -->
+<section class="kd-section kd-bg-soft" data-snippet="s_kodira_faq" data-name="Preguntas frecuentes">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <span class="kd-eyebrow">Preguntas frecuentes</span>
+                <h2 class="kd-h2">Lo que más nos preguntan</h2>
+                <p class="kd-sub text-start">¿Tienes otra duda? Escríbenos y te respondemos a la brevedad.</p>
+                <a class="btn kd-btn kd-btn-primary mt-2" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>Preguntar por WhatsApp</a>
+            </div>
+            <div class="col-lg-8">
+                <div class="kd-faq">
+                    <details open="open"><summary>¿Qué es Odoo y por qué conviene?</summary><p>Odoo es un sistema de gestión (ERP) modular: ventas, inventario, contabilidad, producción, sitio web y más comparten la misma información. Empiezas con lo que necesitas y agregas módulos conforme creces.</p></details>
+                    <details><summary>¿Cuánto tarda una implementación?</summary><p>Depende del alcance. Un arranque con módulos esenciales puede tomar de 4 a 8 semanas; proyectos con producción, varias empresas o desarrollos a la medida toman más. En el diagnóstico te damos un plan con fechas.</p></details>
+                    <details><summary>¿Community o Enterprise?</summary><p>Community es gratuita y muy completa; Enterprise agrega funciones, soporte oficial y actualizaciones incluidas. Te recomendamos la que mejor equilibra costo y necesidades de tu negocio.</p></details>
+                    <details><summary>¿Pueden migrar mi Odoo a una versión nueva?</summary><p>Sí. Migramos datos y módulos personalizados a Odoo 17, 18 o 19, con pruebas antes de pasar a producción.</p></details>
+                    <details><summary>¿Trabajan con empresas fuera de mi ciudad?</summary><p>Sí. Trabajamos de forma remota con sesiones en línea y, cuando el proyecto lo requiere, de manera presencial.</p></details>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. Llamado final -->
+<section class="kd-cta" data-snippet="s_kodira_cta" data-name="Llamado a la acción">
+    <span class="kd-pixel kd-pixel-5"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container text-center">
+        <h2 class="kd-h2">¿Listo para tener toda tu empresa en un solo sistema?</h2>
+        <p class="kd-lead mx-auto">Agenda un diagnóstico gratuito. Revisamos tus procesos y te decimos por dónde empezar.</p>
+        <div class="kd-actions justify-content-center">
+            <a class="btn kd-btn kd-btn-primary" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>WhatsApp 221 620 9805</a>
+            <a class="btn kd-btn kd-btn-light" href="/contactus">Enviar un mensaje</a>
+        </div>
+    </div>
+</section>
+
+</div>
+</t>
+</template>
+</odoo>
