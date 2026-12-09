@@ -151,8 +151,14 @@ class InsuranceSmnylImport(models.TransientModel):
         if not self.attachment_ids:
             raise UserError(_("Sube el archivo .csv de la cartera (o la lista .xls / páginas .html del portal)."))
         rows, details, ignored = {}, {}, []
+        from ..models import insurance_smnyl_receipt as receipts
+        receipt_rows = []
         for att in self.attachment_ids:
             data = base64.b64decode(att.datas or b"")
+            found = receipts.parse_file(data)
+            if found:   # «vive_seguro_pagos_smnyl_…csv» / recibos: se importa después de la cartera
+                receipt_rows += found
+                continue
             kind = smnyl.detect(data)
             if kind == "csv":
                 for info in smnyl.parse_csv(data):
@@ -182,7 +188,7 @@ class InsuranceSmnylImport(models.TransientModel):
                     ignored.append(att.name)
             else:
                 ignored.append(att.name)
-        if not rows and not details:
+        if not rows and not details and not receipt_rows:
             raise UserError(_("No reconocí ningún archivo del portal de Seguros Monterrey."))
 
         Policy = self.env["insurance.policy"]
@@ -312,7 +318,12 @@ class InsuranceSmnylImport(models.TransientModel):
                 })
             log.append((number, action, ", ".join(notes) or (row.get("contractor") or "")))
 
-        self.write({"state": "done", "result_html": self._result_html(counts, log, ignored)})
+        result = self._result_html(counts, log, ignored)
+        if receipt_rows:
+            from .insurance_smnyl_receipt_import import result_html as receipts_html
+            r_counts, missing = self.env["insurance.smnyl.receipt"].import_rows(receipt_rows)
+            result = "<h5>Recibos y pagos</h5>" + receipts_html(r_counts, missing) + "<h5>Cartera</h5>" + result
+        self.write({"state": "done", "result_html": result})
         return {
             "type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id,
             "view_mode": "form", "target": "new", "name": _("Importar del portal Seguros Monterrey"),

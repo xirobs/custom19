@@ -34,12 +34,11 @@ class InsuranceSmnylReceiptImport(models.TransientModel):
         self.ensure_one()
         if not self.attachment_ids:
             raise UserError(_("Sube el .csv del script o la página guardada del portal (.html / .xls)."))
-        rows = []
-        for att in self.attachment_ids:
-            rows += receipts.parse_file(base64.b64decode(att.datas or b""))
-        if not rows:
-            raise UserError(_("No encontré la tabla de «Consulta de Recibos» ni de «Cobranza Referenciada» en los archivos."))
-        counts, missing = self.env["insurance.smnyl.receipt"].import_rows(rows)
-        self.write({"state": "done", "result_html": result_html(counts, missing)})
+        files = [(att.name, base64.b64decode(att.datas or b"")) for att in self.attachment_ids]
+        counts, missing, cartera_html = self.env["insurance.smnyl.receipt"].import_files(files)
+        if not counts["rows"] and not cartera_html:
+            raise UserError(_("No reconocí los archivos: sube los .csv que descarga el script o la página guardada del portal."))
+        self.write({"state": "done", "result_html": (("<h5>Cartera</h5>" + cartera_html) if cartera_html else "")
+                    + ("<h5>Recibos y pagos</h5>" + result_html(counts, missing) if counts["rows"] else "")})
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id,
                 "view_mode": "form", "target": "new"}

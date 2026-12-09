@@ -789,24 +789,25 @@ class InsuranceTeamPortal(http.Controller):
             return redirect
         result = None
         if request.httprequest.method == "POST":
-            from ..models import insurance_smnyl_receipt as smnyl_receipts
-            rows = []
-            for upload in request.httprequest.files.getlist("files"):
-                data = upload.read()
-                if data:
-                    rows += smnyl_receipts.parse_file(data)
-            if not rows:
+            from markupsafe import Markup
+            files = [(u.filename, u.read()) for u in request.httprequest.files.getlist("files")]
+            files = [(n, d) for n, d in files if d]
+            try:
+                counts, missing, cartera_html = request.env["insurance.smnyl.receipt"].sudo().import_files(files)
+            except UserError as err:
+                return self._back("/equipo/cobranza/seguros-monterrey", error=str(err))
+            if not counts["rows"] and not cartera_html:
                 return self._back("/equipo/cobranza/seguros-monterrey",
-                                  error=_("No encontré la tabla de «Consulta de Recibos» ni de «Cobranza Referenciada» en el archivo."))
-            counts, missing = request.env["insurance.smnyl.receipt"].sudo().import_rows(rows)
-            result = {"counts": counts, "missing": missing}
+                                  error=_("No reconocí los archivos: sube los .csv que descarga el script o la página guardada del portal."))
+            result = {"counts": counts, "missing": missing, "cartera": Markup(cartera_html) if cartera_html else ""}
         base = request.httprequest.host_url.rstrip("/")
         script_url = base + "/insurance_management/static/smnyl/descargar_recibos_smnyl.js"
         bookmarklet = ("javascript:(()=>{var s=document.createElement('script');s.src='%s?v='+Date.now();"
                        "document.body.appendChild(s);})();" % script_url)
         last = request.env["insurance.smnyl.receipt"].sudo().search([], order="synced_at desc", limit=1)
         return self._render("insurance_management.team_coll_smnyl", "collection", result=result,
-                            bookmarklet=bookmarklet, script_url=script_url, last_sync=last.synced_at)
+                            bookmarklet=bookmarklet, script_url=script_url, last_sync=last.synced_at,
+                            cartera_url=base + "/insurance_management/static/smnyl/descargar_cartera_smnyl.js")
 
     # ------------------------------------------------------------------ cobranza por cuotas (vista anterior)
     @http.route(["/equipo/cobranza/cuotas"], type="http", auth="user", website=True)

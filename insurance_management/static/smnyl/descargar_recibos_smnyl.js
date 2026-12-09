@@ -65,7 +65,7 @@
         const set = new Set(cols.filter(Boolean));
         if (set.has("fecha_ingreso")) fuente = "ingresos";
         else if (set.has("anualidad") && (set.has("prima_basica") || set.has("pagos_ingresados"))) fuente = "periodo";
-        else if (!set.has("poliza")) return;
+        else if (!set.has("poliza") && !polizaPagina) return;
         else if (["estatus_cobranza", "numero_intento", "estatus_ultimo_intento", "fecha_ultimo_intento"].some((c) => set.has(c))) fuente = "cobranza";
         else if (["prima_al_cobro", "fecha_pago", "fecha_limite_pago"].some((c) => set.has(c))) fuente = "recibos";
         if (fuente) { header = cols; fuenteVista = fuente; }
@@ -83,6 +83,66 @@
    });
   });
 
+  // recuerda dónde está «Consultas › Recibos» para la descarga completa de cartera (v9)
+  if (nuevos.some((r) => r.fuente === "recibos")) {
+    try { localStorage.setItem("vive_seguro_smnyl_url_recibos", location.href.split("#")[0]); } catch (e) { /* */ }
+  }
+  if ([...document.querySelectorAll("a, input[type='submit'], input[type='button']")].some((b) => /recibos\s*\/?\s*aportaciones|rechazo bancario/i.test(b.value || b.textContent || ""))) {
+    try { localStorage.setItem("vive_seguro_smnyl_url_poliza", location.href.split("#")[0]); } catch (e) { /* */ }
+  }
+  // «Servicios › Portal › Consulta › Rechazo bancario»
+  const POLIZA_EN = POLIZA;
+  const HEAD_RECHAZO = {
+    "fecha": "fecha_ultimo_intento", "fecha de rechazo": "fecha_ultimo_intento", "fecha rechazo": "fecha_ultimo_intento",
+    "fecha de intento": "fecha_ultimo_intento", "fecha del intento": "fecha_ultimo_intento", "fecha de cobro": "fecha_ultimo_intento",
+    "fecha de aplicacion": "fecha_ultimo_intento", "intento": "numero_intento", "no intento": "numero_intento",
+    "no de intento": "numero_intento", "numero de intento": "numero_intento", "num intento": "numero_intento",
+    "numero intento": "numero_intento", "intentos": "numero_intento",
+    "motivo": "estatus_ultimo_intento", "motivo de rechazo": "estatus_ultimo_intento", "motivo rechazo": "estatus_ultimo_intento",
+    "causa": "estatus_ultimo_intento", "causa de rechazo": "estatus_ultimo_intento", "descripcion": "estatus_ultimo_intento",
+    "descripcion del rechazo": "estatus_ultimo_intento", "descripcion rechazo": "estatus_ultimo_intento", "rechazo": "estatus_ultimo_intento",
+    "estatus": "estatus_cobranza", "estado": "estatus_cobranza", "importe": "importe_ultimo_intento",
+    "importe rechazado": "importe_ultimo_intento", "monto": "importe_ultimo_intento", "prima": "importe_ultimo_intento",
+    "recibo": "recibo", "no recibo": "recibo", "numero de recibo": "recibo", "conducto": "conducto",
+    "conducto de cobro": "conducto", "fecha de vencimiento": "fecha_vencimiento", "vencimiento": "fecha_vencimiento",
+    "moneda": "moneda", "poliza": "poliza", "no poliza": "poliza",
+  };
+  function leerRechazos(doc, numero) {
+    const out = [];
+    if (!doc) return out;
+    doc.querySelectorAll("table").forEach((table) => {
+      let header = null;
+      [...table.rows].forEach((tr) => {
+        if (tr.closest("table") !== table) return;
+        const cells = [...tr.cells];
+        if (!header) {
+          const cols = cells.map((c) => HEAD_RECHAZO[norm(txt(c))] || null);
+          const set = new Set(cols.filter(Boolean));
+          if (set.has("fecha_ultimo_intento") && set.size >= 2 && cells.length <= 20) header = cols;
+          return;
+        }
+        const row = { fuente: "cobranza" };
+        header.forEach((col, i) => { if (col && cells[i]) row[col] = txt(cells[i]); });
+        if (!FECHA.test(row.fecha_ultimo_intento || "")) return;
+        const m = (row.poliza || "").toUpperCase().match(POLIZA_EN);
+        if (m) { if (numero && m[1] !== numero) return; row.poliza = m[1]; }
+        else if (numero) row.poliza = numero;
+        else return;
+        if (!row.estatus_cobranza) row.estatus_cobranza = "Rechazado";
+        out.push(row);
+      });
+    });
+    return out;
+  }
+
+  const esRechazo = docs.some((d) => /rechazo bancario/i.test(txt(d.body || d.documentElement)));
+  if (esRechazo && !nuevos.length) {
+    docs.forEach((d) => nuevos.push(...leerRechazos(d)));
+    if (nuevos.length) fuenteVista = "rechazo";
+  }
+  if (esRechazo) {
+    try { localStorage.setItem("vive_seguro_smnyl_url_rechazo", location.href.split("#")[0]); } catch (e) { /* */ }
+  }
   let guardados = [];
   try { guardados = JSON.parse(localStorage.getItem(STORE) || "[]"); } catch (e) { guardados = []; }
   const llave = (r) => [r.fuente, r.poliza, r.recibo, r.fecha_vencimiento, r.fecha_ultimo_intento, r.importe_ultimo_intento, r.prima_al_cobro, r.fecha_ingreso, r.importe_pagado, r.desde].join("|");
@@ -111,7 +171,7 @@
   const deRecibos = todos.filter((r) => r.fuente === "recibos").length;
   const deCobranza = todos.filter((r) => r.fuente === "cobranza").length;
   const deIngresos = todos.filter((r) => r.fuente === "ingresos").length;
-  const NOMBRE = { recibos: "consulta de recibos", cobranza: "cobranza referenciada", ingresos: "detalle de ingresos", periodo: "periodos" };
+  const NOMBRE = { recibos: "consulta de recibos", cobranza: "cobranza referenciada", rechazo: "rechazo bancario", ingresos: "detalle de ingresos", periodo: "periodos" };
   panel.innerHTML = "<b>Vive Seguro · recibos y cobranza</b><br>" +
     (nuevos.length
       ? "Leí <b>" + nuevos.length + "</b> renglones de esta pantalla (" + (NOMBRE[fuenteVista] || "") + ")."

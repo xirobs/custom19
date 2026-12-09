@@ -89,13 +89,13 @@ def _header_key(text):
     return None
 
 
-def _source(cols):
+def _source(cols, page_policy=False):
     cols = set(cols)
     if "fecha_ingreso" in cols:
         return "ingresos"
     if {"anualidad", "prima_basica"} <= cols or {"anualidad", "pagos_ingresados"} <= cols:
         return "periodo"
-    if "poliza" not in cols:
+    if "poliza" not in cols and not page_policy:
         return None
     if {"estatus_cobranza", "numero_intento", "estatus_ultimo_intento", "fecha_ultimo_intento"} & set(cols):
         return "cobranza"
@@ -126,7 +126,7 @@ def parse_html(data):
             texts = [_cell_text(c) for c in cells]
             if header is None:
                 cols = [_header_key(t) for t in texts]
-                found = _source([c for c in cols if c])
+                found = _source([c for c in cols if c], bool(page_policy))
                 if found:
                     header, source = cols, found
                 continue
@@ -134,6 +134,55 @@ def parse_html(data):
             for idx, col in enumerate(header):
                 if col and idx < len(texts):
                     row[col] = texts[idx]
+            row = _finish(row, page_policy)
+            if row:
+                out.append(row)
+    if not out and "rechazo bancario" in smnyl.norm(doc.text_content()):
+        out = parse_rechazo(doc, page_policy)
+    return out
+
+
+RECHAZO_HEADERS = {
+    "fecha": "fecha_ultimo_intento", "fecha de rechazo": "fecha_ultimo_intento", "fecha rechazo": "fecha_ultimo_intento",
+    "fecha de intento": "fecha_ultimo_intento", "fecha del intento": "fecha_ultimo_intento", "fecha de cobro": "fecha_ultimo_intento",
+    "fecha de aplicacion": "fecha_ultimo_intento", "intento": "numero_intento", "no intento": "numero_intento",
+    "no de intento": "numero_intento", "numero de intento": "numero_intento", "num intento": "numero_intento",
+    "numero intento": "numero_intento", "intentos": "numero_intento", "motivo": "estatus_ultimo_intento",
+    "motivo de rechazo": "estatus_ultimo_intento", "motivo rechazo": "estatus_ultimo_intento", "causa": "estatus_ultimo_intento",
+    "causa de rechazo": "estatus_ultimo_intento", "descripcion": "estatus_ultimo_intento",
+    "descripcion del rechazo": "estatus_ultimo_intento", "descripcion rechazo": "estatus_ultimo_intento",
+    "rechazo": "estatus_ultimo_intento", "estatus": "estatus_cobranza", "estado": "estatus_cobranza",
+    "importe": "importe_ultimo_intento", "importe rechazado": "importe_ultimo_intento", "monto": "importe_ultimo_intento",
+    "prima": "importe_ultimo_intento", "recibo": "recibo", "no recibo": "recibo", "numero de recibo": "recibo",
+    "conducto": "conducto", "conducto de cobro": "conducto", "fecha de vencimiento": "fecha_vencimiento",
+    "vencimiento": "fecha_vencimiento", "moneda": "moneda", "poliza": "poliza", "no poliza": "poliza",
+}
+
+
+def _plain(text):
+    return " ".join(re.sub(r"[^a-z ]", " ", smnyl.norm(text)).split())
+
+
+def parse_rechazo(doc, page_policy=""):
+    """«Servicios › Portal › Consulta › Rechazo bancario»: intentos de cobro rechazados."""
+    out = []
+    for table in doc.iter("table"):
+        header = None
+        for tr in table.xpath("./tr|./tbody/tr|./thead/tr"):
+            texts = [_cell_text(c) for c in tr.xpath("./td|./th")]
+            if header is None:
+                cols = [RECHAZO_HEADERS.get(_plain(t)) for t in texts]
+                found = {c for c in cols if c}
+                if "fecha_ultimo_intento" in found and len(found) >= 2 and len(texts) <= 20:
+                    header = cols
+                continue
+            row = {"fuente": "cobranza"}
+            for idx, col in enumerate(header):
+                if col and idx < len(texts):
+                    row[col] = texts[idx]
+            if not smnyl.parse_date(row.get("fecha_ultimo_intento")):
+                continue
+            row.setdefault("estatus_cobranza", "Rechazado")
             row = _finish(row, page_policy)
             if row:
                 out.append(row)
@@ -314,7 +363,8 @@ class InsuranceSmnylReceipt(models.Model):
             vals["key"] = "P|%s|%s" % (vals["policy_number"], vals["period_from"] or "")
             return vals
         if vals["source"] == "cobranza" and vals["receipt_number"]:
-            vals["key"] = "C|%s|%s|%s" % (vals["policy_number"], vals["receipt_number"], vals["due_date"] or "")
+            vals["key"] = "C|%s|%s|%s|%s" % (vals["policy_number"], vals["receipt_number"], vals["due_date"] or "",
+                                              vals["attempt_date"] or "")
         elif vals["source"] == "cobranza":
             # sin número de recibo (p. ej. TDD): el intento + importe identifican el cobro
             vals["key"] = "C|%s||%s|%s|%.2f" % (vals["policy_number"], vals["due_date"] or "",
@@ -322,6 +372,33 @@ class InsuranceSmnylReceipt(models.Model):
         else:
             vals["key"] = "R|%s|%s|%s" % (vals["policy_number"], vals["receipt_number"] or "", vals["due_date"] or "")
         return vals
+
+    @api.model
+    def import_files(self, files):
+        """files: [(nombre, bytes)]. Cartera (csv del script / lista / detalle) primero, luego recibos y pagos.
+
+        Devuelve (counts, missing, cartera_html)."""
+        import base64
+        from . import smnyl_portal_parser as cartera_parser
+        receipt_rows, cartera = [], []
+        for name, data in files:
+            rows = parse_file(data)
+            if rows:
+                receipt_rows += rows
+            elif cartera_parser.detect(data):
+                cartera.append((name, data))
+        cartera_html = ""
+        if cartera:
+            wiz = self.env["insurance.smnyl.import"].sudo().create({
+                "attachment_ids": [(0, 0, {"name": name or "cartera.csv", "datas": base64.b64encode(data)})
+                                   for name, data in cartera],
+            })
+            wiz.action_import()
+            cartera_html = str(wiz.result_html or "").split("<table")[0]
+        counts, missing = ({"rows": 0, "created": 0, "updated": 0, "paid": 0, "policies": 0}, [])
+        if receipt_rows:
+            counts, missing = self.import_rows(receipt_rows)
+        return counts, missing, cartera_html
 
     @api.model
     def import_rows(self, rows):

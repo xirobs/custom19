@@ -1937,7 +1937,8 @@
             </t>
             <section t-if="result" class="o_it_panel o_it_smnyl_result">
                 <h2 class="o_it_h2"><i class="fa fa-check-circle"/> Listo</h2>
-                <div class="o_it_facts">
+                <div t-if="result.get('cartera')" class="o_it_smnyl_cartera"><b>Cartera:</b> <t t-out="result['cartera']"/></div>
+                <div t-if="result['counts']['rows']" class="o_it_facts">
                     <div><small>Renglones leídos</small><b t-out="result['counts']['rows']"/></div>
                     <div><small>Nuevos / actualizados</small><b><t t-out="result['counts']['created']"/> / <t t-out="result['counts']['updated']"/></b></div>
                     <div><small>Pólizas actualizadas</small><b t-out="result['counts']['policies']"/></div>
@@ -1945,12 +1946,23 @@
                 </div>
                 <p t-if="result['missing']" class="o_it_hint mt-2"><i class="fa fa-exclamation-triangle"/> No están en Vive Seguro (se ligarán solas cuando se importen): <t t-out="', '.join(result['missing'][:60])"/><t t-if="len(result['missing']) &gt; 60"> …</t></p>
             </section>
+            <section class="o_it_panel o_it_smnyl_full">
+                <h2 class="o_it_h2"><i class="fa fa-magic"/> Toda la cartera de una vez (recomendado)</h2>
+                <p>El script de descarga de cartera <b>(v9.1)</b> recorre todas las pólizas como antes y, de cada una, entra a <b>Seguros › Póliza › (número) › Recibos/Aportaciones</b>: prima al cobro, fecha de vencimiento, fecha límite, fecha de pago y estatus; en vida flexible / universal, <b>Periodos</b> y <b>Detalle Ingresos</b> (fecha de ingreso, importe, moneda, tipo de cambio, importe UDI). Al final consulta <b>Servicios › Portal › Consulta › Rechazo bancario</b> (fecha, motivo e importe de cada cobro rechazado).</p>
+                <ol class="o_it_smnyl_list">
+                    <li>En el portal abre <b>Consultas › Pólizas</b> (la lista).</li>
+                    <li>Abre la consola (<b>Cmd + Option + J</b>), pega el script <a t-att-href="cartera_url" download="descargar_cartera_smnyl.js">descargar_cartera_smnyl.js</a> y Enter. Para probar viene con <code>LIMITE = 3</code>; cámbialo a <code>0</code> para todas.</li>
+                    <li>Se descargan dos archivos: <i>vive_seguro_cartera_smnyl_…csv</i> y <i>vive_seguro_pagos_smnyl_…csv</i>. Súbelos <b>juntos</b> abajo (paso 3).</li>
+                </ol>
+                <p class="o_it_hint small mb-0">Si alguna de esas pantallas no se abre sola, entra a ella una vez y toca el marcador del paso 2: queda guardada para la siguiente corrida.</p>
+            </section>
             <section class="o_it_panel">
                 <h2 class="o_it_h2"><span class="o_it_step">1</span> Consulta en el portal de agentes</h2>
                 <ul class="o_it_smnyl_list">
                     <li><b>Consultas › Recibos</b>: Gastos Médicos y Vida, por póliza o con <i>Filtros</i> (ramo y fechas) para traer muchas a la vez.</li>
                     <li><b>Consulta de Cobranza Referenciada</b>: elige el ramo y <i>Conductos de cobro: Todos</i>.</li>
-                    <li><b>Vida flexible / universal</b> (Imagina Ser, etc.): abre la póliza en la pantalla de <i>Periodos</i> y <i>Detalle Ingresos</i> (fecha de ingreso, importe, moneda, tipo de cambio, importe UDI). Corre el marcador en cada póliza; se van juntando.</li>
+                    <li><b>Servicios › Portal › Consulta › Rechazo bancario</b>: los cobros rechazados (fecha, motivo e importe).</li>
+                    <li><b>Seguros › Póliza › (número) › Recibos/Aportaciones</b>: en vida flexible / universal muestra <i>Periodos</i> y <i>Detalle Ingresos</i> (fecha de ingreso, importe, moneda, tipo de cambio, importe UDI). Corre el marcador en cada póliza; se van juntando.</li>
                 </ul>
                 <p class="o_it_hint mb-0">Da clic en <b>Aceptar</b> para que se vea la tabla de resultados.</p>
             </section>
@@ -1971,7 +1983,7 @@
                 <form action="/equipo/cobranza/seguros-monterrey" method="post" enctype="multipart/form-data" class="o_it_smnyl_upload">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <label class="visually-hidden" for="smnyl_files">Archivos</label>
-                    <input id="smnyl_files" type="file" name="files" multiple="multiple" accept=".csv,.html,.htm,.xls,text/csv,text/html" class="form-control" required="required"/>
+                    <input id="smnyl_files" type="file" name="files" multiple="multiple" accept=".csv,.html,.htm,.xls,.xlsx,text/csv,text/html" class="form-control" required="required"/>
                     <button type="submit" class="btn o_it_btn"><i class="fa fa-upload"/> Actualizar recibos</button>
                 </form>
                 <p class="o_it_hint small mt-2 mb-0">Los recibos «Cobrado» con fecha de pago se marcan como pagados en Cobranza (y cuentan en Pólizas de primer año).<t t-if="last_sync"> Última actualización: <t t-out="svc.local(last_sync).strftime('%d/%m/%Y %H:%M')"/>.</t></p>
