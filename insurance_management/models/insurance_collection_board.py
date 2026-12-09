@@ -172,6 +172,19 @@ class InsuranceCollectionNotice(models.Model):
         "Ya existe un aviso de ese tipo para este vencimiento.",
     )
 
+    def write(self, vals):
+        newly_sent = self.filtered(lambda n: n.state == "prepared") if vals.get("state") == "sent" else self.browse()
+        res = super().write(vals)
+        for notice in newly_sent:
+            # bitácora: el aviso por WhatsApp queda en la póliza y en el contacto
+            policy = notice.policy_id
+            phone = policy.partner_id._insurance_phone() if policy.partner_id else ""
+            origin = _("Aviso de cobranza · vence %s") % (notice.due_date.strftime("%d/%m/%Y") if notice.due_date else "")
+            for target in (policy, policy.partner_id):
+                target._ins_log_sent("whatsapp", "", notice.message or "", recipient=phone, origin=origin,
+                                     author=notice.user_id.partner_id or None, body_is_html=False)
+        return res
+
     def action_mark_sent(self):
         self.filtered(lambda n: n.state == "prepared").write(
             {"state": "sent", "sent_at": fields.Datetime.now(), "user_id": self.env.user.id})

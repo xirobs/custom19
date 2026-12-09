@@ -605,10 +605,47 @@ function setupMessages(root) {
             }
             const body = ((text && text.value) || "").replaceAll("{nombre}", btn.dataset.name || "");
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(body)}`, "_blank", "noopener");
+            logWhatsapp(btn.dataset.log, body);
             btn.closest(".o_it_msg_row").classList.add("o_it_done");
             btn.innerHTML = '<i class="fa fa-check"></i> Abierto';
         })
     );
+}
+
+// WhatsApp abierto con mensaje → nota en el chatter del registro (data-log="modelo,id")
+function logWhatsapp(ref, text) {
+    if (!ref || !text) {
+        return;
+    }
+    const tokenInput = document.querySelector("input[name='csrf_token']");
+    const token = (tokenInput && tokenInput.value) || (window.odoo && window.odoo.csrf_token) || "";
+    const data = new FormData();
+    data.append("ref", ref);
+    data.append("text", text);
+    data.append("csrf_token", token);
+    try {
+        if (!(navigator.sendBeacon && navigator.sendBeacon("/equipo/registrar-whatsapp", data))) {
+            fetch("/equipo/registrar-whatsapp", { method: "POST", body: data, credentials: "same-origin", keepalive: true });
+        }
+    } catch (e) {
+        /* la bitácora no debe estorbar el envío */
+    }
+}
+
+function setupWhatsappLog(root) {
+    root.addEventListener("click", (ev) => {
+        const a = ev.target.closest("a[data-log][href*='wa.me']");
+        if (!a) {
+            return;
+        }
+        let text = "";
+        try {
+            text = new URL(a.href).searchParams.get("text") || "";
+        } catch (e) {
+            text = "";
+        }
+        logWhatsapp(a.dataset.log, text);
+    });
 }
 
 function init() {
@@ -618,6 +655,7 @@ function init() {
     }
     setupNavigation(root);
     setupMessages(root);
+    setupWhatsappLog(root);
     // el menú «Llamar a la aseguradora» se cierra al tocar fuera
     document.addEventListener("click", (ev) => {
         root.querySelectorAll("details.o_it_call[open]").forEach((d) => {

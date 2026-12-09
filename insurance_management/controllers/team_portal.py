@@ -37,13 +37,14 @@ BLOCK_URL["stats"] = "/equipo/estadisticas"
 SEARCH_PAGES = ("portfolio", "crm", "emission", "collection", "anniversary", "renewal", "procedure", "claim", "hospital")
 BLOCK_URL["messages"] = "/equipo/mensajes"
 BLOCK_URL["firstyear"] = "/equipo/primer-ano"
+# Mismo orden que el menú de la plataforma (Cobranza, Tablero, CRM, Pólizas, Renovaciones, Trámites, Siniestros…)
 NAV = [
-    ("portfolio", "Mi cartera", "fa-briefcase"),
-    ("crm", "CRM", "fa-handshake-o"),
-    ("emission", "Emisiones", "fa-pencil-square-o"),
     ("collection", "Cobranza", "fa-money"),
-    ("anniversary", "Aniversario", "fa-gift"),
+    ("crm", "CRM", "fa-handshake-o"),
+    ("portfolio", "Mi cartera", "fa-briefcase"),
+    ("emission", "Emisiones", "fa-pencil-square-o"),
     ("renewal", "Renovación", "fa-refresh"),
+    ("anniversary", "Aniversario", "fa-gift"),
     ("procedure", "Trámites", "fa-clipboard"),
     ("claim", "Siniestros", "fa-ambulance"),
     ("hospital", "Hospitalizaciones / Programaciones", "fa-hospital-o"),
@@ -72,7 +73,9 @@ class InsuranceTeamPortal(http.Controller):
     # ------------------------------------------------------------------ helpers
     @staticmethod
     def _svc():
-        return request.env["insurance.team.portal"]
+        # en el idioma del usuario (como la plataforma): nombres de etapas, ramos, etc. iguales en ambos lados
+        user = request.env.user
+        return request.env["insurance.team.portal"].with_context(lang=user.lang or request.env.lang)
 
     @staticmethod
     def _back(url, error=None, ok=None, **params):
@@ -837,6 +840,15 @@ class InsuranceTeamPortal(http.Controller):
         except ERRORS as e:
             return self._back("/equipo/cobranza/cuotas", error=_msg(e), vista=back_vista)
         return self._back("/equipo/cobranza/cuotas", ok=_("Recordatorio enviado por correo."), vista=back_vista)
+
+    @http.route(["/equipo/registrar-whatsapp"], type="http", auth="user", website=True, methods=["POST"])
+    def team_log_whatsapp(self, ref=None, text=None, **kw):
+        """El portal avisa (en segundo plano) que se abrió un WhatsApp con mensaje: queda en el chatter."""
+        try:
+            self._svc().log_whatsapp(ref, text)
+        except ERRORS:
+            pass
+        return request.make_response("ok", headers=[("Content-Type", "text/plain")])
 
     @http.route(["/equipo/cobranza/<int:line_id>/whatsapp"], type="http", auth="user", website=True)
     def team_collection_whatsapp(self, line_id, **kw):

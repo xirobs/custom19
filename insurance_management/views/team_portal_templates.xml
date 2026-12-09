@@ -963,7 +963,7 @@
                         <div t-foreach="rows" t-as="r" t-attf-class="o_it_msg_row #{'o_it_off' if not r['phone'] else ''}">
                             <span class="o_it_msg_who"><b t-out="r['partner'].name"/><small t-out="r['products'] or r['policies']"/></span>
                             <span class="o_it_msg_mail" t-out="r['phone'] or 'Sin teléfono'"/>
-                            <a t-if="r['phone']" href="#" class="btn btn-sm o_it_btn_wa o_it_wa_send" t-att-data-phone="r['phone']" t-att-data-name="(r['partner'].name or '').split(' ')[0].title()"><i class="fa fa-whatsapp"/> Enviar</a>
+                            <a t-if="r['phone']" href="#" class="btn btn-sm o_it_btn_wa o_it_wa_send" t-att-data-log="'res.partner,%s' % r['partner'].id" t-att-data-phone="r['phone']" t-att-data-name="(r['partner'].name or '').split(' ')[0].title()"><i class="fa fa-whatsapp"/> Enviar</a>
                         </div>
                         <p t-if="not rows" class="o_it_empty_line">No hay clientes con este filtro.</p>
                     </div>
@@ -2173,7 +2173,7 @@
                     <div class="o_it_row_amount" t-out="money(ln.paid_amount if view == 'paid' else (ln.balance or ln.amount), ln.currency_id)"/>
                     <div t-if="view == 'paid'" class="o_it_row_actions">
                         <a t-att-href="'/equipo/pdf/cobranza/%s' % ln.id" class="btn btn-sm o_it_btn_light"><i class="fa fa-file-pdf-o o_it_pdf"/> <span>Comprobante</span></a>
-                        <a t-if="svc.wa_link(ln.partner_id, '')" t-att-href="svc.wa_link(ln.partner_id, 'Hola %s, recibimos su pago de la póliza %s. ¡Gracias!' % ((ln.partner_id.name or '').split(' ')[0], ln.policy_id.name))" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>Agradecer</span></a>
+                        <a t-if="svc.wa_link(ln.partner_id, '')" t-att-href="svc.wa_link(ln.partner_id, 'Hola %s, recibimos su pago de la póliza %s. ¡Gracias!' % ((ln.partner_id.name or '').split(' ')[0], ln.policy_id.name))" t-att-data-log="'insurance.installment,%s' % ln.id" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>Agradecer</span></a>
                     </div>
                     <div t-if="view != 'paid'" class="o_it_row_actions">
                         <a t-att-href="'/equipo/cobranza/%s/whatsapp' % ln.id" target="_blank" class="btn btn-sm o_it_btn_wa" t-att-aria-label="'WhatsApp a %s' % ln.partner_id.name"><i class="fa fa-whatsapp"/> <span>WhatsApp</span></a>
@@ -2824,7 +2824,7 @@
                     <div class="o_it_row_actions">
                         <t t-set="ph" t-value="p.partner_id._insurance_phone()"/>
                         <a t-if="ph" t-att-href="'tel:%s' % ph" class="btn btn-sm o_it_btn_light"><i class="fa fa-phone"/> <span>Llamar</span></a>
-                        <a t-if="ph" t-att-href="svc.wa_link(ph, ('Hola %s, su póliza %s vence el %s. Le comparto las opciones para renovarla.' if is_renewal else 'Hola %s, su póliza %s cumple un año más el %s. Me gustaría revisar con usted sus beneficios.') % ((p.partner_id.name or '').split(' ')[0], p.name, r['date'].strftime('%d/%m/%Y') if r['date'] else ''))" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>WhatsApp</span></a>
+                        <a t-if="ph" t-att-href="svc.wa_link(ph, ('Hola %s, su póliza %s vence el %s. Le comparto las opciones para renovarla.' if is_renewal else 'Hola %s, su póliza %s cumple un año más el %s. Me gustaría revisar con usted sus beneficios.') % ((p.partner_id.name or '').split(' ')[0], p.name, r['date'].strftime('%d/%m/%Y') if r['date'] else ''))" t-att-data-log="'insurance.policy,%s' % p.id" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>WhatsApp</span></a>
                         <details class="o_it_pay o_it_task_log">
                             <summary class="btn btn-sm o_it_btn"><i class="fa fa-pencil"/> Registrar avance</summary>
                             <t t-call="insurance_management.team_log_form">

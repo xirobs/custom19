@@ -95,10 +95,33 @@
         <field name="context">{
             'default_type': 'opportunity',
             'default_is_insurance_opportunity': True,
+            'insurance_crm': True,
         }</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Cree la primera oportunidad de seguros</p>
             <p>Queda en este tablero, no en el CRM comercial, aunque todavía no elija la oferta.</p>
+        </field>
+    </record>
+
+    <!-- Etapas: casilla «CRM de seguros» (misma lista en la plataforma y en el portal). -->
+    <record id="crm_stage_form_insurance" model="ir.ui.view">
+        <field name="name">crm.stage.form.insurance</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <field name="is_won" position="after">
+                <field name="insurance_stage"/>
+            </field>
+        </field>
+    </record>
+    <record id="crm_stage_tree_insurance" model="ir.ui.view">
+        <field name="name">crm.stage.list.insurance</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_tree"/>
+        <field name="arch" type="xml">
+            <field name="is_won" position="after">
+                <field name="insurance_stage"/>
+            </field>
         </field>
     </record>
 

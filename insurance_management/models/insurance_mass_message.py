@@ -118,10 +118,17 @@ class InsuranceMassMessage(models.Model):
                     "attachment_ids": [(6, 0, msg.attachment_ids.ids)],
                     "auto_delete": False,
                     "insurance_mass_message_id": msg.id,
-                    "model": "res.partner",
-                    "res_id": partner.id,
                 })
             Mail.create(vals)
+            # bitácora: nota en el contacto y en sus pólizas vigentes
+            Policy = self.env["insurance.policy"].sudo()
+            origin = _("Mensaje masivo")
+            for partner in partners:
+                policies = Policy.search([("partner_id", "=", partner.id), ("state", "=", "confirmed")])
+                body = str(msg._render_for(partner))
+                for target in (partner, policies):
+                    target._ins_log_sent("email", msg.name, body, recipient=partner.email.strip(),
+                                         origin=origin, author=msg.user_id.partner_id or None)
             msg.write({"state": "sent", "sent_date": fields.Datetime.now(), "partner_ids": [(6, 0, partners.ids)]})
         cron = self.env.ref("mail.ir_cron_mail_scheduler_action", raise_if_not_found=False)
         if cron:

@@ -59,6 +59,10 @@ def request_list(post, key):
     return [raw] if isinstance(raw, str) else list(raw)
 
 
+
+WA_LOG_MODELS = ("res.partner", "insurance.policy", "insurance.installment", "crm.lead",
+                 "insurance.procedure", "insurance.claim", "insurance.task")
+
 class InsuranceTeamPortal(models.AbstractModel):
     _name = "insurance.team.portal"
     _description = "Portal del equipo de seguros"
@@ -887,9 +891,37 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def collection_log_whatsapp(self, line_id):
         line = self._record("collection", line_id)
-        line.message_post(body=_("Recordatorio enviado por WhatsApp desde el portal."),
-                          author_id=self._author().id, subtype_xmlid="mail.mt_note")
+        text = self.collection_reminder_text(line)
+        phone = line.partner_id._insurance_phone() if line.partner_id else ""
+        origin = _("Recordatorio de pago · cuota %s de la póliza %s") % (line.number or "", line.policy_id.name or "")
+        for target in (line, line.policy_id, line.partner_id):
+            target._ins_log_sent("whatsapp", "", text, recipient=phone, origin=origin, author=self._author(),
+                                 body_is_html=False)
         return line
+
+    @api.model
+    def log_whatsapp(self, ref, text):
+        """WhatsApp abierto desde el portal (botón con ``data-log="modelo,id"``): nota en el registro."""
+        model, _sep, rid = (ref or "").partition(",")
+        if model not in WA_LOG_MODELS or model not in self.env or not rid.isdigit():
+            return False
+        record = self.env[model].sudo().browse(int(rid)).exists()
+        if not record or not hasattr(record, "_ins_log_sent"):
+            return False
+        partner = record if model == "res.partner" else (record.partner_id if "partner_id" in record._fields else False)
+        phone = partner._insurance_phone() if partner else ""
+        targets = [record]
+        if model == "insurance.installment" and record.policy_id:
+            targets.append(record.policy_id)
+        if model != "res.partner" and partner:
+            targets.append(partner)
+        label = {"insurance.policy": _("Póliza %s"), "insurance.installment": _("Cuota de la póliza %s")}.get(model)
+        name = record.policy_id.name if model == "insurance.installment" else (record.name if "name" in record._fields else record.display_name)
+        origin = label % (name or "") if label else ""
+        for target in targets:
+            target._ins_log_sent("whatsapp", "", (text or "")[:4000], recipient=phone, origin=origin,
+                                 author=self._author(), body_is_html=False)
+        return True
 
     # ------------------------------------------------------------------ CRM
     @api.model
@@ -903,32 +935,23 @@ class InsuranceTeamPortal(models.AbstractModel):
         if key == "won":
             return Stage.search([("is_won", "=", True)], limit=1)
         if key == "first":
-            return Stage.search([], order="sequence, id", limit=1)
+            return Stage.search([("insurance_stage", "=", True), ("is_won", "=", False)], order="sequence, id", limit=1) \
+                or Stage.search([], order="sequence, id", limit=1)
         return Stage
 
     @staticmethod
     def _stage_key(stage):
-        """Las etapas con el mismo nombre (sin importar mayúsculas ni espacios) se muestran como una sola."""
-        return "".join((stage.name or "").lower().split())
+        """Cada etapa es su propia columna, igual que en el tablero de la plataforma."""
+        return stage.id
 
     @api.model
     def _crm_stages(self):
-        """Etapas del CRM de seguros igual que el tablero «Oportunidades de seguros» de la plataforma.
-
-        Mismo criterio que Odoo: etapas generales (sin equipo) + las del equipo de ventas de las
-        oportunidades de seguros + las que ya tienen oportunidades de seguros, todas juntas en el orden
-        de Odoo (secuencia, nombre). Las que se llaman igual se juntan en una sola columna."""
-        Stage = self.env["crm.stage"].sudo()
-        leads = self.env["crm.lead"].sudo().search(
-            [("is_insurance_opportunity", "=", True), ("type", "=", "opportunity")])
-        teams = leads.mapped("team_id")
-        domain = [("team_ids", "=", False)]
-        if teams:
-            domain = ["|", ("team_ids", "=", False), ("team_ids", "in", teams.ids)]
-        stages = Stage.search(domain) | leads.mapped("stage_id")
+        """Etapas del CRM de seguros, las mismas del tablero «Oportunidades de seguros» de la plataforma:
+        las marcadas «CRM de seguros» + las que tienen oportunidades de seguros, en orden (secuencia, nombre)."""
+        stages = self.env["crm.stage"].sudo()._insurance_stages()
         lost = self.env.ref("insurance_management.crm_stage_lost_publicity", raise_if_not_found=False)
-        if lost:
-            stages |= lost.sudo()
+        if lost and lost.insurance_stage:
+            stages = (stages | lost.sudo()).sorted(lambda st: (st.sequence, (st.name or "").lower(), st.id))
         columns, seen = [], set()
         for stage in stages.sorted(lambda st: (st.sequence, (st.name or "").lower(), st.id)):
             key = self._stage_key(stage)

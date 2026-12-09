@@ -38,3 +38,5 @@ from . import insurance_team_messages
 from . import insurance_firstyear
 from . import insurance_team_search
 from . import insurance_smnyl_receipt
+from . import insurance_sent_log
+from . import insurance_crm_stage
