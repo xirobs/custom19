@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Íconos de línea (estilo Lucide), uso: t-call con i = nombre -->
+    <template id="icon" name="Red Scout · ícono">
+        <svg t-attf-class="rsi-ic #{cls or ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <t t-if="i == 'users'"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></t>
+            <t t-elif="i == 'compass'"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></t>
+            <t t-elif="i == 'heart'"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></t>
+            <t t-elif="i == 'tent'"><path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/></t>
+            <t t-elif="i == 'globe'"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></t>
+            <t t-elif="i == 'cap'"><path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></t>
+            <t t-elif="i == 'chat'"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></t>
+            <t t-elif="i == 'route'"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></t>
+            <t t-elif="i == 'shirt'"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></t>
+            <t t-elif="i == 'shield'"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></t>
+            <t t-elif="i == 'check'"><path d="M20 6 9 17l-5-5"/></t>
+            <t t-elif="i == 'arrow'"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></t>
+            <t t-elif="i == 'menu'"><path d="M4 6h16M4 12h16M4 18h16"/></t>
+            <t t-elif="i == 'pin'"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></t>
+            <t t-elif="i == 'sprout'"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></t>
+            <t t-elif="i == 'search'"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></t>
+            <t t-elif="i == 'chevron'"><path d="m6 9 6 6 6-6"/></t>
+            <t t-elif="i == 'building'"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></t>
+            <t t-elif="i == 'flag'"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.8v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a8 8 0 0 0-4 1"/></t>
+        </svg>
+    </template>
+
+    <!-- Paisaje de montañas y pinos (sin fotos de terceros) -->
+    <template id="landscape" name="Red Scout · paisaje">
+        <svg class="rsi-landscape" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#E0A936" opacity=".55"><circle cx="1180" cy="90" r="2"/><circle cx="1010" cy="60" r="1.5"/><circle cx="1290" cy="150" r="1.5"/><circle cx="880" cy="120" r="1.2"/><circle cx="1370" cy="70" r="1.2"/><circle cx="760" cy="50" r="1"/></g>
+            <circle cx="1120" cy="190" r="70" fill="#E0A936" opacity=".12"/>
+            <path d="M0 300 L180 170 L300 250 L470 120 L640 260 L800 150 L980 270 L1150 140 L1300 230 L1440 160 L1440 420 L0 420Z" fill="#1B3A57" opacity=".7"/>
+            <path d="M0 340 L140 260 L260 320 L420 230 L600 330 L760 250 L920 330 L1080 240 L1260 330 L1440 260 L1440 420 L0 420Z" fill="#16324D"/>
+            <g fill="#0C1E30">
+                <path d="M0 420 L0 370 L1440 360 L1440 420Z"/>
+                <path d="M70 380 l22 -70 l22 70z M100 385 l16 -52 l16 52z M1240 378 l24 -78 l24 78z M1280 384 l17 -56 l17 56z M1330 380 l20 -64 l20 64z M560 385 l15 -48 l15 48z M590 388 l12 -38 l12 38z"/>
+            </g>
+        </svg>
+    </template>
+
+    <template id="page_red" name="Red de Grupos Scouts Independientes">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title">Red de Grupos Scouts Independientes | Fraternidad y colaboración</t>
+            <t t-set="website_meta_description">Comunidad de grupos scouts que comparte experiencias, proyectos, capacitación y actividades desde la fraternidad, la colaboración y el servicio.</t>
+            <t t-set="logo_url" t-value="'/website_red_scout/static/src/img/flor_de_lis.png'"/>
+            <div id="wrap" class="rsi">
+                <!-- ================= Encabezado ================= -->
+                <header class="rsi-header" id="inicio">
+                    <div class="rsi-container rsi-header__in">
+                        <a href="#inicio" class="rsi-brand">
+                            <span class="rsi-brand__logo"><img t-att-src="logo_url" alt="Flor de lis de la Red de Grupos Scouts Independientes"/></span>
+                            <span class="rsi-brand__text">
+                                <span class="rsi-brand__name">Red de Grupos<br/>Scouts Independientes</span>
+                                <span class="rsi-brand__tag">Fraternidad · Colaboración · Servicio</span>
+                            </span>
+                        </a>
+                        <nav class="rsi-nav" aria-label="Secciones">
+                            <a href="#red">La Red</a>
+                            <a href="#filosofia">Filosofía</a>
+                            <a href="#proyectos">Proyectos</a>
+                            <a href="#participar">Cómo participar</a>
+                            <a href="#directorio">Directorio</a>
+                            <a href="/seguro/entrar" class="rsi-nav__seguro"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t>Red Seguro Scout</a>
+                        </nav>
+                        <button type="button" class="rsi-burger" aria-label="Abrir menú" aria-expanded="false">
+                            <t t-call="website_red_scout.icon"><t t-set="i" t-value="'menu'"/></t>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ================= Portada ================= -->
+                <section class="rsi-hero">
+                    <t t-call="website_red_scout.landscape"/>
+                    <div class="rsi-container rsi-hero__in">
+                        <div class="rsi-hero__copy">
+                            <span class="rsi-pill"><i/>Unidos por el escultismo</span>
+                            <h1>Una misma hermandad. <span>Diferentes caminos.</span></h1>
+                            <p class="rsi-hero__lead">Una fraternidad de grupos que colaboran, se apoyan y trabajan juntos en beneficio del escultismo. Somos grupos y organizaciones scouts que desean encontrarse, compartir experiencias y trabajar juntos. <strong>La unidad no exige uniformidad.</strong></p>
+                            <div class="rsi-hero__cta">
+                                <a href="#unete" class="rsi-btn rsi-btn--gold">¿Te gustaría ser parte de la Red? <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a>
+                                <a href="#red" class="rsi-btn rsi-btn--ghost">Conócenos</a>
+                            </div>
+                        </div>
+                        <aside class="rsi-hero__card">
+                            <img t-att-src="logo_url" alt="" class="rsi-hero__logo"/>
+                            <div class="rsi-stats">
+                                <div><b t-out="group_count"/><span>grupos</span></div>
+                                <div><b t-out="state_count"/><span>estados</span></div>
+                                <div><b t-out="country_count"/><span>países</span></div>
+                            </div>
+                            <p class="rsi-hero__values">Fraternidad · Colaboración · Servicio</p>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- ================= La Red ================= -->
+                <section class="rsi-section" id="red">
+                    <div class="rsi-container">
+                        <div class="rsi-head">
+                            <span class="rsi-kicker">Conoce la Red</span>
+                            <h2>Un espacio de encuentro entre grupos scouts</h2>
+                            <p>Cada grupo y organización conserva su identidad, sus estatutos y su autonomía.</p>
+                        </div>
+                        <div class="rsi-grid rsi-grid--2">
+                            <article class="rsi-card">
+                                <span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'users'"/></t></span>
+                                <h3>¿Qué es la Red?</h3>
+                                <p>Es un espacio de encuentro, amistad y cooperación entre grupos scouts que comparten proyectos, experiencias, recursos y oportunidades de desarrollo.</p>
+                            </article>
+                            <article class="rsi-card">
+                                <span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'compass'"/></t></span>
+                                <h3>¿Qué no es?</h3>
+                                <p>No es una asociación, ni una estructura de autoridad. No existe membresía, inscripción, registro, cuotas ni protocolo de ingreso.</p>
+                            </article>
+                        </div>
+
+                        <div class="rsi-head rsi-head--spaced">
+                            <span class="rsi-kicker">Una comunidad abierta</span>
+                            <h2>¿Quiénes pueden formar parte?</h2>
+                            <p>La fraternidad scout es más grande que las diferencias entre organizaciones.</p>
+                        </div>
+                        <div class="rsi-grid rsi-grid--3">
+                            <article class="rsi-card rsi-card--soft">
+                                <span class="rsi-icon rsi-icon--navy"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'tent'"/></t></span>
+                                <h3 class="rsi-serif">Grupos scouts independientes</h3>
+                                <p>Grupos que trabajan de manera autónoma y desean compartir actividades y experiencias.</p>
+                            </article>
+                            <article class="rsi-card rsi-card--soft">
+                                <span class="rsi-icon rsi-icon--navy"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'users'"/></t></span>
+                                <h3 class="rsi-serif">Grupos de asociaciones</h3>
+                                <p>Grupos pertenecientes a cualquier asociación scout que compartan nuestro espíritu de respeto y colaboración.</p>
+                            </article>
+                            <article class="rsi-card rsi-card--soft">
+                                <span class="rsi-icon rsi-icon--navy"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'globe'"/></t></span>
+                                <h3 class="rsi-serif">Asociaciones y organizaciones</h3>
+                                <p>Organizaciones nacionales e internacionales que compartan esta filosofía del escultismo.</p>
+                            </article>
+                        </div>
+                        <p class="rsi-welcome">Todos son bienvenidos y conservan su identidad, programas y autonomía.</p>
+                    </div>
+                </section>
+
+                <!-- ================= Filosofía ================= -->
+                <section class="rsi-section rsi-section--sand" id="filosofia">
+                    <div class="rsi-container">
+                        <div class="rsi-head">
+                            <span class="rsi-kicker">Lo que nos mueve</span>
+                            <h2>Misión y visión</h2>
+                            <p>Un propósito compartido, respetando la identidad de cada grupo.</p>
+                        </div>
+                        <div class="rsi-grid rsi-grid--mv">
+                            <article class="rsi-card rsi-card--top-wine">
+                                <div class="rsi-card__title"><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'heart'"/></t></span><h3 class="rsi-serif rsi-xl">Nuestra misión</h3></div>
+                                <p>Unir a grupos y organizaciones scouts mediante la fraternidad, el respeto y la colaboración, promoviendo actividades, capacitación y servicio en beneficio del escultismo.</p>
+                            </article>
+                            <article class="rsi-card rsi-card--top-gold">
+                                <div class="rsi-card__title"><span class="rsi-icon rsi-icon--gold"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'compass'"/></t></span><h3 class="rsi-serif rsi-xl">Nuestra visión</h3></div>
+                                <p>Construir una comunidad scout sin barreras ni fronteras, donde prevalezcan la unidad sobre la uniformidad, la amistad y el trabajo en equipo, respetando la autonomía de cada grupo y sin necesidad de una autoridad central.</p>
+                            </article>
+                            <article class="rsi-principle">
+                                <span class="rsi-kicker rsi-kicker--gold">Nuestro principio</span>
+                                <p class="rsi-serif">“La unidad no exige uniformidad.”</p>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rsi-values">
+                    <div class="rsi-container rsi-values__in">
+                        <div>
+                            <h2 class="rsi-serif">Nuestros valores</h2>
+                            <p class="rsi-values__closing"><strong>Una forma accesible de vivir el escultismo.</strong> Promueve un escultismo práctico, cercano y sostenible, con hermandad y apertura hacia todas las asociaciones y grupos scout.</p>
+                        </div>
+                        <ul class="rsi-values__list">
+                            <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'heart'"/></t>Fraternidad</li>
+                            <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t>Respeto</li>
+                            <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'users'"/></t>Unidad</li>
+                            <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'compass'"/></t>Colaboración</li>
+                            <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'sprout'"/></t>Servicio</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- ================= Proyectos ================= -->
+                <section class="rsi-section" id="proyectos">
+                    <div class="rsi-container">
+                        <div class="rsi-head">
+                            <span class="rsi-kicker">Colaboración en acción</span>
+                            <h2>Proyectos y áreas de colaboración</h2>
+                            <p>Cada grupo se suma a los proyectos que le interesan.</p>
+                        </div>
+                        <div class="rsi-grid rsi-grid--4">
+                            <article class="rsi-project"><span class="rsi-num">01</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'cap'"/></t></span>
+                                <h3>Capacitación Insignia de Madera</h3><p>Dos cursos de formación para personas adultas: Región Bajío y Región Centro Sur.</p></article>
+                            <article class="rsi-project"><span class="rsi-num">02</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'tent'"/></t></span>
+                                <h3>Campamento UKUQALA</h3><p>Encuentro entre grupos para compartir experiencias, retos y vida al aire libre.</p></article>
+                            <article class="rsi-project"><span class="rsi-num">03</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'chat'"/></t></span>
+                                <h3>Reuniones de Indaba</h3><p>Espacios de diálogo entre scouters para compartir experiencias y acuerdos.</p></article>
+                            <article class="rsi-project"><span class="rsi-num">04</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'route'"/></t></span>
+                                <h3>Visitas coordinadas entre grupos</h3><p>Nos visitamos para conocernos, aprender y compartir actividades.</p></article>
+                            <article class="rsi-project"><span class="rsi-num">05</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shirt'"/></t></span>
+                                <h3>Uniformes y escudos</h3><p>Apoyo y asesoría en la manufactura de uniformes y escudos.</p></article>
+                            <article class="rsi-project rsi-project--featured"><span class="rsi-num">06</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'shield'"/></t></span>
+                                <h3>Seguro de accidentes</h3><p>Red Seguro Scout: colaboración para la protección en actividades.</p>
+                                <a href="/seguro/entrar" class="rsi-link">Entrar a Red Seguro Scout <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></article>
+                            <article class="rsi-project"><span class="rsi-num">07</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'globe'"/></t></span>
+                                <h3>Proyectos de servicio</h3><p>Oportunidades de servicio nacionales e internacionales.</p></article>
+                            <article class="rsi-project"><span class="rsi-num">08</span><span class="rsi-icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'heart'"/></t></span>
+                                <h3>Compañerismo y comunidad</h3><p>Amistad, apoyo mutuo y trabajo en comunidad.</p></article>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= Cómo participamos ================= -->
+                <section class="rsi-section rsi-section--sand" id="participar">
+                    <div class="rsi-container rsi-split">
+                        <div>
+                            <span class="rsi-kicker">Participación voluntaria</span>
+                            <h2 class="rsi-h2-left">¿Cómo participamos?</h2>
+                            <p class="rsi-lead">De manera libre y voluntaria, a través de un chat donde nos coordinamos, compartimos información y sumamos esfuerzos en los proyectos de interés de cada grupo.</p>
+                            <ul class="rsi-checks">
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t><div><b>Sin perder nuestra identidad</b><span>Cada grupo u organización conserva sus programas, tradiciones y autonomía.</span></div></li>
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t><div><b>Sin una autoridad rectora</b><span>Colaboramos con respeto, confianza y acuerdos voluntarios.</span></div></li>
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t><div><b>Sin cuotas por pertenecer</b><span>La Red no cobra inscripción, membresías ni cuotas de pertenencia.</span></div></li>
+                            </ul>
+                        </div>
+                        <div class="rsi-campfire" aria-hidden="true">
+                            <svg viewBox="0 0 400 420">
+                                <rect width="400" height="420" rx="24" fill="#10273E"/>
+                                <g fill="#E0A936" opacity=".6"><circle cx="60" cy="60" r="2"/><circle cx="150" cy="40" r="1.5"/><circle cx="300" cy="70" r="2"/><circle cx="350" cy="30" r="1.2"/><circle cx="230" cy="90" r="1.2"/></g>
+                                <path d="M0 250 L90 170 L160 220 L250 140 L330 210 L400 170 L400 420 L0 420Z" fill="#1B3A57"/>
+                                <path d="M0 300 L70 260 L150 290 L240 250 L320 290 L400 260 L400 420 L0 420Z" fill="#16324D"/>
+                                <path d="M40 330 L95 250 L150 330Z" fill="#930F2B"/><path d="M95 250 L105 330 L85 330Z" fill="#6E0B20"/>
+                                <path d="M260 335 L320 255 L380 335Z" fill="#930F2B" opacity=".85"/>
+                                <ellipse cx="200" cy="372" rx="70" ry="14" fill="#0C1E30"/>
+                                <path d="M200 300 C225 325 230 345 214 365 L186 365 C170 345 175 325 200 300Z" fill="#E0A936"/>
+                                <path d="M200 325 C212 338 214 350 206 362 L194 362 C186 350 188 338 200 325Z" fill="#FFF3D1"/>
+                                <path d="M160 372 L240 360 M160 360 L240 372" stroke="#5A3A1E" stroke-width="7" stroke-linecap="round"/>
+                                <circle cx="200" cy="340" r="90" fill="#E0A936" opacity=".08"/>
+                            </svg>
+                            <p>Fraternidad · Colaboración · Servicio</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= Directorio ================= -->
+                <section class="rsi-section" id="directorio">
+                    <div class="rsi-container">
+                        <div class="rsi-head rsi-head--left">
+                            <span class="rsi-kicker">Comunidad sin fronteras</span>
+                            <h2>Directorio público</h2>
+                            <p>Conoce los grupos y organizaciones participantes. Por protección de datos, el directorio no muestra nombres de representantes ni teléfonos.</p>
+                        </div>
+                        <div class="rsi-chips">
+                            <span><t t-out="group_count"/> grupos</span>
+                            <span><t t-out="state_count"/> estados de México</span>
+                            <span><t t-out="country_count"/> países</span>
+                        </div>
+                        <div class="rsi-filter">
+                            <label class="rsi-search">
+                                <t t-call="website_red_scout.icon"><t t-set="i" t-value="'search'"/></t>
+                                <input type="search" class="rsi-dir-search" placeholder="Buscar un grupo por nombre o número…" aria-label="Buscar grupo"/>
+                            </label>
+                            <select class="rsi-dir-region" aria-label="Filtrar por ubicación">
+                                <option value="">Todas las ubicaciones</option>
+                                <t t-foreach="regions" t-as="reg"><option t-att-value="reg[0]" t-out="reg[0]"/></t>
+                            </select>
+                        </div>
+                        <div class="rsi-dir">
+                            <t t-foreach="regions" t-as="reg">
+                                <details class="rsi-acc" t-att-data-region="reg[0]" t-att-open="'open' if reg_index &lt; 2 else None">
+                                    <summary>
+                                        <t t-call="website_red_scout.icon"><t t-set="i" t-value="'pin'"/></t>
+                                        <span class="rsi-acc__name" t-out="reg[0]"/>
+                                        <span class="rsi-acc__count"><t t-out="len(reg[1])"/> <t t-out="'grupo' if len(reg[1]) == 1 else 'grupos'"/></span>
+                                        <t t-call="website_red_scout.icon"><t t-set="i" t-value="'chevron'"/><t t-set="cls" t-value="'rsi-acc__chev'"/></t>
+                                    </summary>
+                                    <ul>
+                                        <li t-foreach="reg[1]" t-as="g" t-att-data-search="('%s %s' % (g.number or '', g.name)).lower()">
+                                            <b t-out="g.number"/><span t-out="g.name"/>
+                                        </li>
+                                    </ul>
+                                </details>
+                            </t>
+                            <p class="rsi-dir__empty" hidden="hidden">No encontramos ese grupo. Prueba con otro nombre o número.</p>
+                        </div>
+                        <div class="rsi-orgs" t-if="organizations">
+                            <h3 class="rsi-serif">Organizaciones participantes</h3>
+                            <div class="rsi-orgs__list">
+                                <span t-foreach="organizations" t-as="o"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'building'"/></t><b t-out="o.name"/> · <t t-out="o.country"/></span>
+                            </div>
+                        </div>
+                        <p class="rsi-note">Directorio de referencia. Se actualiza desde Odoo y no publica datos personales.</p>
+                    </div>
+                </section>
+
+                <!-- ================= Únete ================= -->
+                <section class="rsi-join" id="unete">
+                    <div class="rsi-container rsi-join__in">
+                        <div>
+                            <span class="rsi-kicker rsi-kicker--gold">Tu grupo también es bienvenido</span>
+                            <h2 class="rsi-serif">¿Te gustaría ser parte de la Red?</h2>
+                            <p><strong>Unidos por el escultismo, sin barreras.</strong> Una sola hermandad con diferentes tradiciones, identidades y caminos. Queremos conocernos, llevarnos bien y colaborar, sin necesidad de una estructura que nos dirija.</p>
+                        </div>
+                        <div>
+                            <ul class="rsi-join__list">
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t>Grupos independientes y de asociaciones</li>
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t>Asociaciones y organizaciones scouts</li>
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t>Participación libre y voluntaria</li>
+                                <li><t t-call="website_red_scout.icon"><t t-set="i" t-value="'check'"/></t>Respeto a la autonomía de cada grupo</li>
+                            </ul>
+                            <p class="rsi-join__free">Pertenecer a la Red es completamente gratuito.</p>
+                            <a href="#contacto" class="rsi-btn rsi-btn--gold">Quiero conocer y participar <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= Contacto ================= -->
+                <section class="rsi-section rsi-section--sand" id="contacto">
+                    <div class="rsi-container rsi-split rsi-split--form">
+                        <div>
+                            <span class="rsi-kicker">Acércate</span>
+                            <h2 class="rsi-h2-left">Empecemos a construir hermandad.</h2>
+                            <p class="rsi-lead">Si tu grupo o asociación comparte nuestra filosofía, escríbenos para conocer los proyectos que estamos organizando.</p>
+                            <p class="rsi-lead"><strong>Esto no es una afiliación ni una inscripción.</strong> Es simplemente una forma de iniciar una conversación entre scouts.</p>
+                        </div>
+                        <form class="rsi-form" action="/red/contacto" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <h3 class="rsi-serif">Quiero conocer la Red</h3>
+                            <p class="rsi-form__sub">Cuéntanos un poco sobre tu grupo u organización.</p>
+                            <div t-if="sent" class="rsi-alert rsi-alert--ok">¡Gracias! Recibimos tu mensaje y te escribiremos pronto.</div>
+                            <div t-if="error == 'datos'" class="rsi-alert rsi-alert--err">Escribe tu nombre y un correo válido.</div>
+                            <div t-if="error == 'privacidad'" class="rsi-alert rsi-alert--err">Para enviar, acepta el aviso de privacidad.</div>
+                            <label>Tu nombre<input type="text" name="name" required="required" maxlength="120" placeholder="Nombre completo" autocomplete="name"/></label>
+                            <label>Correo de contacto<input type="email" name="email" required="required" maxlength="160" placeholder="correo@ejemplo.com" autocomplete="email"/></label>
+                            <label>Grupo u organización<input type="text" name="organization" maxlength="160" placeholder="Nombre del grupo"/></label>
+                            <label>Ciudad y país<input type="text" name="city" maxlength="120" placeholder="Ciudad, país"/></label>
+                            <label>¿Cómo participan?
+                                <select name="participation">
+                                    <option value="independent">Grupo scout independiente</option>
+                                    <option value="associated">Grupo de una asociación</option>
+                                    <option value="organization">Asociación u organización</option>
+                                    <option value="other">Familia u otra persona interesada</option>
+                                </select>
+                            </label>
+                            <label>Mensaje<textarea name="message" rows="4" maxlength="3000" placeholder="¿Qué proyectos les interesan?"/></label>
+                            <label class="rsi-hp" aria-hidden="true">Sitio web<input type="text" name="website_url" tabindex="-1" autocomplete="off"/></label>
+                            <label class="rsi-check"><input type="checkbox" name="privacy" value="1" required="required"/>
+                                <span>Acepto el <a href="/red/privacidad" target="_blank">aviso de privacidad</a>. Mis datos solo se usan para responder este mensaje.</span></label>
+                            <button type="submit" class="rsi-btn rsi-btn--wine">Enviar mensaje <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ================= Pie ================= -->
+                <footer class="rsi-footer">
+                    <div class="rsi-container rsi-footer__in">
+                        <div>
+                            <span class="rsi-brand__logo rsi-brand__logo--lg"><img t-att-src="logo_url" alt=""/></span>
+                            <h3>Red de Grupos Scouts Independientes</h3>
+                            <p>Una fraternidad de grupos que colaboran, se apoyan y trabajan juntos en beneficio del escultismo.</p>
+                        </div>
+                        <div>
+                            <h4>Explora</h4>
+                            <a href="#red">La Red</a><a href="#filosofia">Misión y visión</a><a href="#proyectos">Proyectos</a>
+                            <a href="#directorio">Directorio público</a><a href="#unete">Únete a la Red</a>
+                        </div>
+                        <div>
+                            <h4>Red Seguro Scout</h4>
+                            <a href="/seguro/entrar">Entrar al portal del seguro</a>
+                            <a href="/aviso-de-privacidad-seguro">Aviso de privacidad del seguro</a>
+                            <a href="/red/privacidad">Aviso de privacidad de la Red</a>
+                        </div>
+                        <div>
+                            <h4>Una comunidad abierta</h4>
+                            <p>Sin barreras, sin cuotas por pertenecer y con respeto a la autonomía de cada grupo.</p>
+                            <p class="rsi-footer__values">Fraternidad · Colaboración · Servicio</p>
+                        </div>
+                    </div>
+                    <div class="rsi-container rsi-footer__legal">© <t t-out="datetime.date.today().year"/> Red de Grupos Scouts Independientes</div>
+                </footer>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_red_privacy" name="Aviso de privacidad de la Red">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title">Aviso de privacidad | Red de Grupos Scouts Independientes</t>
+            <div id="wrap" class="rsi">
+                <header class="rsi-header">
+                    <div class="rsi-container rsi-header__in">
+                        <a href="/red" class="rsi-brand">
+                            <span class="rsi-brand__logo"><img src="/website_red_scout/static/src/img/flor_de_lis.png" alt="Flor de lis de la Red"/></span>
+                            <span class="rsi-brand__text"><span class="rsi-brand__name">Red de Grupos<br/>Scouts Independientes</span>
+                                <span class="rsi-brand__tag">Fraternidad · Colaboración · Servicio</span></span>
+                        </a>
+                    </div>
+                </header>
+                <section class="rsi-section">
+                    <div class="rsi-container rsi-prose">
+                        <h1 class="rsi-serif">Aviso de privacidad</h1>
+                        <p>La Red de Grupos Scouts Independientes usa los datos que escribes en el formulario «Quiero conocer la Red» (nombre, correo, grupo u organización, ciudad y mensaje) únicamente para responderte e informarte sobre los proyectos de la Red.</p>
+                        <p>No vendemos ni compartimos tus datos con terceros, no los publicamos en el sitio y no los usamos para registrarte en ninguna asociación. El directorio público solo muestra número, nombre, estado y país de cada grupo u organización.</p>
+                        <p>Puedes pedir que corrijamos o eliminemos tus datos respondiendo al correo con el que te contactemos.</p>
+                        <p><a href="/red" class="rsi-link">Volver a la página de la Red <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></p>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

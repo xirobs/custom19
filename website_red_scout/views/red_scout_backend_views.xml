@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="red_scout_directory_view_list" model="ir.ui.view">
+        <field name="name">red.scout.directory.list</field>
+        <field name="model">red.scout.directory</field>
+        <field name="arch" type="xml">
+            <list string="Directorio público" editable="bottom" multi_edit="1">
+                <field name="sequence" widget="handle"/>
+                <field name="kind"/>
+                <field name="number"/>
+                <field name="name"/>
+                <field name="region"/>
+                <field name="country"/>
+                <field name="published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="red_scout_directory_view_search" model="ir.ui.view">
+        <field name="name">red.scout.directory.search</field>
+        <field name="model">red.scout.directory</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="number"/>
+                <field name="region"/>
+                <filter name="groups" string="Grupos" domain="[('kind', '=', 'group')]"/>
+                <filter name="orgs" string="Organizaciones" domain="[('kind', '=', 'organization')]"/>
+                <filter name="unpublished" string="No publicados" domain="[('published', '=', False)]"/>
+                <filter name="by_region" string="Estado / entidad" context="{'group_by': 'region'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="red_scout_directory_action" model="ir.actions.act_window">
+        <field name="name">Directorio público</field>
+        <field name="res_model">red.scout.directory</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agrega los grupos y organizaciones de la Red</p>
+            <p>Solo se publica número, nombre, estado y país. Nunca nombres de jefes, teléfonos ni correos.</p>
+        </field>
+    </record>
+
+    <record id="red_scout_contact_view_list" model="ir.ui.view">
+        <field name="name">red.scout.contact.list</field>
+        <field name="model">red.scout.contact</field>
+        <field name="arch" type="xml">
+            <list string="Solicitudes" decoration-info="state == 'new'" decoration-muted="state == 'discarded'">
+                <field name="create_date" string="Recibida"/>
+                <field name="name"/>
+                <field name="organization"/>
+                <field name="city"/>
+                <field name="participation"/>
+                <field name="email"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'answered'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="red_scout_contact_view_form" model="ir.ui.view">
+        <field name="name">red.scout.contact.form</field>
+        <field name="model">red.scout.contact</field>
+        <field name="arch" type="xml">
+            <form string="Solicitud">
+                <header>
+                    <button name="action_answered" type="object" string="Marcar como atendida" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_discard" type="object" string="Descartar" invisible="state != 'new'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,answered"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="email" widget="email"/>
+                            <field name="organization"/>
+                        </group>
+                        <group>
+                            <field name="city"/>
+                            <field name="participation"/>
+                            <field name="privacy_accepted"/>
+                            <field name="create_date" string="Recibida"/>
+                        </group>
+                    </group>
+                    <field name="message" placeholder="Sin mensaje"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="red_scout_contact_action" model="ir.actions.act_window">
+        <field name="name">Solicitudes «Quiero conocer la Red»</field>
+        <field name="res_model">red.scout.contact</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_new': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no hay solicitudes</p>
+            <p>Aquí llegan los mensajes del formulario de la página de la Red.</p>
+        </field>
+    </record>
+
+    <record id="red_scout_contact_view_search" model="ir.ui.view">
+        <field name="name">red.scout.contact.search</field>
+        <field name="model">red.scout.contact</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="organization"/>
+                <field name="email"/>
+                <filter name="new" string="Nuevas" domain="[('state', '=', 'new')]"/>
+            </search>
+        </field>
+    </record>
+
+    <menuitem id="menu_red_scout_root" name="Red de Grupos Scouts" parent="website.menu_website_configuration"
+              sequence="15" groups="group_red_scout_web"/>
+    <menuitem id="menu_red_scout_contact" name="Solicitudes de contacto" parent="menu_red_scout_root"
+              action="red_scout_contact_action" sequence="10"/>
+    <menuitem id="menu_red_scout_directory" name="Directorio público" parent="menu_red_scout_root"
+              action="red_scout_directory_action" sequence="20"/>
+</odoo>

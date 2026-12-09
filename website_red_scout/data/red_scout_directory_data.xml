@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="dir_g01" model="red.scout.directory">
+        <field name="sequence">100</field>
+        <field name="number">2</field>
+        <field name="name">Dragones</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g02" model="red.scout.directory">
+        <field name="sequence">101</field>
+        <field name="number">3</field>
+        <field name="name">Lan-Nakún</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g03" model="red.scout.directory">
+        <field name="sequence">102</field>
+        <field name="number">7</field>
+        <field name="name">Ethnos</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g04" model="red.scout.directory">
+        <field name="sequence">103</field>
+        <field name="number">9</field>
+        <field name="name">Fénix</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g05" model="red.scout.directory">
+        <field name="sequence">104</field>
+        <field name="number">21</field>
+        <field name="name">Dragones</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g06" model="red.scout.directory">
+        <field name="sequence">105</field>
+        <field name="number">26</field>
+        <field name="name">San Pablo Cholula ASMI</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g07" model="red.scout.directory">
+        <field name="sequence">106</field>
+        <field name="number">28</field>
+        <field name="name">EBA</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g08" model="red.scout.directory">
+        <field name="sequence">107</field>
+        <field name="number">48</field>
+        <field name="name">Leones Rampantes de B. P.</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g09" model="red.scout.directory">
+        <field name="sequence">108</field>
+        <field name="number">52</field>
+        <field name="name">Aztlán</field>
+        <field name="region">Puebla</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g10" model="red.scout.directory">
+        <field name="sequence">200</field>
+        <field name="number">1</field>
+        <field name="name">Xico 4 Elementos</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g11" model="red.scout.directory">
+        <field name="sequence">201</field>
+        <field name="number">3</field>
+        <field name="name">Hespérides Yo</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g12" model="red.scout.directory">
+        <field name="sequence">202</field>
+        <field name="number">8</field>
+        <field name="name">Linces</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g13" model="red.scout.directory">
+        <field name="sequence">203</field>
+        <field name="number">9</field>
+        <field name="name">Mictlan Parque Coacalco ASMI</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g14" model="red.scout.directory">
+        <field name="sequence">204</field>
+        <field name="number">21</field>
+        <field name="name">Koxololii</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g15" model="red.scout.directory">
+        <field name="sequence">205</field>
+        <field name="number">26</field>
+        <field name="name">Alpha Leonis</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g16" model="red.scout.directory">
+        <field name="sequence">206</field>
+        <field name="number">43</field>
+        <field name="name">Chichén Itzá ASMI</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g17" model="red.scout.directory">
+        <field name="sequence">207</field>
+        <field name="number">196</field>
+        <field name="name">Tenochtitlán ASMI</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g18" model="red.scout.directory">
+        <field name="sequence">208</field>
+        <field name="number">7</field>
+        <field name="name">YAVIN</field>
+        <field name="region">Estado de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g19" model="red.scout.directory">
+        <field name="sequence">300</field>
+        <field name="number">1</field>
+        <field name="name">Cultepec GAM ASMI</field>
+        <field name="region">Ciudad de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g20" model="red.scout.directory">
+        <field name="sequence">301</field>
+        <field name="number">4</field>
+        <field name="name">Aztlan Iztacalco ASMI</field>
+        <field name="region">Ciudad de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g21" model="red.scout.directory">
+        <field name="sequence">302</field>
+        <field name="number">23</field>
+        <field name="name">San Jorge Barranca del Muerto ASMI</field>
+        <field name="region">Ciudad de México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g22" model="red.scout.directory">
+        <field name="sequence">400</field>
+        <field name="number">7</field>
+        <field name="name">Vino Nuevo AGSMEX</field>
+        <field name="region">Nuevo León</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g23" model="red.scout.directory">
+        <field name="sequence">500</field>
+        <field name="number">4</field>
+        <field name="name">Cuautli Ixtlamantini</field>
+        <field name="region">Guanajuato</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g24" model="red.scout.directory">
+        <field name="sequence">501</field>
+        <field name="number">6</field>
+        <field name="name">Brownsea</field>
+        <field name="region">Guanajuato</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g25" model="red.scout.directory">
+        <field name="sequence">502</field>
+        <field name="number">8</field>
+        <field name="name">Nombre por confirmar</field>
+        <field name="region">Guanajuato</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g26" model="red.scout.directory">
+        <field name="sequence">600</field>
+        <field name="number">1</field>
+        <field name="name">Águilas</field>
+        <field name="region">Tlaxcala</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g27" model="red.scout.directory">
+        <field name="sequence">601</field>
+        <field name="number">2</field>
+        <field name="name">Ocelocoatl</field>
+        <field name="region">Tlaxcala</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g28" model="red.scout.directory">
+        <field name="sequence">700</field>
+        <field name="number">19</field>
+        <field name="name">Independientes Simón Bolívar</field>
+        <field name="region">Yucatán</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g29" model="red.scout.directory">
+        <field name="sequence">800</field>
+        <field name="number">6</field>
+        <field name="name">Brownsea</field>
+        <field name="region">Jalisco</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g30" model="red.scout.directory">
+        <field name="sequence">801</field>
+        <field name="number">9</field>
+        <field name="name">Jojohoquitequani</field>
+        <field name="region">Jalisco</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g31" model="red.scout.directory">
+        <field name="sequence">900</field>
+        <field name="number">3</field>
+        <field name="name">José Sánchez del Río</field>
+        <field name="region">Michoacán</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g32" model="red.scout.directory">
+        <field name="sequence">1000</field>
+        <field name="number">13</field>
+        <field name="name">Jalil-Utsil</field>
+        <field name="region">Querétaro</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g33" model="red.scout.directory">
+        <field name="sequence">1100</field>
+        <field name="number">1</field>
+        <field name="name">Scouts de Badén Powell</field>
+        <field name="region">Zacatecas</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_g34" model="red.scout.directory">
+        <field name="sequence">1200</field>
+        <field name="number">9</field>
+        <field name="name">YGGDRASIL</field>
+        <field name="region">Colombia</field>
+        <field name="country">Colombia</field>
+    </record>
+    <record id="dir_org1" model="red.scout.directory">
+        <field name="sequence">2001</field>
+        <field name="kind">organization</field>
+        <field name="name">ASMI México</field>
+        <field name="country">México</field>
+    </record>
+    <record id="dir_org2" model="red.scout.directory">
+        <field name="sequence">2002</field>
+        <field name="kind">organization</field>
+        <field name="name">Corpo Scout</field>
+        <field name="country">Colombia</field>
+    </record>
+    <record id="dir_org3" model="red.scout.directory">
+        <field name="sequence">2003</field>
+        <field name="kind">organization</field>
+        <field name="name">AGSMEX</field>
+        <field name="country">México</field>
+    </record>
+</odoo>

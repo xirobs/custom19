@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_red_scout_directory_manager,red.scout.directory.manager,model_red_scout_directory,group_red_scout_web,1,1,1,1
+access_red_scout_contact_manager,red.scout.contact.manager,model_red_scout_contact,group_red_scout_web,1,1,1,1

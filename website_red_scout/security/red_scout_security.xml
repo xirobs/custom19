@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_red_scout_web" model="res.groups">
+        <field name="name">Red Scout · Sitio web</field>
+        <field name="comment">Administra el directorio público y recibe las solicitudes de «Quiero conocer la Red».</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
