@@ -23,6 +23,7 @@
             <t t-elif="i == 'chevron'"><path d="m6 9 6 6 6-6"/></t>
             <t t-elif="i == 'building'"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></t>
             <t t-elif="i == 'book'"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></t>
+            <t t-elif="i == 'code'"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/><path d="m14.5 4-5 16"/></t>
             <t t-elif="i == 'flag'"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2 1 1 0 0 1 1.4.8v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a8 8 0 0 0-4 1"/></t>
         </svg>
     </template>
@@ -217,6 +218,15 @@
                                 <h3>Bitácora Scout</h3><p>Plataforma de gestión para cada grupo: avances de los scouts, actividades y comunicación con las familias.</p>
                                 <a t-att-href="bitacora_url" class="rsi-link">Entrar a Bitácora Scout <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></a></article>
                         </div>
+                        <a href="https://kodira.solutions/" target="_blank" rel="noopener" class="rsi-partner">
+                            <span class="rsi-partner__icon"><t t-call="website_red_scout.icon"><t t-set="i" t-value="'code'"/></t></span>
+                            <span class="rsi-partner__text">
+                                <span class="rsi-partner__kicker">Aliado tecnológico</span>
+                                <b>Kodira Solutions</b>
+                                <span>Tecnología que transforma empresas. Desarrolla Red Seguro Scout y Bitácora Scout para los grupos de la Red.</span>
+                            </span>
+                            <span class="rsi-partner__go">Conocer Kodira Solutions <t t-call="website_red_scout.icon"><t t-set="i" t-value="'arrow'"/></t></span>
+                        </a>
                     </div>
                 </section>
 

@@ -18,7 +18,7 @@ class TestRedScoutWebsite(HttpCase):
         res = self.url_open('/red')
         self.assertEqual(res.status_code, 200)
         for text in ('Una misma hermandad', 'Capacitación Insignia de Madera', 'Directorio público',
-                     'Tenochtitlán ASMI', 'Quiero conocer la Red', 'Bitácora Scout',
+                     'Tenochtitlán ASMI', 'Quiero conocer la Red', 'Bitácora Scout', 'https://kodira.solutions/',
                      'https://seguro.redscouts.services/seguro/entrar'):
             self.assertIn(text, res.text)
         home = self.url_open('/')

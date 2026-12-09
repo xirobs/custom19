@@ -160,6 +160,22 @@
     .rsi-project--bita { border-color: var(--rsi-navy); background: #F6F8FB; }
     .rsi-project--bita .rsi-link { color: var(--rsi-navy); }
 
+    // ---------- Aliado tecnológico
+    .rsi-partner { margin-top: 24px; display: flex; align-items: center; gap: 22px; padding: 26px 30px; border-radius: 18px;
+        background: linear-gradient(120deg, var(--rsi-navy) 0%, #1B3A57 100%); color: #fff; border: 1px solid var(--rsi-navy);
+        transition: transform .2s ease, box-shadow .2s ease; }
+    .rsi-partner:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(16,39,62,.22); }
+    .rsi-partner__icon { width: 56px; height: 56px; border-radius: 14px; background: rgba(224,169,54,.16); color: var(--rsi-gold);
+        display: grid; place-items: center; flex: none; }
+    .rsi-partner__icon .rsi-ic { width: 26px; height: 26px; }
+    .rsi-partner__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .rsi-partner__kicker { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; color: var(--rsi-gold); }
+    .rsi-partner__text b { font-family: var(--rsi-serif); font-size: 24px; color: #fff; }
+    .rsi-partner__text span:last-child { color: rgba(255,255,255,.8); font-size: 15px; }
+    .rsi-partner__go { display: inline-flex; align-items: center; gap: 8px; flex: none; background: var(--rsi-gold); color: var(--rsi-navy);
+        font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 10px; white-space: nowrap; }
+    .rsi-partner__go .rsi-ic { width: 16px; height: 16px; }
+
     // ---------- Cómo participamos
     .rsi-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
     .rsi-checks { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
@@ -294,6 +310,8 @@
         .rsi-xl { font-size: 26px !important; }
         .rsi-stats b { font-size: 32px; }
         .rsi-join { padding: 68px 0; }
+        .rsi-partner { flex-direction: column; align-items: flex-start; padding: 24px; gap: 16px; }
+        .rsi-partner__go { width: 100%; justify-content: center; }
         .rsi-footer__in { grid-template-columns: 1fr; }
     }
 }

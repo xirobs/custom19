@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Sitio web · Red de Grupos Scouts Independientes',
-    'version': '19.0.2.0.0',
+    'version': '19.0.2.1.0',
     'summary': 'Página institucional de la Red: proyectos, directorio público y formulario de contacto',
     'description': """
 Página de presentación de la Red de Grupos Scouts Independientes (Fraternidad · Colaboración · Servicio).
