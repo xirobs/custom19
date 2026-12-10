@@ -211,7 +211,14 @@
                         <select name="fecha" class="form-select" onchange="this.form.mes.value='';this.form.submit()">
                             <option value="alta" t-att-selected="fecha == 'alta'">Fecha de alta</option>
                             <option value="carga" t-att-selected="fecha == 'carga'">Fecha de carga</option>
+                            <option value="certificado" t-att-selected="fecha == 'certificado'">Certificado recibido</option>
                             <option value="baja" t-att-selected="fecha == 'baja'">Fecha de baja</option>
+                        </select>
+                    </label>
+                    <label>Orden
+                        <select name="orden" class="form-select" onchange="this.form.submit()">
+                            <option value="recientes" t-att-selected="orden == 'recientes'">Más recientes primero</option>
+                            <option value="nombre" t-att-selected="orden == 'nombre'">Por grupo y nombre</option>
                         </select>
                     </label>
                     <label>Mes
@@ -252,7 +259,7 @@
                 <table class="table o_rssp_table">
                     <thead><tr>
                         <th>Nombre</th><th>Nacimiento</th><th class="text-center">Edad</th><th>Sexo</th>
-                        <th>Padre o tutor</th><th>Emergencia</th><th>Estatus</th><th>Certificado</th>
+                        <th>Padre o tutor</th><th>Emergencia</th><th t-out="{'carga': 'Carga', 'baja': 'Baja', 'certificado': 'Certificado recibido'}.get(fecha, 'Alta')"/><th>Estatus</th><th>Certificado</th>
                     </tr></thead>
                     <tbody>
                         <tr t-foreach="insured" t-as="i">
@@ -262,6 +269,7 @@
                             <td t-out="labels('rss.insured', 'sex').get(i.sex)"/>
                             <td t-out="i.tutor_name or ''"/>
                             <td><a t-if="i.tutor_phone" t-attf-href="tel:#{i.tutor_phone}" t-out="i.tutor_phone"/></td>
+                            <td t-out="fmt_date(i.load_date if fecha == 'carga' else i.date_end if fecha == 'baja' else i.certificate_date if fecha == 'certificado' else i.date_start)"/>
                             <td><span t-attf-class="o_rssp_pill o_rssp_pill_#{i.state}" t-out="labels('rss.insured', 'state').get(i.state)"/><div><span t-attf-class="o_rssp_origin o_rssp_origin_#{'platform' if i.capture_source in (False, 'backend') else 'portal'}"
       t-out="{'backend': 'Plataforma', 'portal': 'Portal · a mano', 'excel': 'Portal · Excel', 'pdf': 'Portal · PDF'}.get(i.capture_source, 'Plataforma')"/></div></td>
                             <td>
@@ -273,14 +281,14 @@
                                 <t t-call="red_seguro_scout.rss_cert_info"/>
                             </td>
                         </tr>
-                        <tr t-if="not insured"><td colspan="8" class="o_rssp_muted text-center">Sin resultados.</td></tr>
+                        <tr t-if="not insured"><td colspan="9" class="o_rssp_muted text-center">Sin resultados.</td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="o_rssp_pager" t-if="total &gt; page_size">
-                <a t-if="page &gt; 1" class="btn o_rssp_btn_ghost" t-attf-href="/mi-grupo/asegurados?q=#{q}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;mes=#{mes}&amp;page=#{page - 1}">Anterior</a>
+                <a t-if="page &gt; 1" class="btn o_rssp_btn_ghost" t-attf-href="/mi-grupo/asegurados?q=#{q}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;mes=#{mes}&amp;orden=#{orden}&amp;page=#{page - 1}">Anterior</a>
                 <span>Página <t t-out="page"/></span>
-                <a t-if="page * page_size &lt; total" class="btn o_rssp_btn_ghost" t-attf-href="/mi-grupo/asegurados?q=#{q}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;mes=#{mes}&amp;page=#{page + 1}">Siguiente</a>
+                <a t-if="page * page_size &lt; total" class="btn o_rssp_btn_ghost" t-attf-href="/mi-grupo/asegurados?q=#{q}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;mes=#{mes}&amp;orden=#{orden}&amp;page=#{page + 1}">Siguiente</a>
             </div>
             <p class="o_rssp_muted">¿Algún dato está mal? Las correcciones las hace la administración central de Red Seguro Scout.</p>
         </t>

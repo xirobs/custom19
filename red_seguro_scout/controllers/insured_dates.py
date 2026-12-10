@@ -7,8 +7,10 @@ DATE_FIELDS = {
     'alta': 'date_start',   # Fecha de alta del seguro
     'carga': 'load_date',   # Fecha en que se cargó a la plataforma
     'baja': 'date_end',     # Fecha de baja
+    'certificado': 'certificate_date',  # Día en que se anexó su certificado
 }
-DATE_LABELS = {'alta': 'fecha de alta', 'carga': 'fecha de carga', 'baja': 'fecha de baja'}
+DATE_LABELS = {'alta': 'fecha de alta', 'carga': 'fecha de carga', 'baja': 'fecha de baja',
+               'certificado': 'certificado recibido'}
 MONTHS = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
           'octubre', 'noviembre', 'diciembre')
 
@@ -94,7 +96,7 @@ def other_date_hint(env, base_domain, date_domain, fecha):
         return ''
     field = DATE_FIELDS[fecha]
     hints = []
-    for other in ('carga', 'alta', 'baja'):
+    for other in ('carga', 'certificado', 'alta', 'baja'):
         if other == fecha:
             continue
         other_domain = [(DATE_FIELDS[other], op, value) if f == field else (f, op, value)
@@ -106,3 +108,11 @@ def other_date_hint(env, base_domain, date_domain, fecha):
         return ''
     return 'En ese periodo no hay asegurados con %s, pero sí %s. Cámbialo en «Filtrar por».' % (
         DATE_LABELS[fecha], ' y '.join(hints))
+
+
+def insured_order(orden, fecha):
+    """Orden de la lista: por grupo y nombre, o lo más reciente primero según la fecha elegida."""
+    if orden == 'recientes':
+        field = DATE_FIELDS.get(fecha, 'date_start')
+        return '%s desc nulls last, create_date desc, id desc' % field
+    return None

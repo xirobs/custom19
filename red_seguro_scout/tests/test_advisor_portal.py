@@ -163,3 +163,17 @@ class TestAdvisorPortal(HttpCase):
         page = self.url_open('/seguro/asegurados?estatus=all&fecha=carga&mes=2026-11').text
         self.assertIn('Alicia', page)
         self.assertIn('Noviembre 2026 (1)', page)
+
+    def test_23_certificate_month_and_recent_first(self):
+        from datetime import date
+        self.ins_a.certificate_date = date(2026, 11, 20)
+        self.ins_b.certificate_date = date(2026, 12, 3)
+        self.authenticate('asesora@example.com', 'asesora-pass-1')
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=certificado&mes=2026-12').text
+        self.assertIn('Beatriz', page)
+        self.assertNotIn('Alicia', page)
+        self.assertIn('Con certificado recibido en diciembre 2026', page)
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=certificado&orden=recientes').text
+        self.assertLess(page.index('Beatriz'), page.index('Alicia'))
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=certificado&orden=nombre').text
+        self.assertIn('value="nombre" selected', page)

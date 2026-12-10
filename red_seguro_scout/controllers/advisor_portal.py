@@ -13,7 +13,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from .insured_dates import date_filter, month_options, other_date_hint
+from .insured_dates import date_filter, insured_order, month_options, other_date_hint
 
 _logger = logging.getLogger(__name__)
 
@@ -111,7 +111,7 @@ class RssAdvisorPortal(http.Controller):
     # ------------------------------------------------------------------ asegurados
     @http.route(['/seguro/asegurados'], type='http', auth='user', website=True, sitemap=False)
     def advisor_insured(self, grupo=None, q=None, estatus='all', origen='all', page=1,
-                        fecha='alta', desde=None, hasta=None, mes=None, **kw):
+                        fecha='alta', desde=None, hasta=None, mes=None, orden='recientes', **kw):
         advisor, denied = self._guard()
         if denied:
             return denied
@@ -144,7 +144,9 @@ class RssAdvisorPortal(http.Controller):
         total = env['rss.insured'].search_count(domain)
         date_values['date_hint'] = (other_date_hint(env, base_domain, date_domain, date_values['fecha'])
                                     if not total else '')
-        insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
+        date_values['orden'] = 'nombre' if orden == 'nombre' else 'recientes'
+        insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE,
+                                            order=insured_order(date_values['orden'], date_values['fecha']))
         return self._render('red_seguro_scout.advisor_insured', advisor, 'insured',
                             insured=insured, groups=groups, group=group, q=q or '',
                             estatus=estatus, origen=origen, page=page, total=total, page_size=PAGE_SIZE,

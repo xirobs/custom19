@@ -106,7 +106,7 @@ $rssp-tint: #FBF6EE;
     > .btn { grid-column: 1 / -1; }
 }
 .o_rssp_dates {
-    grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 8px; align-items: end;
+    grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 8px; align-items: end;
     label { display: grid; gap: 3px; margin: 0; font-size: .78rem; font-weight: 700; color: $rssp-muted; }
     .o_rssp_dates_clear { align-self: center; font-size: .85rem; font-weight: 700; white-space: nowrap; }
     @media (max-width: 640px) { grid-template-columns: 1fr 1fr; }

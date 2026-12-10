@@ -15,7 +15,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from .insured_dates import date_filter, month_options, other_date_hint
+from .insured_dates import date_filter, insured_order, month_options, other_date_hint
 
 from ..models.rss_parsers import build_template_xlsx, parse_date
 
@@ -125,7 +125,7 @@ class RssGroupPortal(http.Controller):
     # ------------------------------------------------------------------ asegurados
     @http.route(['/mi-grupo/asegurados'], type='http', auth='user', website=True, sitemap=False)
     def group_insured(self, q=None, estatus='all', origen='all', page=1,
-                      fecha='alta', desde=None, hasta=None, mes=None, **kw):
+                      fecha='alta', desde=None, hasta=None, mes=None, orden='recientes', **kw):
         member, denied = self._guard()
         if denied:
             return denied
@@ -154,7 +154,9 @@ class RssGroupPortal(http.Controller):
         total = env['rss.insured'].search_count(domain)
         date_values['date_hint'] = (other_date_hint(env, base_domain, date_domain, date_values['fecha'])
                                     if not total else '')
-        insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
+        date_values['orden'] = 'nombre' if orden == 'nombre' else 'recientes'
+        insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE,
+                                            order=insured_order(date_values['orden'], date_values['fecha']))
         # Personas que se cargaron en el portal pero aún no quedan aseguradas (falta pagar o validar)
         pending = env['rss.import.line'].search([
             ('batch_id.group_id', '=', member.group_id.id),
