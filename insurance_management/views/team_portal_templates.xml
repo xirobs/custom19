@@ -81,12 +81,14 @@
 
     <!-- Barra de búsqueda (por póliza o nombre) en cada sección -->
     <template id="team_search_bar" name="Equipo: barra de búsqueda">
-        <form action="/equipo/buscar" method="get" class="o_it_searchbar" role="search">
-            <input type="hidden" name="en" t-att-value="search_en or team_page"/>
+        <t t-set="ls" t-value="local_search if local_search else None"/>
+        <form t-att-action="ls['action'] if ls else '/equipo/buscar'" method="get" class="o_it_searchbar" role="search">
+            <input t-if="not ls" type="hidden" name="en" t-att-value="search_en or team_page"/>
+            <t t-if="ls"><input t-foreach="ls['hidden']" t-as="hv" type="hidden" t-att-name="hv[0]" t-att-value="hv[1]"/></t>
             <i class="fa fa-search" aria-hidden="true"/>
-            <input type="search" name="q" t-att-value="search_q or (res and res.get('q')) or ''" class="o_it_searchbar_input" autocomplete="off"
+            <input type="search" name="q" t-att-value="(q if ls else None) or search_q or (res and res.get('q')) or ''" class="o_it_searchbar_input" autocomplete="off"
                    enterkeyhint="search" aria-label="Buscar por número de póliza o nombre"
-                   placeholder="Buscar por número de póliza, contratante o asegurado"/>
+                   t-att-placeholder="ls['placeholder'] if ls else 'Buscar por número de póliza, contratante o asegurado'"/>
             <button type="submit" class="btn o_it_btn">Buscar</button>
         </form>
         <p class="o_it_search_more"><a href="/equipo/polizas"><i class="fa fa-sliders"/> Filtrar pólizas por cualquier dato (con / sin correo, ramo, vigencia…)</a></p>
@@ -2244,6 +2246,7 @@
     <template id="team_coll_board" name="Equipo: cobranza por ramo">
         <t t-call="insurance_management.team_layout">
             <t t-set="here" t-value="('/equipo/cobranza/r/%s' % node.id) if node else '/equipo/cobranza'"/>
+            <t t-set="local_search" t-value="{'action': here, 'hidden': [], 'placeholder': 'Buscar cliente, póliza o teléfono'}"/>
             <t t-call="insurance_management.team_block_title">
                 <t t-set="icon" t-value="'fa-money'"/>
                 <t t-set="title" t-value="node.name if node else 'Cobranza'"/>
@@ -2258,11 +2261,6 @@
                 <a href="/equipo/cobranza/seguros-monterrey" class="o_it_crumbs_alt"><i class="fa fa-refresh"/> Actualizar desde Seguros Monterrey</a>
                 <a href="/equipo/cobranza/cuotas" class="o_it_crumbs_alt">Ver por cuotas</a>
             </nav>
-            <form t-att-action="here" method="get" class="o_it_search" role="search">
-                <label class="visually-hidden" for="cb_q">Buscar</label>
-                <input id="cb_q" name="q" class="form-control" t-att-value="q" placeholder="Buscar cliente, póliza o teléfono"/>
-                <button class="btn o_it_btn_light" type="submit" aria-label="Buscar"><i class="fa fa-search"/></button>
-            </form>
             <div class="o_it_chips">
                 <a t-att-href="here" t-attf-class="o_it_chip #{'active' if not filtro else ''}">Todas</a>
                 <a t-att-href="here + '?filtro=overdue'" t-attf-class="o_it_chip o_vs_chip_overdue #{'active' if filtro == 'overdue' else ''}">Vencidas</a>
@@ -2382,6 +2380,7 @@
 
     <template id="team_collection" name="Equipo: cobranza">
         <t t-call="insurance_management.team_layout">
+            <t t-set="local_search" t-value="{'action': '/equipo/cobranza/cuotas', 'hidden': [('vista', view)], 'placeholder': 'Buscar cliente o póliza'}"/>
             <t t-call="insurance_management.team_block_title">
                 <t t-set="icon" t-value="'fa-money'"/>
                 <t t-set="title" t-value="'Cobranza'"/>
@@ -2393,12 +2392,6 @@
                 <a href="/equipo/cobranza/cuotas?vista=due_soon" t-attf-class="o_it_chip o_it_chip_warn #{'active' if view == 'due_soon' else ''}">Por vencer <b t-out="counts['due_soon']"/></a>
                 <a href="/equipo/cobranza/cuotas?vista=paid" t-attf-class="o_it_chip o_it_chip_ok #{'active' if view == 'paid' else ''}">Pagados este mes <b t-out="counts['paid']"/></a>
             </div>
-            <form action="/equipo/cobranza/cuotas" method="get" class="o_it_search" role="search">
-                <input type="hidden" name="vista" t-att-value="view"/>
-                <label class="visually-hidden" for="co_q">Buscar</label>
-                <input id="co_q" name="q" class="form-control" t-att-value="q" placeholder="Buscar cliente o póliza"/>
-                <button class="btn o_it_btn_light" type="submit" aria-label="Buscar"><i class="fa fa-search"/></button>
-            </form>
             <div t-if="totals" class="o_it_totals">
                 <div t-foreach="totals.items()" t-as="tot"><small t-out="'Cobrado' if view == 'paid' else 'Por cobrar'"/><b t-out="money(tot[1], tot[0])"/></div>
             </div>
@@ -2812,6 +2805,7 @@
 
     <template id="team_portfolio" name="Equipo: mi cartera">
         <t t-call="insurance_management.team_layout">
+            <t t-set="local_search" t-value="{'action': '/equipo/cartera', 'hidden': [('vista', 'policies')] + ([('ver', 'mio')] if scope_q else []), 'placeholder': 'Buscar cliente o número de póliza'} if view == 'policies' else None"/>
             <t t-call="insurance_management.team_block_title">
                 <t t-set="icon" t-value="'fa-briefcase'"/>
                 <t t-set="title" t-value="'Mi cartera'"/>
@@ -3041,16 +3035,12 @@
     <template id="team_followups" name="Equipo: renovaciones y aniversarios">
         <t t-call="insurance_management.team_layout">
             <t t-set="is_renewal" t-value="block == 'renewal'"/>
+            <t t-set="local_search" t-value="{'action': '/equipo/renovaciones' if is_renewal else '/equipo/aniversarios', 'hidden': [], 'placeholder': 'Buscar cliente o póliza'}"/>
             <t t-call="insurance_management.team_block_title">
                 <t t-set="icon" t-value="'fa-refresh' if is_renewal else 'fa-gift'"/>
                 <t t-set="title" t-value="'Renovaciones · Gastos médicos mayores' if is_renewal else 'Aniversarios · Vida'"/>
                 <t t-set="hint" t-value="'Pólizas que vencen en los próximos 60 días. Registra cada contacto y el avance hasta renovar.' if is_renewal else 'Pólizas de vida que cumplen aniversario en los próximos 60 días: buen momento para revisar beneficios, actualizar datos y ofrecer más.'"/>
             </t>
-            <form t-att-action="'/equipo/renovaciones' if is_renewal else '/equipo/aniversarios'" method="get" class="o_it_search" role="search">
-                <label class="visually-hidden" for="fu_q">Buscar</label>
-                <input id="fu_q" name="q" class="form-control" t-att-value="q" placeholder="Buscar cliente o póliza"/>
-                <button class="btn o_it_btn_light" type="submit" aria-label="Buscar"><i class="fa fa-search"/></button>
-            </form>
             <p t-if="not rows" class="o_it_empty_line"><i class="fa fa-check-circle text-success"/> Nada pendiente por ahora.</p>
             <div class="o_it_list">
                 <article t-foreach="rows" t-as="r" t-attf-class="o_it_row #{'o_it_row_overdue' if r['days'] &lt;= 7 else ('o_it_row_due_soon' if r['days'] &lt;= 30 else 'o_it_row_ok')}">
