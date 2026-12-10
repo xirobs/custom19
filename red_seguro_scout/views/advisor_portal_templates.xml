@@ -156,6 +156,18 @@
                     <option value="platform" t-att-selected="origen == 'platform'">Solo plataforma (oficina)</option>
                     <option value="portal" t-att-selected="origen == 'portal'">Solo portal</option>
                 </select>
+                <div class="o_rssp_dates">
+                    <label>Filtrar por
+                        <select name="fecha" class="form-select">
+                            <option value="alta" t-att-selected="fecha == 'alta'">Fecha de alta</option>
+                            <option value="carga" t-att-selected="fecha == 'carga'">Fecha de carga</option>
+                            <option value="baja" t-att-selected="fecha == 'baja'">Fecha de baja</option>
+                        </select>
+                    </label>
+                    <label>Desde<input type="date" name="desde" class="form-control" t-att-value="desde"/></label>
+                    <label>Hasta<input type="date" name="hasta" class="form-control" t-att-value="hasta"/></label>
+                    <a t-if="desde or hasta" class="o_rssp_dates_clear" t-attf-href="/seguro/asegurados?q=#{q}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;grupo=#{group.id or ''}">Quitar fechas</a>
+                </div>
                 <button type="submit" class="btn o_rssp_btn"><i class="fa fa-search"/> Buscar</button>
             </form>
             <p class="o_rssp_muted"><t t-out="total"/> resultados · se muestran los dados de alta en la plataforma y los cargados por los grupos en el portal.</p>
@@ -184,9 +196,9 @@
                 </table>
             </div>
             <div class="o_rssp_pager" t-if="total &gt; page_size">
-                <a t-if="page &gt; 1" class="btn o_rssp_btn_ghost" t-attf-href="/seguro/asegurados?q=#{q}&amp;grupo=#{group.id or ''}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;page=#{page - 1}">Anterior</a>
+                <a t-if="page &gt; 1" class="btn o_rssp_btn_ghost" t-attf-href="/seguro/asegurados?q=#{q}&amp;grupo=#{group.id or ''}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;page=#{page - 1}">Anterior</a>
                 <span>Página <t t-out="page"/></span>
-                <a t-if="page * page_size &lt; total" class="btn o_rssp_btn_ghost" t-attf-href="/seguro/asegurados?q=#{q}&amp;grupo=#{group.id or ''}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;page=#{page + 1}">Siguiente</a>
+                <a t-if="page * page_size &lt; total" class="btn o_rssp_btn_ghost" t-attf-href="/seguro/asegurados?q=#{q}&amp;grupo=#{group.id or ''}&amp;estatus=#{estatus}&amp;origen=#{origen}&amp;fecha=#{fecha}&amp;desde=#{desde}&amp;hasta=#{hasta}&amp;page=#{page + 1}">Siguiente</a>
             </div>
         </t>
     </template>

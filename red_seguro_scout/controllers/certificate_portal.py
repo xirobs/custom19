@@ -48,14 +48,14 @@ def _apply_review(batch, post):
 
 
 def _line_pdf(batch, line_id):
-    from odoo.tools.pdf import PdfFileReader, PdfFileWriter
+    from ..models.rss_pdf import add_page, pdf_pages, pdf_reader, pdf_writer
     line = batch.line_ids.filtered(lambda l: l.id == int(line_id))
     if not line:
         return request.not_found()
-    reader = PdfFileReader(io.BytesIO(line.attachment_id.raw), strict=False)
-    writer = PdfFileWriter()
+    pages = pdf_pages(pdf_reader(line.attachment_id.raw))
+    writer = pdf_writer()
     for index in range(line.page_from - 1, line.page_to):
-        writer.add_page(reader.pages[index])
+        add_page(writer, pages[index])
     out = io.BytesIO()
     writer.write(out)
     return request.make_response(out.getvalue(), headers=[

@@ -102,7 +102,14 @@ $rssp-tint: #FBF6EE;
 
 .o_rssp_filters {
     display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px;
-    @media (max-width: 640px) { grid-template-columns: 1fr 1fr; .form-control { grid-column: 1 / -1; } }
+    @media (max-width: 640px) { grid-template-columns: 1fr 1fr; > .form-control, > select[name=origen] { grid-column: 1 / -1; } }
+    > .btn { grid-column: 1 / -1; }
+}
+.o_rssp_dates {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 8px; align-items: end;
+    label { display: grid; gap: 3px; margin: 0; font-size: .78rem; font-weight: 700; color: $rssp-muted; }
+    .o_rssp_dates_clear { align-self: center; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    @media (max-width: 640px) { grid-template-columns: 1fr 1fr; label:first-child { grid-column: 1 / -1; } }
 }
 .o_rssp_table_wrap { overflow-x: auto; background: #fff; border: 1px solid $rssp-line; border-radius: 14px; }
 .o_rssp_table {

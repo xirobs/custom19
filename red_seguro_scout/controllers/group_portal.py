@@ -15,6 +15,8 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from .insured_dates import date_filter
+
 from ..models.rss_parsers import build_template_xlsx, parse_date
 
 _logger = logging.getLogger(__name__)
@@ -122,7 +124,8 @@ class RssGroupPortal(http.Controller):
 
     # ------------------------------------------------------------------ asegurados
     @http.route(['/mi-grupo/asegurados'], type='http', auth='user', website=True, sitemap=False)
-    def group_insured(self, q=None, estatus='all', origen='all', page=1, **kw):
+    def group_insured(self, q=None, estatus='all', origen='all', page=1,
+                      fecha='alta', desde=None, hasta=None, **kw):
         member, denied = self._guard()
         if denied:
             return denied
@@ -140,6 +143,8 @@ class RssGroupPortal(http.Controller):
             domain += [('has_certificate', '=', False), ('state', '=', 'active')]
         if q:
             domain += ['|', ('name', 'ilike', q), ('tutor_name', 'ilike', q)]
+        date_domain, date_values = date_filter(fecha, desde, hasta)
+        domain += date_domain
         try:
             page = max(int(page or 1), 1)
         except ValueError:
@@ -161,7 +166,7 @@ class RssGroupPortal(http.Controller):
         return self._render('red_seguro_scout.group_insured', member, 'insured', insured=insured,
                             q=q or '', estatus=estatus, origen=origen, page=page, total=total,
                             page_size=PAGE_SIZE, pending=pending, capture_open=is_open,
-                            window_msg=window_msg)
+                            window_msg=window_msg, **date_values)
 
     @http.route(['/mi-grupo/asegurados/<int:insured_id>/certificado'], type='http', auth='user', sitemap=False)
     def group_certificate(self, insured_id, **kw):

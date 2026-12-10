@@ -11,6 +11,7 @@ from odoo.exceptions import UserError
 
 from .rss_common import normalize_text
 from .rss_cert_parser import parse_certificate
+from .rss_pdf import add_page, page_text, pdf_pages, pdf_reader, pdf_writer, weak_text_engine
 
 _logger = logging.getLogger(__name__)
 
@@ -24,19 +25,12 @@ FOLIO_STOPWORDS = {'DE', 'DEL', 'NO', 'NUM', 'NUMERO', 'INDIVIDUAL', 'POLIZA', '
 
 
 def _pdf_reader(data):
-    from odoo.tools.pdf import PdfFileReader
-    return PdfFileReader(io.BytesIO(data), strict=False)
+    return pdf_reader(data)
 
 
 def _page_text(page):
     """Texto de la página respetando columnas (con respaldo al modo simple)."""
-    try:
-        text = page.extract_text(extraction_mode='layout') or ''
-    except Exception:  # noqa: BLE001 - versiones de pypdf sin modo layout
-        text = ''
-    if not text.strip():
-        text = page.extract_text() or ''
-    return text
+    return page_text(page)
 
 
 def _line_data(data):
@@ -252,6 +246,13 @@ class RssCertificateBatch(models.Model):
         return False
 
     def action_read(self):
+        if weak_text_engine():
+            raise UserError(_(
+                'El servidor tiene una versión antigua de la librería de PDF (PyPDF2 1.x) que parte el texto '
+                'de los certificados y no permite encontrar a los asegurados.\n\n'
+                'Instala la versión actual en el entorno de Odoo y reinicia el servicio:\n'
+                '    pip install pypdf\n'
+                '    sudo systemctl restart odoo19'))
         Line = self.env['rss.certificate.line']
         Insured = self.env['rss.insured'].sudo()
         for batch in self:
@@ -271,7 +272,7 @@ class RssCertificateBatch(models.Model):
                 except Exception:  # noqa: BLE001
                     raise UserError(_('No se pudo abrir %s; revisa que sea un PDF válido.', pdf.name))
                 current = None
-                for number, page in enumerate(reader.pages, start=1):
+                for number, page in enumerate(pdf_pages(reader), start=1):
                     pages_read += 1
                     original = _page_text(page)
                     raw = original.upper()
@@ -332,7 +333,6 @@ class RssCertificateBatch(models.Model):
 
     def action_attach(self):
         """Separa el PDF y anexa a cada asegurado únicamente sus páginas."""
-        from odoo.tools.pdf import PdfFileWriter
         Attachment = self.env['ir.attachment'].sudo()
         today = fields.Date.context_today(self)
         for batch in self:
@@ -353,11 +353,11 @@ class RssCertificateBatch(models.Model):
             for line in lines:
                 pdf = line.attachment_id
                 if pdf.id not in readers:
-                    readers[pdf.id] = _pdf_reader(pdf.raw)
-                reader = readers[pdf.id]
-                writer = PdfFileWriter()
+                    readers[pdf.id] = pdf_pages(_pdf_reader(pdf.raw))
+                pages = readers[pdf.id]
+                writer = pdf_writer()
                 for index in range(line.page_from - 1, line.page_to):
-                    writer.add_page(reader.pages[index])
+                    add_page(writer, pages[index])
                 out = io.BytesIO()
                 writer.write(out)
                 insured = line.insured_id.sudo()

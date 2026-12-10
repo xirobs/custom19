@@ -76,17 +76,17 @@ class RssInsuredCertificateData(models.Model):
     def action_reread_certificate(self):
         """Vuelve a leer el PDF de certificado ya anexado y actualiza los datos de la ficha
         (póliza, vigencia, contratante y coberturas). No cambia a quién pertenece."""
-        from odoo.tools.pdf import PdfFileReader
         from .rss_certificate import _page_text, _line_data
+        from .rss_pdf import pdf_pages, pdf_reader
         done = 0
         for rec in self.filtered('certificate_attachment_id'):
             try:
-                reader = PdfFileReader(io.BytesIO(rec.certificate_attachment_id.sudo().raw), strict=False)
+                reader = pdf_reader(rec.certificate_attachment_id.sudo().raw)
             except Exception:  # noqa: BLE001
                 _logger.warning('No se pudo abrir el certificado de %s', rec.display_name)
                 continue
             merged = {}
-            for page in reader.pages:
+            for page in pdf_pages(reader):
                 data = parse_certificate(_page_text(page))
                 for key, value in data.items():
                     merged.setdefault(key, value)

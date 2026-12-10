@@ -251,17 +251,13 @@ NOISE = {'#', 'NO', 'NUM'}
 
 def _pdf_text_lines(data):
     try:
-        from odoo.tools.pdf import PdfFileReader
+        from .rss_pdf import page_text, pdf_pages, pdf_reader
     except ImportError:  # fuera de Odoo (pruebas)
-        from pypdf import PdfReader as PdfFileReader
-    reader = PdfFileReader(io.BytesIO(data), strict=False)
+        from rss_pdf import page_text, pdf_pages, pdf_reader
+    reader = pdf_reader(data)
     lines = []
-    for page in reader.pages:
-        try:
-            # pypdf >= 3.17: respeta la separación de columnas
-            text = page.extract_text(extraction_mode='layout') or ''
-        except TypeError:
-            text = page.extract_text() or ''
+    for page in pdf_pages(reader):
+        text = page_text(page)
         for line in text.splitlines():
             if line.strip():
                 # Separa letras y números pegados por la extracción ("Lópe222" -> "Lópe 222"),

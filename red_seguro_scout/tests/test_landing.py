@@ -30,3 +30,38 @@ class TestRssLanding(HttpCase):
         text = self.url_open('/web/login?redirect=/seguro-app').text
         self.assertIn('o_rss_login_brand', text)
         self.assertIn('Conoce la plataforma', text)
+
+
+class TestRssPdfCompat(HttpCase):
+
+    def test_page_text_old_and_new_api(self):
+        from odoo.addons.red_seguro_scout.models import rss_pdf
+
+        class OldPage:  # PyPDF2 1.x
+            def extractText(self):
+                return 'POLIZA AP30101716'
+
+        class NewPage:
+            def extract_text(self, **kw):
+                return 'CERTIFICADO 392'
+
+        class OldWriter:
+            def __init__(self):
+                self.pages = []
+
+            def addPage(self, page):
+                self.pages.append(page)
+
+        self.assertEqual(rss_pdf.page_text(OldPage()), 'POLIZA AP30101716')
+        self.assertEqual(rss_pdf.page_text(NewPage()), 'CERTIFICADO 392')
+        writer = OldWriter()
+        rss_pdf.add_page(writer, 'p1')
+        self.assertEqual(writer.pages, ['p1'])
+
+    def test_weak_engine_blocks_reading(self):
+        from unittest.mock import patch
+        from odoo.exceptions import UserError
+        batch = self.env['rss.certificate.batch'].create({'name': 'Prueba'})
+        with patch('odoo.addons.red_seguro_scout.models.rss_certificate.weak_text_engine', return_value=True):
+            with self.assertRaisesRegex(UserError, 'pip install pypdf'):
+                batch.action_read()

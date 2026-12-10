@@ -120,3 +120,18 @@ class TestAdvisorPortal(HttpCase):
         self.assertIn('No tienes acceso al portal del asesor', res.text)
         self.assertNotIn('Alicia', res.text)
         self.assertEqual(self.url_open('/seguro/relaciones/%s/excel' % self.report.id).status_code, 404)
+
+    def test_20_filter_by_date(self):
+        from datetime import date
+        self.ins_a.date_start = date(2026, 8, 19)
+        self.ins_b.date_start = date(2026, 11, 5)
+        self.authenticate('asesora@example.com', 'asesora-pass-1')
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=alta&desde=2026-08-19&hasta=2026-08-19').text
+        self.assertIn('Alicia', page)
+        self.assertNotIn('Beatriz', page)
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=alta&desde=01/11/2026').text
+        self.assertIn('Beatriz', page)
+        self.assertNotIn('Alicia', page)
+        self.assertIn('value="2026-11-01"', page)
+        # Fecha inválida: no filtra ni falla
+        self.assertIn('Alicia', self.url_open('/seguro/asegurados?estatus=all&desde=xx').text)

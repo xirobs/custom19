@@ -13,6 +13,8 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+from .insured_dates import date_filter
+
 _logger = logging.getLogger(__name__)
 
 PAGE_SIZE = 50
@@ -108,7 +110,8 @@ class RssAdvisorPortal(http.Controller):
 
     # ------------------------------------------------------------------ asegurados
     @http.route(['/seguro/asegurados'], type='http', auth='user', website=True, sitemap=False)
-    def advisor_insured(self, grupo=None, q=None, estatus='all', origen='all', page=1, **kw):
+    def advisor_insured(self, grupo=None, q=None, estatus='all', origen='all', page=1,
+                        fecha='alta', desde=None, hasta=None, **kw):
         advisor, denied = self._guard()
         if denied:
             return denied
@@ -130,12 +133,18 @@ class RssAdvisorPortal(http.Controller):
             domain.append(('capture_source', 'in', ('portal', 'excel', 'pdf')))
         if q:
             domain += ['|', '|', ('name', 'ilike', q), ('curp', 'ilike', q), ('tutor_name', 'ilike', q)]
-        page = max(int(page or 1), 1)
+        date_domain, date_values = date_filter(fecha, desde, hasta)
+        domain += date_domain
+        try:
+            page = max(int(page or 1), 1)
+        except ValueError:
+            page = 1
         total = env['rss.insured'].search_count(domain)
         insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
         return self._render('red_seguro_scout.advisor_insured', advisor, 'insured',
                             insured=insured, groups=groups, group=group, q=q or '',
-                            estatus=estatus, origen=origen, page=page, total=total, page_size=PAGE_SIZE)
+                            estatus=estatus, origen=origen, page=page, total=total, page_size=PAGE_SIZE,
+                            **date_values)
 
     # ------------------------------------------------------------------ relaciones
     @http.route(['/seguro/relaciones'], type='http', auth='user', website=True, sitemap=False)
