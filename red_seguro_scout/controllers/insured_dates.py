@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 """Filtro por fecha (día-mes-año) para las listas de asegurados de los portales."""
-from datetime import datetime
+import calendar
+from datetime import date, datetime
 
 DATE_FIELDS = {
     'alta': 'date_start',   # Fecha de alta del seguro
     'carga': 'load_date',   # Fecha en que se cargó a la plataforma
     'baja': 'date_end',     # Fecha de baja
 }
+DATE_LABELS = {'alta': 'fecha de alta', 'carga': 'fecha de carga', 'baja': 'fecha de baja'}
+MONTHS = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
+          'octubre', 'noviembre', 'diciembre')
 
 
 def _parse(value):
@@ -19,18 +23,66 @@ def _parse(value):
     return None
 
 
-def date_filter(fecha, desde, hasta):
-    """Devuelve (dominio, valores para la plantilla). Para un solo día, pon la misma fecha en ambos."""
+def _month(value):
+    try:
+        year, month = (int(x) for x in (value or '').split('-')[:2])
+        return date(year, month, 1)
+    except (TypeError, ValueError):
+        return None
+
+
+def _fmt(day):
+    return day.strftime('%d/%m/%Y')
+
+
+def month_label(day):
+    return '%s %s' % (MONTHS[day.month - 1].capitalize(), day.year)
+
+
+def date_filter(fecha, desde, hasta, mes=None):
+    """Devuelve (dominio, valores para la plantilla).
+
+    ``mes`` (AAAA-MM) filtra el mes completo; si no, ``desde``/``hasta`` (una sola = de ahí en
+    adelante o hasta ahí; las dos iguales = ese día)."""
     fecha = fecha if fecha in DATE_FIELDS else 'alta'
     field = DATE_FIELDS[fecha]
-    start, end = _parse(desde), _parse(hasta)
-    if start and end and start > end:
-        start, end = end, start
+    first = _month(mes)
+    if first:
+        start = first
+        end = first.replace(day=calendar.monthrange(first.year, first.month)[1])
+    else:
+        start, end = _parse(desde), _parse(hasta)
+        if start and end and start > end:
+            start, end = end, start
     domain = []
     if start:
         domain.append((field, '>=', start))
     if end:
         domain.append((field, '<=', end))
-    values = {'fecha': fecha, 'desde': start.isoformat() if start else '',
-              'hasta': end.isoformat() if end else ''}
+    if first:
+        summary = 'Con %s en %s' % (DATE_LABELS[fecha], month_label(first).lower())
+    elif start and end and start == end:
+        summary = 'Con %s el %s' % (DATE_LABELS[fecha], _fmt(start))
+    elif start and end:
+        summary = 'Con %s del %s al %s' % (DATE_LABELS[fecha], _fmt(start), _fmt(end))
+    elif start:
+        summary = 'Con %s desde el %s' % (DATE_LABELS[fecha], _fmt(start))
+    elif end:
+        summary = 'Con %s hasta el %s' % (DATE_LABELS[fecha], _fmt(end))
+    else:
+        summary = ''
+    values = {
+        'fecha': fecha, 'mes': first.strftime('%Y-%m') if first else '',
+        'desde': '' if first else (start.isoformat() if start else ''),
+        'hasta': '' if first else (end.isoformat() if end else ''),
+        'date_summary': summary,
+    }
     return domain, values
+
+
+def month_options(env, domain, fecha):
+    """Meses que tienen asegurados (con los demás filtros), del más reciente al más antiguo."""
+    field = DATE_FIELDS.get(fecha, 'date_start')
+    rows = env['rss.insured']._read_group(domain + [(field, '!=', False)], ['%s:month' % field], ['__count'])
+    months = sorted(((m, n) for m, n in rows if m), key=lambda r: r[0], reverse=True)
+    return [(m.strftime('%Y-%m'), month_label(m), n) for m, n in months]

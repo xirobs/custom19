@@ -15,7 +15,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from .insured_dates import date_filter
+from .insured_dates import date_filter, month_options
 
 from ..models.rss_parsers import build_template_xlsx, parse_date
 
@@ -125,7 +125,7 @@ class RssGroupPortal(http.Controller):
     # ------------------------------------------------------------------ asegurados
     @http.route(['/mi-grupo/asegurados'], type='http', auth='user', website=True, sitemap=False)
     def group_insured(self, q=None, estatus='all', origen='all', page=1,
-                      fecha='alta', desde=None, hasta=None, **kw):
+                      fecha='alta', desde=None, hasta=None, mes=None, **kw):
         member, denied = self._guard()
         if denied:
             return denied
@@ -143,7 +143,8 @@ class RssGroupPortal(http.Controller):
             domain += [('has_certificate', '=', False), ('state', '=', 'active')]
         if q:
             domain += ['|', ('name', 'ilike', q), ('tutor_name', 'ilike', q)]
-        date_domain, date_values = date_filter(fecha, desde, hasta)
+        date_domain, date_values = date_filter(fecha, desde, hasta, mes)
+        date_values['months'] = month_options(env, domain, date_values['fecha'])
         domain += date_domain
         try:
             page = max(int(page or 1), 1)

@@ -135,3 +135,19 @@ class TestAdvisorPortal(HttpCase):
         self.assertIn('value="2026-11-01"', page)
         # Fecha inválida: no filtra ni falla
         self.assertIn('Alicia', self.url_open('/seguro/asegurados?estatus=all&desde=xx').text)
+
+    def test_21_filter_by_month(self):
+        from datetime import date
+        self.ins_a.date_start = date(2026, 8, 19)
+        self.ins_b.date_start = date(2026, 11, 5)
+        self.authenticate('asesora@example.com', 'asesora-pass-1')
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=alta&mes=2026-11').text
+        self.assertIn('Beatriz', page)
+        self.assertNotIn('Alicia', page)
+        self.assertIn('Con fecha de alta en noviembre 2026', page)
+        self.assertIn('value="2026-11" selected', page)
+        self.assertIn('Agosto 2026 (1)', page)
+        # El mes manda sobre un rango que haya quedado puesto
+        page = self.url_open('/seguro/asegurados?estatus=all&mes=2026-08&desde=2026-11-01').text
+        self.assertIn('Alicia', page)
+        self.assertNotIn('Beatriz', page)
