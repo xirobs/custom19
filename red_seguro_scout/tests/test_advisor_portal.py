@@ -151,3 +151,15 @@ class TestAdvisorPortal(HttpCase):
         page = self.url_open('/seguro/asegurados?estatus=all&mes=2026-08&desde=2026-11-01').text
         self.assertIn('Alicia', page)
         self.assertNotIn('Beatriz', page)
+
+    def test_22_hint_other_date(self):
+        from datetime import date
+        self.ins_a.date_start = date(2026, 8, 19)
+        self.env.cr.execute("UPDATE rss_insured SET load_date = '2026-11-10' WHERE id = %s", [self.ins_a.id])
+        self.env.invalidate_all()
+        self.authenticate('asesora@example.com', 'asesora-pass-1')
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=alta&mes=2026-11').text
+        self.assertIn('pero sí 1 con fecha de carga', page)
+        page = self.url_open('/seguro/asegurados?estatus=all&fecha=carga&mes=2026-11').text
+        self.assertIn('Alicia', page)
+        self.assertIn('Noviembre 2026 (1)', page)

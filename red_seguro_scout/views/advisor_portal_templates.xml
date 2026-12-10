@@ -177,6 +177,7 @@
                 <button type="submit" class="btn o_rssp_btn"><i class="fa fa-search"/> Buscar</button>
             </form>
             <p class="o_rssp_muted"><t t-out="total"/> resultados<t t-if="date_summary"> · <b class="o_rssp_date_summary" t-out="date_summary"/></t><t t-else=""> · se muestran los dados de alta en la plataforma y los cargados por los grupos en el portal</t>.</p>
+            <div t-if="date_hint" class="alert alert-warning o_rssp_date_hint" t-out="date_hint"/>
             <div class="o_rssp_table_wrap">
                 <table class="table o_rssp_table">
                     <thead><tr>

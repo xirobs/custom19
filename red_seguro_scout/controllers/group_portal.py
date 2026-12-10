@@ -15,7 +15,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import content_disposition, request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
-from .insured_dates import date_filter, month_options
+from .insured_dates import date_filter, month_options, other_date_hint
 
 from ..models.rss_parsers import build_template_xlsx, parse_date
 
@@ -145,12 +145,15 @@ class RssGroupPortal(http.Controller):
             domain += ['|', ('name', 'ilike', q), ('tutor_name', 'ilike', q)]
         date_domain, date_values = date_filter(fecha, desde, hasta, mes)
         date_values['months'] = month_options(env, domain, date_values['fecha'])
+        base_domain = list(domain)
         domain += date_domain
         try:
             page = max(int(page or 1), 1)
         except ValueError:
             page = 1
         total = env['rss.insured'].search_count(domain)
+        date_values['date_hint'] = (other_date_hint(env, base_domain, date_domain, date_values['fecha'])
+                                    if not total else '')
         insured = env['rss.insured'].search(domain, limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE)
         # Personas que se cargaron en el portal pero aún no quedan aseguradas (falta pagar o validar)
         pending = env['rss.import.line'].search([

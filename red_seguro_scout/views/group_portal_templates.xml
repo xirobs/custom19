@@ -227,6 +227,7 @@
                 <button type="submit" class="btn o_rssp_btn"><i class="fa fa-search"/> Buscar</button>
             </form>
             <p t-if="date_summary" class="o_rssp_muted"><t t-out="total"/> resultados · <b class="o_rssp_date_summary" t-out="date_summary"/>.</p>
+            <div t-if="date_hint" class="alert alert-warning o_rssp_date_hint" t-out="date_hint"/>
             <section t-if="pending" class="o_rssp_card o_rssp_pending">
                 <h5 class="o_rssp_h"><i class="fa fa-hourglass-half"/> En trámite: <t t-out="len(pending)"/> por quedar asegurados</h5>
                 <p class="o_rssp_muted">Se cargaron en el portal pero falta revisar, pagar o validar el pago. No están asegurados todavía.</p>

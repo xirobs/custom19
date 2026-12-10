@@ -86,3 +86,23 @@ def month_options(env, domain, fecha):
     rows = env['rss.insured']._read_group(domain + [(field, '!=', False)], ['%s:month' % field], ['__count'])
     months = sorted(((m, n) for m, n in rows if m), key=lambda r: r[0], reverse=True)
     return [(m.strftime('%Y-%m'), month_label(m), n) for m, n in months]
+
+
+def other_date_hint(env, base_domain, date_domain, fecha):
+    """Si la fecha elegida no da resultados, cuenta cuántos habría con las otras fechas."""
+    if not date_domain:
+        return ''
+    field = DATE_FIELDS[fecha]
+    hints = []
+    for other in ('carga', 'alta', 'baja'):
+        if other == fecha:
+            continue
+        other_domain = [(DATE_FIELDS[other], op, value) if f == field else (f, op, value)
+                        for f, op, value in date_domain]
+        count = env['rss.insured'].search_count(base_domain + other_domain)
+        if count:
+            hints.append('%s con %s' % (count, DATE_LABELS[other]))
+    if not hints:
+        return ''
+    return 'En ese periodo no hay asegurados con %s, pero sí %s. Cámbialo en «Filtrar por».' % (
+        DATE_LABELS[fecha], ' y '.join(hints))
