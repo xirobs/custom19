@@ -500,6 +500,12 @@
                 <field name="scheme_id"/>
                 <field name="insurance_company_id"/>
                 <field name="agent_id"/>
+                <filter name="with_email" string="Con correo" domain="[('partner_id.email', '!=', False)]"/>
+                <filter name="without_email" string="Sin correo" domain="[('partner_id.email', '=', False)]"/>
+                <filter name="with_phone" string="Con teléfono" domain="[('partner_id.phone', '!=', False)]"/>
+                <filter name="without_phone" string="Sin teléfono" domain="[('partner_id.phone', '=', False)]"/>
+                <filter name="renewed" string="Renovadas (con póliza nueva)" domain="[('renewal_policy_ids', '!=', False)]"/>
+                <separator/>
                 <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Activas" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="expired" string="Vencidas" domain="[('state', '=', 'expired')]"/>

@@ -96,4 +96,17 @@ class InsuranceTeamPortalSearch(models.AbstractModel):
         data["files"] = env["ir.attachment"].sudo().search(
             [("res_model", "=", "insurance.policy"), ("res_id", "=", policy.id)], order="create_date desc", limit=30)
         data["can"] = {b: user._ins_portal_can(b) for b in SEARCH_BLOCKS + ("rehab",) if b != "hospital"}
+        # contrato (carátula) vigente y anteriores, y cadena de renovaciones
+        doc = policy.caratula_document_id.sudo()
+        data["contracts"] = doc.attachment_ids.sorted(lambda a: (a.create_date, a.id), reverse=True) if doc else env["ir.attachment"]
+        chain_prev, cur = [], policy.origin_policy_id
+        while cur and len(chain_prev) < 10:
+            chain_prev.append(cur)
+            cur = cur.origin_policy_id
+        chain_next, cur = [], policy.renewal_policy_ids.sorted("id", reverse=True)[:1]
+        while cur and len(chain_next) < 10:
+            chain_next.append(cur)
+            cur = cur.renewal_policy_ids.sorted("id", reverse=True)[:1]
+        data["renewed_to"] = chain_next[-1] if chain_next else Policy.browse()
+        data["renewal_chain"] = list(reversed(chain_prev)) + [policy] + chain_next
         return data

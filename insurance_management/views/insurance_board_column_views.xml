@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_insurance_board_column_list" model="ir.ui.view">
+        <field name="name">insurance.board.column.list</field>
+        <field name="model">insurance.board.column</field>
+        <field name="arch" type="xml">
+            <list string="Etapas de tableros" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="board"/>
+                <field name="name"/>
+                <field name="state" string="Funciona como (clave)"/>
+                <field name="state_label"/>
+                <field name="extra_states" optional="hide"/>
+                <field name="fold"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_insurance_board_column_search" model="ir.ui.view">
+        <field name="name">insurance.board.column.search</field>
+        <field name="model">insurance.board.column</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="g_board" string="Tablero" context="{'group_by': 'board'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_insurance_board_column" model="ir.actions.act_window">
+        <field name="name">Etapas de tableros</field>
+        <field name="res_model">insurance.board.column</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_g_board': 1}</field>
+    </record>
+    <menuitem id="menu_insurance_board_column" name="Etapas de tableros (Emisiones, Trámites, Siniestros)"
+              parent="menu_insurance_config" action="action_insurance_board_column" sequence="5"/>
+</odoo>

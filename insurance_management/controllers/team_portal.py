@@ -112,10 +112,10 @@ class InsuranceTeamPortal(http.Controller):
             "today": svc.today(),
             "claim_states": CLAIM_STATE_LABELS,
             "collection_stages": COLLECTION_STAGE_LABELS,
-            "emission_stages": EMISSION_STAGES,
-            "procedure_states": PROCEDURE_STATES,
-            "claim_columns": CLAIM_COLUMNS,
-            "rehab_states": REHAB_COLUMNS,
+            "emission_stages": svc.column_options("emission"),
+            "procedure_states": svc.column_options("procedure"),
+            "claim_columns": svc.column_options("claim"),
+            "rehab_states": svc.column_options("rehab"),
             "user": request.env.user,
             "today_label": self._today_label(svc.today()),
         })
@@ -221,6 +221,98 @@ class InsuranceTeamPortal(http.Controller):
                             emission_labels=dict(EMISSION_STAGES), procedure_labels=dict(PROCEDURE_STATES),
                             claim_labels=self._sel("insurance.claim", "state"),
                             notice_labels=self._sel("insurance.collection.notice", "state"))
+
+    # ------------------------------------------------------------------ etapas de los tableros
+    @http.route(["/equipo/etapas/<string:board>"], type="http", auth="user", website=True, methods=["GET"])
+    def team_stages(self, board, **kw):
+        svc = self._svc()
+        try:
+            info = svc.stage_board_info(board)
+        except ERRORS as e:
+            return self._back("/equipo", error=_msg(e))
+        page = {"crm": "crm", "emission": "emission", "claim": "claim"}.get(board, "procedure")
+        return self._render("insurance_management.team_stages", page, info=info, rows=svc.stage_list(board))
+
+    @http.route(["/equipo/etapas/<string:board>/<string:op>",
+                 "/equipo/etapas/<string:board>/<string:op>/<int:stage_id>"],
+                type="http", auth="user", website=True, methods=["POST"])
+    def team_stages_op(self, board, op, stage_id=None, **post):
+        svc = self._svc()
+        url = "/equipo/etapas/%s" % board
+        try:
+            if op == "guardar":
+                svc.stage_save(board, post)
+                msg = _("Etapas guardadas.")
+            elif op == "agregar":
+                msg = _("Etapa «%s» creada.") % svc.stage_add(board, post).name
+            elif op in ("subir", "bajar") and stage_id:
+                svc.stage_reorder(board, stage_id, "up" if op == "subir" else "down")
+                msg = _("Orden actualizado.")
+            elif op == "eliminar" and stage_id:
+                msg = _("Etapa «%s» eliminada; sus fichas pasaron a la etapa anterior.") % svc.stage_delete(board, stage_id)
+            else:
+                raise UserError(_("Operación no válida."))
+        except ERRORS as e:
+            return self._back(url, error=_msg(e))
+        return self._back(url, ok=msg)
+
+    # ------------------------------------------------------------------ filtrar pólizas
+    @http.route(["/equipo/polizas"], type="http", auth="user", website=True)
+    def team_policy_filter(self, **f):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        svc = self._svc()
+        f = {k: v for k, v in f.items() if isinstance(v, str)}
+        if f.get("csv"):
+            data = svc.policy_filter_csv(f)
+            return request.make_response(data.encode("utf-8"), headers=[
+                ("Content-Type", "text/csv; charset=utf-8"),
+                ("Content-Disposition", 'attachment; filename="polizas_filtradas.csv"')])
+        policies, total = svc.policy_filter(f)
+        active = {k: v for k, v in f.items() if v and k not in ("orden",)}
+        from urllib.parse import urlencode
+        return self._render("insurance_management.team_policy_filter", "portfolio", policies=policies, total=total,
+                            f=f, opt=svc.policy_filter_options(), active_filters=active,
+                            csv_url="/equipo/polizas?" + urlencode(dict(f, csv=1)),
+                            portal_labels=self._sel("insurance.policy", "portal_status"),
+                            freq_labels=self._sel("insurance.policy", "premium_type"))
+
+    # ------------------------------------------------------------------ modificar / eliminar póliza
+    @http.route(["/equipo/poliza/<int:policy_id>/editar"], type="http", auth="user", website=True,
+                methods=["GET", "POST"])
+    def team_policy_edit(self, policy_id, **post):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        svc = self._svc()
+        url = "/equipo/poliza/%s" % policy_id
+        if request.httprequest.method == "POST":
+            try:
+                svc.policy_update(policy_id, post)
+            except ERRORS as e:
+                return self._back(url + "/editar", error=_msg(e))
+            return self._back(url, ok=_("Cambios guardados."))
+        try:
+            policy = svc._policy_editable(policy_id)
+        except ERRORS:
+            return self._back("/equipo", error=_("La póliza no existe o no está en tu cartera."))
+        Policy = request.env["insurance.policy"]
+        sel = {f: Policy._fields[f]._description_selection(request.env)
+               for f, _l, kind in svc.policy_edit_fields() if kind == "selection"}
+        return self._render("insurance_management.team_policy_edit", "home", policy=policy, cat=svc.catalogs(),
+                            edit_fields=svc.policy_edit_fields(), sel=sel)
+
+    @http.route(["/equipo/poliza/<int:policy_id>/eliminar"], type="http", auth="user", website=True,
+                methods=["POST"])
+    def team_policy_remove(self, policy_id, modo=None, **kw):
+        if not request.env.user.ins_portal_access:
+            return request.redirect("/equipo")
+        try:
+            msg = self._svc().policy_remove(policy_id, modo)
+        except ERRORS as e:
+            return self._back("/equipo/poliza/%s" % policy_id, error=_msg(e))
+        if modo == "delete":
+            return self._back("/equipo/cartera" if request.env.user._ins_portal_can("portfolio") else "/equipo", ok=msg)
+        return self._back("/equipo/poliza/%s" % policy_id, ok=msg)
 
     # ------------------------------------------------------------------ pólizas de primer año
     @http.route(["/equipo/primer-ano"], type="http", auth="user", website=True)

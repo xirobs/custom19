@@ -475,7 +475,31 @@ class InsuranceTeamPortal(models.AbstractModel):
             "|", ("emission_stage", "!=", "delivered"), ("delivery_date", ">=", since)],
             order="write_date desc",
         )
-        return [(key, label, policies.filtered(lambda p, k=key: p.emission_stage == k)) for key, label in EMISSION_STAGES]
+        return [(str(col.id), col.name, policies.filtered(lambda p, c=col: p.emission_column_id == c))
+                for col in self.board_columns("emission")]
+
+    # ------------------------------------------------------------------ columnas configurables
+    @api.model
+    def board_columns(self, board):
+        return self.env["insurance.board.column"].sudo().board_columns(board)
+
+    @api.model
+    def column_options(self, board):
+        return [(str(c.id), c.name) for c in self.board_columns(board)]
+
+    @api.model
+    def _column(self, board, value, record_state=None):
+        """Columna a partir de lo que llega del tablero: id de columna o clave de estado."""
+        Column = self.env["insurance.board.column"].sudo()
+        if value and str(value).isdigit():
+            col = Column.browse(int(value)).exists()
+            if col and col.board == board:
+                return col
+            raise UserError(_("Etapa no válida."))
+        col = Column.column_for(board, value)
+        if not col:
+            raise UserError(_("Etapa no válida."))
+        return col
 
     @api.model
     def emission_create(self, post):
@@ -541,13 +565,15 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def emission_move(self, policy_id, stage, post=None):
         policy = self._record("emission", policy_id)
-        keys = [key for key, _label in EMISSION_STAGES]
+        cols = self.board_columns("emission")
         if stage == "next":
-            index = keys.index(policy.emission_stage or "request")
-            stage = keys[min(index + 1, len(keys) - 1)]
-        if stage not in keys:
-            raise UserError(_("Etapa no válida."))
-        vals = {"emission_stage": stage}
+            current = policy.emission_column_id or cols[:1]
+            ids = cols.ids
+            col = cols.browse(ids[min(ids.index(current.id) + 1, len(ids) - 1)]) if current.id in ids else cols[:1]
+        else:
+            col = self._column("emission", stage)
+        stage = col.state
+        vals = {"emission_column_id": col.id}
         if not policy.team_user_id.ins_portal_emission and self._user().ins_portal_emission:
             vals["team_user_id"] = self._user().id  # quien la avanza se queda con ella
         if stage == "delivered" and post:
@@ -563,9 +589,10 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def procedure_board(self, scope="mine", type_id=None, tag_id=None):
         self._check("procedure")
+        since = self.today() - relativedelta(days=30)
         domain = self._mine_domain("procedure", scope) + [
             "|", ("state", "not in", ["done", "cancelled"]),
-            ("date_done", ">=", self.today() - relativedelta(days=30)),
+            "|", ("date_done", ">=", since), "&", ("state", "=", "cancelled"), ("write_date", ">=", since),
         ]
         domain.append(("is_rehab", "=", False))
         if type_id:
@@ -573,8 +600,8 @@ class InsuranceTeamPortal(models.AbstractModel):
         if tag_id:
             domain.append(("tag_ids", "in", [int(tag_id)]))
         procs = self.env["insurance.procedure"].sudo().search(domain)
-        columns = [(k, l) for k, l in PROCEDURE_STATES if k != "cancelled"]
-        return [(key, label, procs.filtered(lambda p, k=key: p.state == k)) for key, label in columns]
+        return [(str(col.id), col.name, procs.filtered(lambda p, c=col: p.board_column_id == c))
+                for col in self.board_columns("procedure")]
 
     @api.model
     def rehab_type(self):
@@ -584,15 +611,17 @@ class InsuranceTeamPortal(models.AbstractModel):
     def rehab_board(self, scope="all", tag_id=None):
         """Rehabilitaciones: un solo registro que se ve y se maneja en Trámites y en Cobranza."""
         self._check("rehab")
+        since = self.today() - relativedelta(days=30)
         domain = self._mine_domain("rehab", scope) + [
             ("is_rehab", "=", True),
             "|", ("state", "not in", ["done", "cancelled"]),
-            ("date_done", ">=", self.today() - relativedelta(days=30)),
+            "|", ("date_done", ">=", since), "&", ("state", "=", "cancelled"), ("write_date", ">=", since),
         ]
         if tag_id:
             domain.append(("tag_ids", "in", [int(tag_id)]))
         procs = self.env["insurance.procedure"].sudo().search(domain)
-        return [(key, label, procs.filtered(lambda p, k=key: p.state == k)) for key, label in REHAB_COLUMNS]
+        return [(str(col.id), col.name, procs.filtered(lambda p, c=col: p.board_column_id == c))
+                for col in self.board_columns("rehab")]
 
     def _procedure_tags(self, post):
         """Etiquetas marcadas + nuevas escritas a mano (separadas por coma)."""
@@ -681,9 +710,8 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def procedure_move(self, proc_id, state, post=None):
         proc = self._record("procedure", proc_id)
-        if state not in dict(PROCEDURE_STATES):
-            raise UserError(_("Estado no válido."))
-        vals = {"state": state}
+        col = self._column("rehab" if proc.is_rehab else "procedure", state)
+        vals = {"board_column_id": col.id}
         if post:
             if post.get("insurer_folio"):
                 vals["insurer_folio"] = post["insurer_folio"]
@@ -696,16 +724,16 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def claim_board(self, scope="mine", mode=None):
         self._check("claim")
-        domain = self._mine_domain("claim", scope) + [("state", "in", [k for k, _l in CLAIM_COLUMNS])]
+        since = self.today() - relativedelta(days=30)
+        domain = self._mine_domain("claim", scope) + [
+            "|", ("state", "in", [k for k, _l in CLAIM_COLUMNS]), ("write_date", ">=", since)]
         if mode == "pd":
             domain.append(("claim_type_id.code", "=", "PD"))
         elif mode == "ree":
             domain.append(("claim_type_id.code", "=", "REE"))
         claims = self.env["insurance.claim"].sudo().search(domain)
-        out = []
-        for key, label in CLAIM_COLUMNS:
-            out.append((key, label, claims.filtered(lambda c, k=key: c.state == k)))
-        return out
+        return [(str(col.id), col.name, claims.filtered(lambda c, col=col: c.board_column_id == col))
+                for col in self.board_columns("claim")]
 
     def _claim_vals(self, post):
         policy = self.env["insurance.policy"].sudo().browse(self._int(post.get("policy_id")) or []).exists()
@@ -1442,7 +1470,7 @@ class InsuranceTeamPortal(models.AbstractModel):
         if block not in ("procedure", "claim"):
             raise UserError(_("Aquí no se puede arrastrar."))
         record = self._record(block, record_id)
-        if column and column != record.state:
+        if column and column != str(record.board_column_id.id):
             if block == "procedure":
                 self.procedure_move(record_id, column)
             else:
@@ -1453,7 +1481,7 @@ class InsuranceTeamPortal(models.AbstractModel):
                 allowed = record.search([("id", "in", ids), ("is_rehab", "=", True)])
             else:
                 allowed = record.search([("id", "in", ids)] + self._mine_domain(block, "all"))
-            allowed.filtered(lambda r: r.state == record.state).insurance_resequence(ids)
+            allowed.filtered(lambda r: r.board_column_id == record.board_column_id).insurance_resequence(ids)
         else:
             record.insurance_place("bottom" if position == "bottom" else "top")
         return record
@@ -1461,10 +1489,10 @@ class InsuranceTeamPortal(models.AbstractModel):
     @api.model
     def claim_move(self, claim_id, state):
         claim = self._record("claim", claim_id)
-        if state not in dict(CLAIM_COLUMNS):
-            raise UserError(_("Estado no válido."))
+        col = self._column("claim", state)
+        state = col.state
         try:
-            claim.insurance_board_move(state)
+            claim.write({"board_column_id": col.id})
         except UserError as e:
             if state == "authorized":
                 raise UserError(_("Para pasarlo a «Autorizado» abre el siniestro y registra la cobertura y el "

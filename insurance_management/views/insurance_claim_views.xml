@@ -143,7 +143,7 @@
         <field name="name">insurance.claim.kanban</field>
         <field name="model">insurance.claim</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" class="o_kanban_small_column">
+            <kanban default_group_by="board_column_id" class="o_kanban_small_column">
                 <field name="name"/>
                 <field name="sequence"/>
                 <field name="partner_id"/>
@@ -251,6 +251,6 @@
         <field name="res_model">insurance.claim</field>
         <field name="view_mode">kanban,list,form,calendar,pivot,graph,activity</field>
         <field name="search_view_id" ref="view_insurance_claim_search"/>
-        <field name="context">{'search_default_open': 1}</field>
+        <field name="context">{'search_default_open': 1, 'board_column_board': 'claim'}</field>
     </record>
 </odoo>

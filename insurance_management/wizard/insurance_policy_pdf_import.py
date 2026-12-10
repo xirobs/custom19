@@ -364,11 +364,28 @@ class InsurancePolicyPdfImport(models.TransientModel):
             core_vals["currency_id"] = self.currency_id.id
 
         policy = self.policy_id
+        renewed_from = False
         if policy:
             vals = dict(caratula_vals)
+            new_start = core_vals.get("coverage_start_date")
             if policy.state == "draft":
                 vals.update(core_vals)
+            elif new_start and (not policy.coverage_start_date or new_start > policy.coverage_start_date):
+                # carátula de un periodo nuevo (renovación con el mismo número): el contrato se actualiza
+                renewed_from = (policy.coverage_start_date, policy.coverage_end_date, policy.policy_amount)
+                vals.update({k: v for k, v in core_vals.items() if k not in ("name", "partner_id")})
+                if policy.state in ("expired", "done"):
+                    vals["state"] = "confirmed"
             policy.write(vals)
+            if renewed_from:
+                fmt = lambda d: d.strftime("%d/%m/%Y") if d else "—"
+                policy.message_post(body=_(
+                    "Renovación: se cargó la carátula del nuevo periodo %(new_start)s – %(new_end)s "
+                    "(antes %(old_start)s – %(old_end)s, prima %(old_premium)s → %(new_premium)s).") % {
+                    "new_start": fmt(policy.coverage_start_date), "new_end": fmt(policy.coverage_end_date),
+                    "old_start": fmt(renewed_from[0]), "old_end": fmt(renewed_from[1]),
+                    "old_premium": "{:,.2f}".format(renewed_from[2] or 0.0),
+                    "new_premium": "{:,.2f}".format(policy.policy_amount or 0.0)})
         else:
             policy = self.env["insurance.policy"].create(dict(caratula_vals, **core_vals))
 

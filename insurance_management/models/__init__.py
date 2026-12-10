@@ -40,3 +40,7 @@ from . import insurance_team_search
 from . import insurance_smnyl_receipt
 from . import insurance_sent_log
 from . import insurance_crm_stage
+from . import insurance_team_policy_edit
+from . import insurance_board_column
+from . import insurance_team_stages
+from . import insurance_team_policy_filter
