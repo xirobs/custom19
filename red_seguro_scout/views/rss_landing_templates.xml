@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Íconos de línea para la página de presentación (i = nombre) -->
+    <template id="rss_landing_icon" name="Red Seguro Scout · ícono">
+        <svg class="rl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <t t-if="i == 'shield'"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></t>
+            <t t-elif="i == 'users'"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></t>
+            <t t-elif="i == 'upload'"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></t>
+            <t t-elif="i == 'card'"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h5M13 14h3"/></t>
+            <t t-elif="i == 'file'"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></t>
+            <t t-elif="i == 'pay'"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></t>
+            <t t-elif="i == 'chart'"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 8v9M19 5v12"/></t>
+            <t t-elif="i == 'list'"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></t>
+            <t t-elif="i == 'alert'"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></t>
+            <t t-elif="i == 'phone'"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></t>
+            <t t-elif="i == 'bell'"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></t>
+            <t t-elif="i == 'lock'"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></t>
+            <t t-elif="i == 'check'"><path d="M20 6 9 17l-5-5"/></t>
+            <t t-elif="i == 'arrow'"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></t>
+            <t t-elif="i == 'menu'"><path d="M4 6h16M4 12h16M4 18h16"/></t>
+            <t t-elif="i == 'clock'"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></t>
+            <t t-elif="i == 'mail'"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></t>
+            <t t-elif="i == 'chat'"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></t>
+            <t t-elif="i == 'key'"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></t>
+            <t t-elif="i == 'chevron'"><path d="m6 9 6 6 6-6"/></t>
+        </svg>
+    </template>
+
+    <template id="rss_landing" name="Red Seguro Scout · página de presentación">
+&lt;!DOCTYPE html&gt;
+<html lang="es-MX">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Red Seguro Scout | Seguro de accidentes para grupos scouts</title>
+    <meta name="description" content="Plataforma para que cada grupo scout dé de alta a sus integrantes, pague su seguro de accidentes y descargue certificados y credenciales desde el celular."/>
+    <meta property="og:title" content="Red Seguro Scout · Rumbo Seguro"/>
+    <meta property="og:description" content="Altas, pagos, certificados, credenciales y siniestros del seguro scout en un solo lugar."/>
+    <meta property="og:image" content="/red_seguro_scout/static/src/img/app/icon_512.png"/>
+    <meta name="theme-color" content="#6E0B14"/>
+    <link rel="icon" href="/red_seguro_scout/static/src/img/app/icon_192.png"/>
+    <link rel="apple-touch-icon" href="/red_seguro_scout/static/src/img/app/apple_180.png"/>
+    <link rel="stylesheet" href="/red_seguro_scout/static/src/landing/rss_landing.css"/>
+</head>
+<body class="rl">
+    <t t-set="logo" t-value="'/red_seguro_scout/static/src/img/app/icon_512.png'"/>
+    <header class="rl-header">
+        <div class="rl-wrap rl-header__in">
+            <a href="#inicio" class="rl-brand">
+                <img t-att-src="logo" alt="Red Seguro Scout" width="52" height="52"/>
+                <span><b>Red Seguro Scout</b><i>Rumbo Seguro</i></span>
+            </a>
+            <nav class="rl-nav" aria-label="Secciones">
+                <a href="#beneficios">Beneficios</a>
+                <a href="#como-funciona">Cómo funciona</a>
+                <a href="#funciones">Funciones</a>
+                <a href="#preguntas">Preguntas</a>
+                <a href="/seguro/entrar" class="rl-btn rl-btn--gold rl-btn--sm"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'key'"/></t><t t-out="'Ir a mi portal' if logged_in else 'Entrar'"/></a>
+            </nav>
+            <button type="button" class="rl-burger" aria-label="Abrir menú" aria-expanded="false"
+                    onclick="var h=this.closest('header');var o=h.classList.toggle('is-open');this.setAttribute('aria-expanded',o)">
+                <t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'menu'"/></t>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Portada -->
+        <section class="rl-hero" id="inicio">
+            <svg class="rl-hero__bg" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <circle cx="1150" cy="120" r="90" fill="#E9A825" opacity=".14"/>
+                <path d="M0 290 L170 170 L300 240 L470 120 L640 250 L800 150 L990 260 L1160 140 L1310 220 L1440 160 L1440 400 L0 400Z" fill="#8A1320" opacity=".55"/>
+                <path d="M0 330 L150 260 L270 310 L430 230 L610 320 L770 250 L930 320 L1090 240 L1270 320 L1440 260 L1440 400 L0 400Z" fill="#5A0911"/>
+                <g fill="#3b060b"><path d="M0 400 L0 360 L1440 352 L1440 400Z"/>
+                    <path d="M80 372 l22 -70 l22 70z M112 378 l16 -52 l16 52z M1250 370 l24 -78 l24 78z M1290 376 l17 -56 l17 56z M1340 372 l20 -64 l20 64z"/></g>
+            </svg>
+            <div class="rl-wrap rl-hero__in">
+                <div class="rl-hero__copy">
+                    <span class="rl-pill"><i/>Seguro de accidentes para grupos scouts</span>
+                    <h1>Tus scouts protegidos. <span>Tu grupo en orden.</span></h1>
+                    <p class="rl-hero__lead">Red Seguro Scout es la plataforma donde cada grupo da de alta a sus integrantes, paga su seguro de accidentes personales y descarga certificados y credenciales. Todo desde el celular, sin papeleo.</p>
+                    <div class="rl-hero__cta">
+                        <a href="/seguro/entrar" class="rl-btn rl-btn--gold">Entrar a la plataforma <t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'arrow'"/></t></a>
+                        <a href="#como-funciona" class="rl-btn rl-btn--ghost">Ver cómo funciona</a>
+                    </div>
+                </div>
+                <!-- Credencial de muestra -->
+                <div class="rl-cred" aria-label="Ejemplo de credencial digital">
+                    <div class="rl-cred__top">
+                        <img t-att-src="logo" alt="" width="44" height="44"/>
+                        <div><b>Red Seguro Scout</b><span>Credencial de asegurado</span></div>
+                        <em>Vigente</em>
+                    </div>
+                    <div class="rl-cred__body">
+                        <div class="rl-cred__photo"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'users'"/></t></div>
+                        <div class="rl-cred__data">
+                            <span>Asegurado</span><b>Nombre del scout</b>
+                            <span>Grupo</span><b>Grupo scout · Sección</b>
+                        </div>
+                    </div>
+                    <div class="rl-cred__foot">
+                        <div><span>Vigencia</span><b>19/08/2026 – 19/08/2027</b></div>
+                        <div class="rl-cred__qr" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+                    </div>
+                    <p class="rl-cred__note">Ejemplo. Cada asegurado tiene su credencial y su certificado.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Franja de puntos clave -->
+        <section class="rl-strip">
+            <div class="rl-wrap rl-strip__in">
+                <div><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'upload'"/></t><span>Altas desde Excel o el celular</span></div>
+                <div><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'pay'"/></t><span>Pago con Mercado Pago o transferencia</span></div>
+                <div><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'file'"/></t><span>Certificados y credenciales en línea</span></div>
+                <div><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'alert'"/></t><span>Avisos de siniestro con seguimiento</span></div>
+            </div>
+        </section>
+
+        <!-- Beneficios -->
+        <section class="rl-section" id="beneficios">
+            <div class="rl-wrap">
+                <div class="rl-head">
+                    <span class="rl-kicker">Beneficios</span>
+                    <h2>Menos papeleo, más tiempo para el escultismo</h2>
+                    <p>Todo lo del seguro de tu grupo en un solo lugar, claro y siempre a la mano.</p>
+                </div>
+                <div class="rl-grid rl-grid--3">
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'users'"/></t></span>
+                        <h3>Todo tu grupo en un solo lugar</h3><p>Consulta quién está asegurado, quién falta y quién se dio de baja, por sección y sin hojas de cálculo sueltas.</p></article>
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'pay'"/></t></span>
+                        <h3>Pagos claros, con recibo</h3><p>Paga en línea con Mercado Pago o sube tu comprobante de transferencia. Cada pago queda registrado con su recibo.</p></article>
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'file'"/></t></span>
+                        <h3>Documentos siempre a la mano</h3><p>Descarga el certificado y la credencial de cada scout cuando los necesites: en un campamento, una salida o una revisión.</p></article>
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'alert'"/></t></span>
+                        <h3>Siniestros con seguimiento</h3><p>Reporta un accidente desde la plataforma, adjunta los documentos y consulta en qué va el trámite.</p></article>
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'clock'"/></t></span>
+                        <h3>Ahorra tiempo</h3><p>Sube tu lista completa de una vez. La plataforma detecta repetidos y te avisa qué datos faltan.</p></article>
+                    <article class="rl-card"><span class="rl-icon"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'lock'"/></t></span>
+                        <h3>Datos protegidos</h3><p>Cada cuenta ve solo la información de su grupo. Los datos de los scouts no se publican ni se comparten.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cómo funciona -->
+        <section class="rl-section rl-section--cream" id="como-funciona">
+            <div class="rl-wrap">
+                <div class="rl-head">
+                    <span class="rl-kicker">Cómo funciona</span>
+                    <h2>Asegura a tu grupo en cuatro pasos</h2>
+                </div>
+                <ol class="rl-steps">
+                    <li><span class="rl-step__n">1</span><h3>Recibe tu acceso</h3><p>La administración de Red Seguro Scout crea las cuentas de jefe de grupo, secretario y tesorero.</p></li>
+                    <li><span class="rl-step__n">2</span><h3>Carga tu lista</h3><p>Sube tu Excel o PDF, o registra a cada scout desde el celular con su foto.</p></li>
+                    <li><span class="rl-step__n">3</span><h3>Realiza el pago</h3><p>Recibe tu liga de Mercado Pago o los datos para transferencia y obtén tu recibo.</p></li>
+                    <li><span class="rl-step__n">4</span><h3>Descarga documentos</h3><p>Certificados individuales y credenciales listos para imprimir o mostrar en el celular.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Funciones -->
+        <section class="rl-section" id="funciones">
+            <div class="rl-wrap">
+                <div class="rl-head">
+                    <span class="rl-kicker">Funciones</span>
+                    <h2>Todo lo que tu grupo puede hacer</h2>
+                    <p>Pensado para quienes llevan el seguro del grupo, aunque no sean expertos en computación.</p>
+                </div>
+                <div class="rl-grid rl-grid--4">
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'upload'"/></t><h3>Altas por lista</h3><p>Excel o PDF, con revisión de datos antes de confirmar.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'list'"/></t><h3>Bajas por lista</h3><p>Da de baja a varios a la vez, sin procesar repetidos.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'card'"/></t><h3>Credencial digital</h3><p>Con foto y vigencia, verificable en línea.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'file'"/></t><h3>Certificados</h3><p>Uno por asegurado, listo para descargar.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'pay'"/></t><h3>Pagos y recibos</h3><p>Mercado Pago, transferencia y recibo de cada pago.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chart'"/></t><h3>Tablero del grupo</h3><p>Asegurados por sección, altas recientes y pendientes.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'bell'"/></t><h3>Avisos</h3><p>Información de pago y recordatorios por correo.</p></div>
+                    <div class="rl-feat"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'phone'"/></t><h3>App en el celular</h3><p>Se instala desde el navegador, sin tiendas de apps.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Para quién -->
+        <section class="rl-roles">
+            <div class="rl-wrap rl-roles__in">
+                <div>
+                    <span class="rl-kicker rl-kicker--gold">Para cada responsable</span>
+                    <h2>Cada quien ve lo que le toca</h2>
+                    <p>Cada cuenta está ligada a un solo grupo. Nadie ve información de otros grupos.</p>
+                </div>
+                <div class="rl-roles__list">
+                    <div><b>Jefe de grupo</b><span>Vista completa del grupo, altas, bajas y documentos.</span></div>
+                    <div><b>Secretario</b><span>Captura y actualización de la lista de asegurados.</span></div>
+                    <div><b>Tesorero</b><span>Pagos, comprobantes y recibos del grupo.</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preguntas -->
+        <section class="rl-section rl-section--cream" id="preguntas">
+            <div class="rl-wrap rl-faq">
+                <div class="rl-head">
+                    <span class="rl-kicker">Preguntas frecuentes</span>
+                    <h2>Resolvemos tus dudas</h2>
+                </div>
+                <details open="open"><summary>¿Cómo obtengo acceso a la plataforma?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>La administración de Red Seguro Scout crea las cuentas del jefe de grupo, el secretario y el tesorero. Si tu grupo aún no tiene acceso, escríbenos.</p></details>
+                <details><summary>¿Necesito instalar algo?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>No. Funciona desde el navegador del celular o la computadora. Si quieres, puedes agregarla a la pantalla de inicio como una app.</p></details>
+                <details><summary>¿Cómo pago el seguro?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>Con la liga de Mercado Pago que recibe el representante del grupo, o por transferencia subiendo el comprobante. Cada pago genera su recibo.</p></details>
+                <details><summary>¿Qué hago si un scout deja el grupo?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>Se da de baja desde la plataforma, uno por uno o con una lista. Queda registrada la fecha y el motivo.</p></details>
+                <details><summary>¿Qué hago en caso de accidente?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>Primero, atiende a la persona y busca atención médica. Después repórtalo en la sección de Siniestros y sigue las indicaciones de la administración.</p></details>
+                <details><summary>¿Qué cubre el seguro?<t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chevron'"/></t></summary>
+                    <p>Es un seguro de accidentes personales para actividades scouts. Las condiciones de la póliza están disponibles para los representantes dentro de la plataforma y con la administración.</p></details>
+            </div>
+        </section>
+
+        <!-- Llamado final -->
+        <section class="rl-cta">
+            <div class="rl-wrap rl-cta__in">
+                <img t-att-src="logo" alt="" width="96" height="96"/>
+                <div>
+                    <h2>¿Tu grupo quiere asegurar a sus scouts?</h2>
+                    <p>Escríbenos y te explicamos cómo empezar.</p>
+                </div>
+                <div class="rl-cta__btns">
+                    <a t-if="contact_whatsapp" t-attf-href="https://wa.me/#{contact_whatsapp}?text=Hola,%20quiero%20informaci%C3%B3n%20de%20Red%20Seguro%20Scout" target="_blank" rel="noopener" class="rl-btn rl-btn--gold"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'chat'"/></t>WhatsApp</a>
+                    <a t-if="contact_email" t-attf-href="mailto:#{contact_email}?subject=Informaci%C3%B3n%20Red%20Seguro%20Scout" class="rl-btn rl-btn--ghost"><t t-call="red_seguro_scout.rss_landing_icon"><t t-set="i" t-value="'mail'"/></t>Correo</a>
+                    <a href="/seguro/entrar" class="rl-btn rl-btn--ghost">Ya tengo cuenta</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rl-footer">
+        <div class="rl-wrap rl-footer__in">
+            <div class="rl-footer__brand">
+                <img t-att-src="logo" alt="" width="56" height="56"/>
+                <div><b>Red Seguro Scout</b><i>Rumbo Seguro</i></div>
+            </div>
+            <nav>
+                <a href="/seguro/entrar">Entrar</a>
+                <a href="/aviso-de-privacidad-seguro">Aviso de privacidad</a>
+                <a t-att-href="red_url">Red de Grupos Scouts Independientes</a>
+                <a href="https://kodira.solutions/" target="_blank" rel="noopener">Desarrollado por Kodira Solutions</a>
+            </nav>
+        </div>
+        <div class="rl-wrap rl-footer__legal">© <t t-out="datetime.date.today().year"/> Red Seguro Scout</div>
+    </footer>
+    <script>document.querySelectorAll('.rl-nav a').forEach(function(a){a.addEventListener('click',function(){document.querySelector('.rl-header').classList.remove('is-open');});});</script>
+</body>
+</html>
+    </template>
+</odoo>

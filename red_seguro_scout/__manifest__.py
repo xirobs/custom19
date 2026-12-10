@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Red Seguro Scout',
-    'version': '19.0.1.20.2',
+    'version': '19.0.1.21.0',
     'category': 'Services',
     'summary': 'Rumbo Seguro · Altas y control del seguro de accidentes personales de grupos scouts, '
                'con la identidad de cada grupo',
@@ -59,6 +59,7 @@ que cubre a los miembros de los grupos scouts durante sus actividades.
         'views/group_portal_templates.xml',
         'views/rss_app_templates.xml',
         'views/rss_login_templates.xml',
+        'views/rss_landing_templates.xml',
         'views/certificate_portal_templates.xml',
         'views/insured_alta_templates.xml',
         'views/advisor_import_templates.xml',

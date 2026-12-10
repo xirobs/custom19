@@ -91,3 +91,30 @@ class RssLoginHome(PortalHome):
                 redirect = '/seguro-app'
                 request.env['rss.group.member']._rss_mark_app()
         return super()._login_redirect(uid, redirect=redirect)
+
+
+class RssLandingHome(RssLoginHome):
+    """Quien entra a la dirección del seguro sin sesión ve la página de presentación, no el login."""
+
+    @http.route()
+    def index(self, *args, **kw):
+        if request.db and not request.session.uid:
+            enabled = request.env['ir.config_parameter'].sudo().get_param('red_seguro_scout.public_home', '1')
+            if enabled not in ('0', 'False', 'false'):
+                return request.redirect('/seguro/conoce')
+        return super().index(*args, **kw)
+
+
+class RssLanding(http.Controller):
+
+    @http.route(['/seguro/conoce'], type='http', auth='public', sitemap=True)
+    def rss_landing(self, **kw):
+        company = request.env.company.sudo()
+        get = request.env['ir.config_parameter'].sudo().get_param
+        whatsapp = ''.join(c for c in (get('red_seguro_scout.landing_whatsapp') or '') if c.isdigit())
+        return request.render('red_seguro_scout.rss_landing', {
+            'contact_email': get('red_seguro_scout.landing_email') or company.email or '',
+            'contact_whatsapp': whatsapp,
+            'red_url': get('red_seguro_scout.red_url') or 'https://redscouts.services/',
+            'logged_in': bool(request.session.uid),
+        })

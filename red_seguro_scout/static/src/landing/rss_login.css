@@ -1,0 +1,52 @@
+/* Red Seguro Scout · entrada (iniciar sesión y restablecer contraseña) */
+@font-face { font-family: "Poppins"; src: url("/red_seguro_scout/static/src/fonts/Poppins-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Poppins"; src: url("/red_seguro_scout/static/src/fonts/Poppins-Bold.ttf") format("truetype"); font-weight: 700 800; }
+.o_scout_login_brand, .o_scout_login_foot, .o_scout_install { display: none !important; }
+.o_database_list > .card-body > .text-center.pb-3 { display: none !important; }
+#wrapwrap:has(.o_rss_login_brand) {
+    background: radial-gradient(circle at 85% 12%, rgba(233,168,37,.28), transparent 42%),
+                linear-gradient(160deg, #6E0B14 0%, #3b060b 100%) !important;
+    font-family: "Poppins", "Segoe UI", Roboto, Arial, sans-serif; }
+.o_database_list:has(.o_rss_login_brand) { max-width: 400px !important; background: #fff !important; border-radius: 24px !important;
+    box-shadow: 0 30px 70px rgba(0,0,0,.35) !important; overflow: hidden; }
+.o_database_list .card-body:has(.o_rss_login_brand) { background: #fff !important; padding: 0 !important; max-width: none !important;
+    width: 100%; display: flex; flex-direction: column; }
+.o_database_list .card-body:has(.o_rss_login_brand) > .o_rss_login_brand { order: -1; }
+.o_database_list .card-body:has(.o_rss_login_brand) > .text-center.small { margin-bottom: 18px; }
+.o_database_list .card-body:has(.o_rss_login_brand) > *:not(.o_rss_login_brand) { margin-left: 28px; margin-right: 28px; }
+.o_rss_login_brand { text-align: center; color: #fff; padding: 28px 24px 24px;
+    background: radial-gradient(circle at 80% 0%, rgba(233,168,37,.35), transparent 50%), linear-gradient(160deg, #6E0B14, #3b060b); }
+.o_rss_login_brand img { width: 96px; height: 96px; margin: 0 auto; border-radius: 22px; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+.o_rss_login_kicker { margin-top: 14px; color: #F3C661; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .72rem; }
+.o_rss_login_title { color: #fff; font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+.o_rss_login_motto { color: #E9A825; font-style: italic; font-weight: 700; }
+.o_rss_login_points, .o_rss_login_more { display: none; }
+.o_rss_login_hello { padding-top: 22px; margin-bottom: 14px; }
+.o_rss_login_hello_title { font-size: 1.35rem; font-weight: 800; color: #3b060b; }
+.o_rss_login_hint { color: #6B5A4E; font-size: .9rem; }
+.o_database_list:has(.o_rss_login_brand) .form-control { border-radius: 10px; padding: .65rem .8rem; border-color: #E2D6C6; }
+.o_database_list:has(.o_rss_login_brand) .form-control:focus { border-color: #E9A825; box-shadow: 0 0 0 .2rem rgba(233,168,37,.25); }
+.oe_login_form .btn-primary, .oe_reset_password_form .btn-primary { background: #6E0B14 !important; border-color: #6E0B14 !important;
+    border-radius: 10px !important; padding: .7rem !important; font-weight: 700; }
+.oe_login_form .btn-link, .oe_login_form a, .oe_reset_password_form a { color: #6E0B14; }
+.o_rss_login_foot { text-align: center; margin: 18px 28px 26px !important; font-size: .84rem; color: #6B5A4E; }
+.o_rss_login_foot a { color: #6E0B14; font-weight: 600; }
+
+/* Computadora: panel del seguro a la izquierda y formulario a la derecha */
+@media (min-width: 900px) {
+    .o_database_list:has(.o_rss_login_brand) { max-width: 900px !important; }
+    .o_database_list .card-body:has(.o_rss_login_brand) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+    .o_database_list .card-body:has(.o_rss_login_brand) > .o_rss_login_brand { order: 0; }
+    .o_database_list .card-body:has(.o_rss_login_brand) > * { grid-column: 2; }
+    .o_database_list .card-body:has(.o_rss_login_brand) > *:not(.o_rss_login_brand) { margin-left: 44px; margin-right: 44px; }
+    .o_rss_login_brand { grid-column: 1 !important; grid-row: 1 / span 30; text-align: left; padding: 48px 40px; display: flex;
+        flex-direction: column; justify-content: center; min-height: 520px; }
+    .o_rss_login_brand img { margin: 0; width: 110px; height: 110px; }
+    .o_rss_login_title { font-size: 2rem; }
+    .o_rss_login_points { display: block; list-style: none; padding: 0; margin: 22px 0 0; }
+    .o_rss_login_points li { position: relative; padding-left: 28px; margin-bottom: 10px; color: rgba(255,255,255,.9); }
+    .o_rss_login_points li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%;
+        background: rgba(233,168,37,.2); color: #E9A825; font-weight: 800; font-size: 12px; display: grid; place-items: center; }
+    .o_rss_login_more { display: inline-block; margin-top: 18px; color: #F3C661 !important; font-weight: 700; }
+    .o_rss_login_hello { padding-top: 56px; }
+}
