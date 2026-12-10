@@ -1,106 +1,183 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- ============================================================ Página pública de la plataforma -->
-    <template id="scout_promo_page" name="Plataforma scout: página pública">
+    <!-- ============================================================ Página pública de BitaScout -->
+    <template id="scout_promo_page" name="BitaScout: página pública">
         <t t-call="portal.frontend_layout">
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
-            <t t-set="title">Plataforma Scout · Todo tu grupo en un solo lugar</t>
-            <div class="o_sp">
+            <t t-set="title">BitaScout · La bitácora de tu grupo scout</t>
+            <t t-set="head">
+                <meta name="description" content="BitaScout: inscripciones, pase de lista, adelantos, pagos en línea y tesorería de tu grupo scout, desde el celular."/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+                <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+            </t>
+            <div class="o_bs">
                 <!-- Barra superior -->
-                <nav class="o_sp_nav">
-                    <div class="o_sp_wrap o_sp_nav_in">
-                        <a href="/plataforma-scout" class="o_sp_brand">
-                            <img src="/scout_management/static/description/icon.png" alt=""/>
-                            <span>Plataforma <b>Scout</b></span>
+                <nav class="o_bs_nav">
+                    <div class="o_bs_wrap o_bs_nav_in">
+                        <a href="/bitascout" class="o_bs_brand">
+                            <img src="/scout_management/static/src/img/bitascout.png" alt=""/>
+                            <span>Bita<b>Scout</b></span>
                         </a>
-                        <div class="o_sp_nav_links">
+                        <div class="o_bs_nav_links">
+                            <a href="#beneficios">Beneficios</a>
                             <a href="#funciones">Funciones</a>
-                            <a href="#servicios">Servicios</a>
-                            <a href="#como">Cómo empezar</a>
-                            <a href="/web/login" class="o_sp_nav_login">Entrar</a>
-                            <a href="#contacto" class="o_sp_btn o_sp_btn_orange o_sp_btn_sm">Pide una demo</a>
+                            <a href="#ventajas">Ventajas</a>
+                            <a href="#preguntas">Preguntas</a>
+                            <a href="#contacto">Contacto</a>
                         </div>
+                        <a href="/web/login" class="o_bs_btn o_bs_btn_orange o_bs_btn_sm"><i class="fa fa-sign-in"/> Entrar</a>
                     </div>
                 </nav>
 
                 <!-- Portada -->
-                <header class="o_sp_hero">
-                    <div class="o_sp_wrap o_sp_hero_in">
-                        <div class="o_sp_hero_text">
-                            <div class="o_sp_kicker">Para grupos scouts · hecha sobre Odoo 19</div>
-                            <h1>Todo tu grupo scout en un solo lugar, <span>desde el celular</span>.</h1>
-                            <p class="o_sp_lead">Inscripciones, pase de lista, pagos en línea, adelantos, rutas de enlace y el programa
-                                de cada junta. Los jefes trabajan desde su teléfono, las familias ven todo desde su portal y la
-                                jefatura tiene los números claros.</p>
-                            <div class="o_sp_hero_cta">
-                                <a href="#contacto" class="o_sp_btn o_sp_btn_orange">Quiero verla en mi grupo</a>
-                                <a t-if="whatsapp_url" t-att-href="whatsapp_url" target="_blank" rel="noopener" class="o_sp_btn o_sp_btn_ghost">
-                                    <i class="fa fa-whatsapp"/> Escríbeme por WhatsApp</a>
-                                <a t-else="" href="#funciones" class="o_sp_btn o_sp_btn_ghost">Ver funciones</a>
+                <header class="o_bs_hero">
+                    <div class="o_bs_wrap o_bs_hero_in">
+                        <div class="o_bs_hero_text">
+                            <div class="o_bs_pill"><i class="fa fa-book"/> Bitácora Scout</div>
+                            <h1>La bitácora de tu grupo scout, <span>en el celular de todos</span>.</h1>
+                            <p class="o_bs_lead">Inscripciones, pase de lista, adelantos, pagos y tesorería en un solo lugar.
+                                Los jefes trabajan desde su teléfono, las familias siguen el avance de su scout y la jefatura
+                                tiene los números claros para el consejo.</p>
+                            <div class="o_bs_hero_cta">
+                                <a href="/web/login" class="o_bs_btn o_bs_btn_orange"><i class="fa fa-sign-in"/> Entrar a BitaScout</a>
+                                <a href="#contacto" class="o_bs_btn o_bs_btn_ghost">Quiero BitaScout en mi grupo</a>
                             </div>
-                            <ul class="o_sp_hero_points">
-                                <li><i class="fa fa-check"/> Nacida dentro de un grupo scout en operación</li>
-                                <li><i class="fa fa-check"/> Funciona en Odoo Community: sin licencias por usuario</li>
+                            <ul class="o_bs_hero_points">
+                                <li><i class="fa fa-check"/> Nació dentro de un grupo scout en operación</li>
+                                <li><i class="fa fa-check"/> Se instala como app en Android y iPhone</li>
+                                <li><i class="fa fa-check"/> Tu grupo conserva su logo y sus colores</li>
                             </ul>
                         </div>
-                        <!-- Celular de muestra: pase de lista -->
-                        <div class="o_sp_phone" aria-hidden="true">
-                            <div class="o_sp_phone_screen">
-                                <div class="o_sp_ph_greca"/>
-                                <div class="o_sp_ph_head">
-                                    <small>PORTAL DE DIRIGENTES</small>
-                                    <b>Manada de Lobatos</b>
+                        <!-- Celular de muestra -->
+                        <div class="o_bs_hero_visual" aria-hidden="true">
+                            <img class="o_bs_hero_emblem" src="/scout_management/static/src/img/bitascout.png" alt=""/>
+                            <div class="o_bs_phone">
+                                <div class="o_bs_phone_screen">
+                                    <div class="o_bs_ph_head">
+                                        <small>PORTAL DE DIRIGENTES</small>
+                                        <b>Manada de Lobatos</b>
+                                    </div>
+                                    <div class="o_bs_ph_title">Junta del sábado <span>12 / 15</span></div>
+                                    <div class="o_bs_ph_grid">
+                                        <t t-foreach="[('AM', 1), ('LC', 1), ('JR', 0), ('PG', 1), ('SV', 1), ('DH', 1), ('EN', 0), ('MR', 1), ('TB', 1)]" t-as="p">
+                                            <div t-attf-class="o_bs_ph_card #{'ok' if p[1] else 'no'}">
+                                                <i t-out="p[0]"/>
+                                                <em t-out="'Asistió' if p[1] else 'Falta'"/>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <div class="o_bs_ph_bar"><span style="width: 80%"/></div>
+                                    <div class="o_bs_ph_nav"><span class="fa fa-home"/><span class="fa fa-calendar"/><span class="fa fa-star"/><span class="fa fa-file-text-o"/><span class="fa fa-users"/></div>
                                 </div>
-                                <div class="o_sp_ph_title">Junta del sábado <span>12 / 15</span></div>
-                                <div class="o_sp_ph_grid">
-                                    <t t-foreach="[('AM', 1), ('LC', 1), ('JR', 0), ('PG', 1), ('SV', 1), ('DH', 1), ('EN', 0), ('MR', 1), ('TB', 1)]" t-as="p">
-                                        <div t-attf-class="o_sp_ph_card #{'ok' if p[1] else 'no'}">
-                                            <i t-out="p[0]"/>
-                                            <em t-out="'Asistió' if p[1] else 'Falta'"/>
-                                        </div>
-                                    </t>
-                                </div>
-                                <div class="o_sp_ph_nav"><span class="fa fa-home"/><span class="fa fa-calendar"/><span class="fa fa-star"/><span class="fa fa-file-text-o"/><span class="fa fa-users"/></div>
                             </div>
+                            <div class="o_bs_float o_bs_float_a"><i class="fa fa-check-circle"/> Pago recibido · recibo enviado</div>
+                            <div class="o_bs_float o_bs_float_b"><i class="fa fa-star"/> Especialidad lograda</div>
                         </div>
                     </div>
-                    <div class="o_sp_greca_band"/>
                 </header>
 
-                <!-- Para quién -->
-                <section class="o_sp_section o_sp_roles">
-                    <div class="o_sp_wrap">
-                        <div class="o_sp_roles_grid">
-                            <div><i class="fa fa-shield"/><b>Jefatura de grupo</b><span>Aprobaciones, fichas, cambios de sección, informes y tablero de todo el grupo.</span></div>
-                            <div><i class="fa fa-mobile"/><b>Jefes de sección</b><span>Pase de lista, programa de la junta, adelantos y avisos desde el celular.</span></div>
-                            <div><i class="fa fa-home"/><b>Familias</b><span>Ficha, pagos, credencial, avances de su scout y aula virtual.</span></div>
-                            <div><i class="fa fa-calculator"/><b>Tesorería</b><span>Cobros, caja y bancos, egresos con autorización y balance para el consejo.</span></div>
+                <!-- Franja de datos rápidos -->
+                <section class="o_bs_strip">
+                    <div class="o_bs_wrap o_bs_strip_in">
+                        <div><i class="fa fa-mobile"/><b>Desde el celular</b><span>Sin computadora ni papeles</span></div>
+                        <div><i class="fa fa-download"/><b>App instalable</b><span>Un ícono en la pantalla de inicio</span></div>
+                        <div><i class="fa fa-credit-card"/><b>Pagos en línea</b><span>Tarjeta, transferencia o efectivo</span></div>
+                        <div><i class="fa fa-lock"/><b>Datos protegidos</b><span>Cada quien ve solo lo suyo</span></div>
+                    </div>
+                </section>
+
+                <!-- Beneficios por rol -->
+                <section id="beneficios" class="o_bs_section">
+                    <div class="o_bs_wrap">
+                        <div class="o_bs_head">
+                            <div class="o_bs_kicker">Beneficios</div>
+                            <h2>Cada quien tiene lo que necesita</h2>
+                            <p>BitaScout se adapta a quien entra: la familia, el jefe de sección, la jefatura o la tesorería.</p>
+                        </div>
+                        <div class="o_bs_roles">
+                            <t t-foreach="[
+                                ('fa-home', 'Familias', 'Siguen a su scout sin preguntar por WhatsApp.', [
+                                    'Llenan la ficha en línea con foto y firma',
+                                    'Pagan en línea y reciben su recibo al momento',
+                                    'Ven asistencia, adelantos y especialidades',
+                                    'Credencial con QR y aula virtual por sección']),
+                                ('fa-compass', 'Jefes de sección', 'Menos papeleo, más tiempo para la actividad.', [
+                                    'Pase de lista en segundos desde el celular',
+                                    'Programa de la junta: copiar, dictar o subir foto',
+                                    'Cuadro de adelantos por patrulla',
+                                    'Avisos a las familias de su sección']),
+                                ('fa-shield', 'Jefatura de grupo', 'Todo el grupo a la vista, en un solo tablero.', [
+                                    'Aprueba fichas y valida pagos con un toque',
+                                    'Alertas de edad y pase de sección',
+                                    'Asistencia y membresía por sección',
+                                    'Informes listos para el consejo']),
+                                ('fa-calculator', 'Tesorería', 'Cuentas claras que cuadran solas.', [
+                                    'Cobros, abonos y recibos automáticos',
+                                    'Caja, bancos y Mercado Pago separados',
+                                    'Egresos con visto bueno',
+                                    'Estado de cuenta en PDF para el consejo']),
+                            ]" t-as="r">
+                                <div class="o_bs_role">
+                                    <div class="o_bs_role_icon"><i t-attf-class="fa #{r[0]}"/></div>
+                                    <h3 t-out="r[1]"/>
+                                    <p t-out="r[2]"/>
+                                    <ul><li t-foreach="r[3]" t-as="b"><i class="fa fa-check"/> <t t-out="b"/></li></ul>
+                                </div>
+                            </t>
                         </div>
                     </div>
                 </section>
 
+                <!-- Un sábado con BitaScout -->
+                <section class="o_bs_section o_bs_week">
+                    <div class="o_bs_wrap">
+                        <div class="o_bs_head">
+                            <div class="o_bs_kicker">Así se usa</div>
+                            <h2>Un sábado de junta con BitaScout</h2>
+                        </div>
+                        <ol class="o_bs_timeline">
+                            <li>
+                                <span class="o_bs_tl_when">Antes</span>
+                                <b>El programa ya está listo</b>
+                                <span>El jefe copia el de otra junta, lo dicta por voz o sube la foto y se llena solo. Las familias reciben el aviso.</span>
+                            </li>
+                            <li>
+                                <span class="o_bs_tl_when">Durante</span>
+                                <b>Pase de lista y adelantos</b>
+                                <span>Un toque por scout para la asistencia y el avance de cada uno queda registrado en su cuadro.</span>
+                            </li>
+                            <li>
+                                <span class="o_bs_tl_when">Después</span>
+                                <b>Familias y tesorería al día</b>
+                                <span>Los papás ven cómo le fue a su scout, pagan lo pendiente y la tesorería ve los números del día.</span>
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
                 <!-- Funciones -->
-                <section id="funciones" class="o_sp_section">
-                    <div class="o_sp_wrap">
-                        <div class="o_sp_head">
-                            <div class="o_sp_kicker">Funciones</div>
+                <section id="funciones" class="o_bs_section">
+                    <div class="o_bs_wrap">
+                        <div class="o_bs_head">
+                            <div class="o_bs_kicker">Funciones</div>
                             <h2>Lo que tu grupo hace cada semana, ordenado</h2>
                             <p>Cada parte se pensó con jefes, familias y tesorería de un grupo real.</p>
                         </div>
-                        <div class="o_sp_features">
+                        <div class="o_bs_features">
                             <t t-foreach="[
                                 ('fa-id-card-o', 'Inscripción y reinscripción', 'Ficha en línea con foto, firma del tutor y datos médicos. Detecta duplicados y prepara el nuevo ciclo.'),
-                                ('fa-check-square-o', 'Pase de lista en segundos', 'Juntas semanales creadas solas, lista con miembros y jefes, porcentaje de asistencia y alertas.'),
-                                ('fa-credit-card', 'Pagos en línea y transferencia', 'Liga de pago con Mercado Pago, QR y WhatsApp; datos de transferencia en cada ficha y recibo.'),
-                                ('fa-list-ol', 'Programa de cada junta', 'Programa base, copiar otra junta, dictado por voz o subir el Excel, PDF o foto y se llena solo.'),
+                                ('fa-check-square-o', 'Pase de lista', 'Juntas semanales creadas solas, lista con miembros y jefes, porcentaje de asistencia y alertas.'),
+                                ('fa-credit-card', 'Pagos y recibos', 'Liga de pago con Mercado Pago, QR y WhatsApp; abonos y recibo automático al quedar pagado.'),
+                                ('fa-list-ol', 'Programa de cada junta', 'Programa base, copiar otra junta, dictado por voz o subir el Excel, PDF o foto.'),
                                 ('fa-star', 'Adelantos y especialidades', 'Cuadro de adelantos por patrulla, especialidades por colores y avance de cada scout.'),
-                                ('fa-road', 'Rutas de enlace y pase de sección', 'Edades oficiales por sección, alertas amarilla y roja, y pase a la sección que corresponde (niños y niñas).'),
-                                ('fa-graduation-cap', 'Aula virtual para familias', 'Recursos por sección que se abren conforme el scout avanza en su recorrido.'),
-                                ('fa-qrcode', 'Credencial con QR', 'Credencial electrónica e impresa por ambos lados, válida mientras el registro esté pagado.'),
-                                ('fa-bar-chart', 'Tesorería e informes', 'Ingresos, egresos con visto bueno, balance para el consejo, informes trimestrales y actas.'),
+                                ('fa-road', 'Rutas y pase de sección', 'Edades oficiales por sección, alertas amarilla y roja, y pase a la sección que corresponde.'),
+                                ('fa-graduation-cap', 'Aula virtual', 'Recursos por sección que se abren conforme el scout avanza en su recorrido.'),
+                                ('fa-qrcode', 'Credencial con QR', 'Credencial electrónica e impresa, válida mientras el registro esté pagado.'),
+                                ('fa-bar-chart', 'Tesorería e informes', 'Ingresos, egresos con visto bueno, balance para el consejo e informe financiero en PDF.'),
                             ]" t-as="f">
-                                <div class="o_sp_feature">
+                                <div class="o_bs_feature">
                                     <i t-attf-class="fa #{f[0]}"/>
                                     <h3 t-out="f[1]"/>
                                     <p t-out="f[2]"/>
@@ -110,41 +187,52 @@
                     </div>
                 </section>
 
-                <!-- Servicios -->
-                <section id="servicios" class="o_sp_section o_sp_dark">
-                    <div class="o_sp_wrap">
-                        <div class="o_sp_head">
-                            <div class="o_sp_kicker">Servicios</div>
-                            <h2>Te acompaño de principio a fin</h2>
-                            <p>No es solo un programa: dejo tu grupo funcionando y a tus jefes usándolo.</p>
+                <!-- Ventajas: antes y con BitaScout -->
+                <section id="ventajas" class="o_bs_section o_bs_dark">
+                    <div class="o_bs_wrap">
+                        <div class="o_bs_head">
+                            <div class="o_bs_kicker">Ventajas</div>
+                            <h2>Del cuaderno y el chat a una sola bitácora</h2>
                         </div>
-                        <div class="o_sp_services">
-                            <t t-foreach="[
-                                ('fa-cogs', 'Implementación', 'Configuro secciones, ciclos, cuotas, cajas y bancos con las reglas de tu grupo.'),
-                                ('fa-file-excel-o', 'Migración de datos', 'Paso tus listas de Excel: miembros, tutores, secciones y patrullas.'),
-                                ('fa-users', 'Capacitación', 'Sesiones cortas para jefes, tesorería y jefatura, con manual sencillo.'),
-                                ('fa-paint-brush', 'Imagen de tu grupo', 'Logo, colores y pañoleta de tu grupo en portales, credenciales y reportes.'),
-                                ('fa-cloud', 'Hospedaje y respaldos', 'Tu plataforma en línea con dominio propio y respaldos (opcional).'),
-                                ('fa-life-ring', 'Soporte y mejoras', 'Ajustes a la medida conforme tu grupo los vaya necesitando.'),
-                            ]" t-as="s">
-                                <div class="o_sp_service">
-                                    <i t-attf-class="fa #{s[0]}"/>
-                                    <div><h3 t-out="s[1]"/><p t-out="s[2]"/></div>
-                                </div>
-                            </t>
+                        <div class="o_bs_compare">
+                            <div class="o_bs_before">
+                                <h3><i class="fa fa-times-circle"/> Sin BitaScout</h3>
+                                <ul>
+                                    <li>Listas en libretas y en hojas de Excel distintas</li>
+                                    <li>Pagos que se pierden entre el efectivo y las transferencias</li>
+                                    <li>Fichas en papel, sin foto ni firma a la mano</li>
+                                    <li>Las familias preguntan todo por WhatsApp</li>
+                                    <li>Informes armados a mano antes de cada consejo</li>
+                                </ul>
+                            </div>
+                            <div class="o_bs_after">
+                                <h3><i class="fa fa-check-circle"/> Con BitaScout</h3>
+                                <ul>
+                                    <li>Un solo padrón por sección, igual en lista y asistencia</li>
+                                    <li>Cada pago con su recibo y su cuenta: caja, banco o Mercado Pago</li>
+                                    <li>Ficha digital con foto, firma y datos médicos</li>
+                                    <li>Las familias ven avances y pagos en su portal</li>
+                                    <li>Balance y estado de cuenta en PDF con un clic</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="o_bs_plus">
+                            <div><i class="fa fa-flag"/><b>Con la identidad de tu grupo</b><span>Logo, colores y nombre del grupo en portales, credenciales y reportes.</span></div>
+                            <div><i class="fa fa-user-secret"/><b>Privacidad primero</b><span>Cada familia ve solo a sus scouts; cada jefe, solo su sección.</span></div>
+                            <div><i class="fa fa-life-ring"/><b>Acompañamiento</b><span>Carga de datos, capacitación a jefes y soporte cuando lo necesites.</span></div>
                         </div>
                     </div>
                 </section>
 
                 <!-- Cómo empezar -->
-                <section id="como" class="o_sp_section">
-                    <div class="o_sp_wrap">
-                        <div class="o_sp_head">
-                            <div class="o_sp_kicker">Cómo empezar</div>
-                            <h2>Tu grupo en línea en cuatro pasos</h2>
+                <section class="o_bs_section">
+                    <div class="o_bs_wrap">
+                        <div class="o_bs_head">
+                            <div class="o_bs_kicker">Cómo empezar</div>
+                            <h2>Tu grupo en BitaScout en cuatro pasos</h2>
                         </div>
-                        <ol class="o_sp_steps">
-                            <li><b>Platicamos</b><span>Me cuentas cómo trabaja tu grupo y te muestro la plataforma.</span></li>
+                        <ol class="o_bs_steps">
+                            <li><b>Platicamos</b><span>Nos cuentas cómo trabaja tu grupo y te mostramos BitaScout.</span></li>
                             <li><b>Cargamos tus datos</b><span>Secciones, miembros y tutores desde tus listas de Excel.</span></li>
                             <li><b>Capacitamos</b><span>Jefes, tesorería y jefatura aprenden lo suyo en sesiones cortas.</span></li>
                             <li><b>¡Siempre listos!</b><span>Las familias reciben su acceso y tu grupo trabaja en línea.</span></li>
@@ -152,39 +240,71 @@
                     </div>
                 </section>
 
-                <!-- Contacto -->
-                <section id="contacto" class="o_sp_section o_sp_contact">
-                    <div class="o_sp_wrap o_sp_contact_in">
-                        <div class="o_sp_contact_text">
-                            <div class="o_sp_kicker">Contacto</div>
-                            <h2>¿Lo platicamos?</h2>
-                            <p>Déjame tus datos y te escribo para agendar una demostración con tu jefatura. Sin compromiso.</p>
-                            <a t-if="whatsapp_url" t-att-href="whatsapp_url" target="_blank" rel="noopener" class="o_sp_btn o_sp_btn_whats">
-                                <i class="fa fa-whatsapp"/> WhatsApp</a>
-                            <a t-if="company.scout_promo_email" t-att-href="'mailto:%s' % company.scout_promo_email" class="o_sp_contact_mail">
-                                <i class="fa fa-envelope-o"/> <t t-out="company.scout_promo_email"/></a>
-                            <div t-if="promo_brand" class="o_sp_signature" t-out="promo_brand"/>
+                <!-- Preguntas frecuentes -->
+                <section id="preguntas" class="o_bs_section o_bs_faq_section">
+                    <div class="o_bs_wrap o_bs_faq_in">
+                        <div class="o_bs_head o_bs_head_left">
+                            <div class="o_bs_kicker">Preguntas</div>
+                            <h2>Lo que más nos preguntan</h2>
                         </div>
-                        <div class="o_sp_form_card">
-                            <div t-if="sent" class="o_sp_sent">
+                        <div class="o_bs_faq">
+                            <details open="open">
+                                <summary>¿Hay que descargar algo de la tienda de apps?</summary>
+                                <p>No. BitaScout se abre desde el navegador y se puede poner como app en la pantalla de inicio,
+                                    en Android y en iPhone.</p>
+                            </details>
+                            <details>
+                                <summary>¿Quién puede ver los datos de mi scout?</summary>
+                                <p>Solo su familia, los jefes de su sección y la jefatura del grupo. Cada persona entra con su
+                                    propio usuario y contraseña.</p>
+                            </details>
+                            <details>
+                                <summary>No tengo acceso, ¿cómo entro?</summary>
+                                <p>La jefatura de tu grupo te envía la liga para llenar la ficha o tu acceso al portal. Si no la
+                                    tienes, pídela a tu jefe de sección.</p>
+                            </details>
+                            <details>
+                                <summary>¿Mi grupo puede usar BitaScout?</summary>
+                                <p>Sí. Déjanos tus datos y agendamos una demostración con tu jefatura. Se empieza con un periodo
+                                    de prueba para que tus jefes la conozcan.</p>
+                            </details>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contacto -->
+                <section id="contacto" class="o_bs_section o_bs_contact">
+                    <div class="o_bs_wrap o_bs_contact_in">
+                        <div class="o_bs_contact_text">
+                            <div class="o_bs_kicker">Contacto</div>
+                            <h2>¿Quieres BitaScout en tu grupo?</h2>
+                            <p>Déjanos tus datos y te escribimos para agendar una demostración con tu jefatura. Sin compromiso.</p>
+                            <a t-if="whatsapp_url" t-att-href="whatsapp_url" target="_blank" rel="noopener" class="o_bs_btn o_bs_btn_whats">
+                                <i class="fa fa-whatsapp"/> WhatsApp</a>
+                            <a t-if="company.scout_promo_email" t-att-href="'mailto:%s' % company.scout_promo_email" class="o_bs_contact_mail">
+                                <i class="fa fa-envelope-o"/> <t t-out="company.scout_promo_email"/></a>
+                            <div t-if="promo_brand" class="o_bs_signature" t-out="promo_brand"/>
+                        </div>
+                        <div class="o_bs_form_card">
+                            <div t-if="sent" class="o_bs_sent">
                                 <i class="fa fa-check-circle"/>
-                                <h3>¡Gracias! Recibí tus datos.</h3>
-                                <p>Te contacto muy pronto para agendar la demostración.</p>
+                                <h3>¡Gracias! Recibimos tus datos.</h3>
+                                <p>Te contactamos muy pronto para agendar la demostración.</p>
                             </div>
-                            <form t-else="" action="/plataforma-scout/contacto" method="post" class="o_sp_form">
+                            <form t-else="" action="/bitascout/contacto" method="post" class="o_bs_form">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="form_ts" t-att-value="form_ts"/>
-                                <div class="o_sp_hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"/></div>
-                                <div t-if="errors" class="o_sp_errors"><t t-foreach="errors" t-as="e"><div><i class="fa fa-exclamation-circle"/> <t t-out="e"/></div></t></div>
-                                <div class="o_sp_row">
+                                <div class="o_bs_hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"/></div>
+                                <div t-if="errors" class="o_bs_errors"><t t-foreach="errors" t-as="e"><div><i class="fa fa-exclamation-circle"/> <t t-out="e"/></div></t></div>
+                                <div class="o_bs_row">
                                     <label>Tu nombre *<input type="text" name="name" required="required" t-att-value="post.get('name')"/></label>
                                     <label>Grupo scout<input type="text" name="group_name" placeholder="Ej. Grupo 12" t-att-value="post.get('group_name')"/></label>
                                 </div>
-                                <div class="o_sp_row">
+                                <div class="o_bs_row">
                                     <label>Correo<input type="email" name="email" t-att-value="post.get('email')"/></label>
                                     <label>WhatsApp<input type="tel" name="phone" placeholder="10 dígitos" t-att-value="post.get('phone')"/></label>
                                 </div>
-                                <div class="o_sp_row">
+                                <div class="o_bs_row">
                                     <label>Ciudad<input type="text" name="city" t-att-value="post.get('city')"/></label>
                                     <label>Miembros del grupo
                                         <select name="members">
@@ -193,49 +313,133 @@
                                         </select>
                                     </label>
                                 </div>
-                                <fieldset class="o_sp_checks">
+                                <fieldset class="o_bs_checks">
                                     <legend>¿Qué te interesa?</legend>
                                     <label t-foreach="interests" t-as="i"><input type="checkbox" t-att-name="'interest_%s' % i[0]" value="1" t-att-checked="post.get('interest_%s' % i[0])"/> <span t-out="i[1]"/></label>
                                 </fieldset>
-                                <label>Mensaje<textarea name="message" rows="3" placeholder="Cuéntame de tu grupo"><t t-out="post.get('message') or ''"/></textarea></label>
-                                <button type="submit" class="o_sp_btn o_sp_btn_orange w-100">Enviar</button>
-                                <small class="o_sp_privacy">Usaré tus datos solo para contactarte sobre la plataforma.</small>
+                                <label>Mensaje<textarea name="message" rows="3" placeholder="Cuéntanos de tu grupo"><t t-out="post.get('message') or ''"/></textarea></label>
+                                <button type="submit" class="o_bs_btn o_bs_btn_orange w-100">Enviar</button>
+                                <small class="o_bs_privacy">Usamos tus datos solo para contactarte sobre BitaScout.
+                                    Consulta el <a href="/bitascout/aviso-de-privacidad">aviso de privacidad</a>.</small>
                             </form>
                         </div>
                     </div>
                 </section>
 
-                <footer class="o_sp_footer">
-                    <div class="o_sp_greca_band"/>
-                    <div class="o_sp_wrap o_sp_footer_in">
-                        <span>Plataforma <b>Scout</b> · Siempre listos</span>
-                        <span t-if="promo_brand" t-out="promo_brand"/>
-                        <a href="/web/login">Entrar a la plataforma</a>
+                <footer class="o_bs_footer">
+                    <div class="o_bs_wrap o_bs_footer_in">
+                        <div class="o_bs_footer_brand">
+                            <img src="/scout_management/static/src/img/bitascout.png" alt=""/>
+                            <div><b>Bita<span>Scout</span></b><small>La bitácora de tu grupo · Siempre listos</small></div>
+                        </div>
+                        <div class="o_bs_footer_links">
+                            <a href="/web/login">Entrar</a>
+                            <a href="/bitascout/aviso-de-privacidad">Aviso de privacidad</a>
+                            <a href="#contacto">Contacto</a>
+                        </div>
+                        <small t-if="promo_brand" class="o_bs_footer_by" t-out="promo_brand"/>
                     </div>
                 </footer>
             </div>
         </t>
     </template>
 
-    <!-- ============================================================ Entrada (inicio de sesión) con diseño scout -->
-    <template id="scout_login" inherit_id="web.login" name="Scouts: entrada con diseño del grupo" priority="40">
+    <!-- ============================================================ Aviso de privacidad de BitaScout -->
+    <template id="bitascout_privacy_page" name="BitaScout: aviso de privacidad">
+        <t t-call="portal.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title">Aviso de privacidad · BitaScout</t>
+            <div class="o_bs">
+                <nav class="o_bs_nav">
+                    <div class="o_bs_wrap o_bs_nav_in">
+                        <a href="/bitascout" class="o_bs_brand">
+                            <img src="/scout_management/static/src/img/bitascout.png" alt=""/>
+                            <span>Bita<b>Scout</b></span>
+                        </a>
+                        <a href="/web/login" class="o_bs_btn o_bs_btn_orange o_bs_btn_sm"><i class="fa fa-sign-in"/> Entrar</a>
+                    </div>
+                </nav>
+                <section class="o_bs_section">
+                    <div class="o_bs_wrap o_bs_legal">
+                        <div class="o_bs_kicker">Aviso de privacidad</div>
+                        <h1 t-out="company.name"/>
+                        <div t-if="company.scout_privacy_notice" class="o_bs_legal_body" t-out="company.scout_privacy_notice"/>
+                        <div t-else="" class="o_bs_legal_body">
+                            <p><b t-out="company.name"/> es responsable del tratamiento de los datos personales que se registran en
+                                BitaScout.</p>
+                            <p>Usamos los datos de scouts, familias y dirigentes solo para la operación del grupo: inscripción,
+                                asistencia, adelantos, comunicación con las familias, cobros y recibos. Los datos médicos se usan
+                                únicamente para atender al scout durante las actividades.</p>
+                            <p>Cada familia ve solo la información de sus scouts; los jefes, solo la de su sección; y la jefatura y
+                                la tesorería, la necesaria para su función. No vendemos ni compartimos tus datos con terceros
+                                para fines distintos a los de este aviso.</p>
+                            <p>Puedes pedir acceso, corrección o cancelación de tus datos, u oponerte a su uso, escribiendo a
+                                <t t-if="company.scout_promo_email or company.email"><a t-att-href="'mailto:%s' % (company.scout_promo_email or company.email)" t-out="company.scout_promo_email or company.email"/></t>
+                                <t t-else="">la jefatura de tu grupo</t>.</p>
+                        </div>
+                        <a href="/bitascout" class="o_bs_btn o_bs_btn_navy"><i class="fa fa-arrow-left"/> Volver a BitaScout</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================ Entrada (inicio de sesión) con la imagen de BitaScout -->
+    <template id="scout_login" inherit_id="web.login" name="BitaScout: entrada" priority="40">
         <xpath expr="//form[@data-captcha='login']" position="before">
             <t t-set="scout_login_company" t-value="request.env.company.sudo()"/>
-            <div t-if="scout_login_company.scout_promo_login" class="o_scout_login_brand">
-                <div class="o_slg_greca"/>
-                <img class="o_slg_logo" t-attf-src="/web/binary/company_logo?company={{ scout_login_company.id }}" alt=""/>
-                <div class="o_slg_kicker">Plataforma Scout</div>
-                <div class="o_slg_title" t-out="scout_login_company.name"/>
-                <div class="o_slg_chips"><span>Familias</span><span>Dirigentes</span><span>Jefatura</span></div>
-            </div>
+            <t t-if="scout_login_company.scout_promo_login">
+                <t t-call="scout_management.bitascout_login_brand"/>
+            </t>
         </xpath>
         <xpath expr="//form[@data-captcha='login']" position="after">
             <div t-if="scout_login_company and scout_login_company.scout_promo_login" class="o_scout_login_foot">
-                <div class="o_slg_motto">⚜ Siempre listos</div>
-                <a href="/plataforma-scout">¿Qué es esta plataforma?</a>
+                <div class="o_bsl_help">¿No tienes acceso? Pídelo a la jefatura de tu grupo.</div>
+                <div class="o_bsl_links">
+                    <a href="/bitascout">¿Qué es BitaScout?</a>
+                    <a href="/bitascout/aviso-de-privacidad">Aviso de privacidad</a>
+                </div>
                 <t t-call="scout_management.scout_app_install_bar"/>
             </div>
         </xpath>
+    </template>
+
+    <template id="scout_reset_password" inherit_id="auth_signup.reset_password" name="BitaScout: restablecer contraseña" priority="40">
+        <xpath expr="//form[hasclass('oe_reset_password_form')]" position="before">
+            <t t-set="scout_login_company" t-value="request.env.company.sudo()"/>
+            <t t-if="scout_login_company.scout_promo_login">
+                <t t-call="scout_management.bitascout_login_brand"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Encabezado de la entrada y panel lateral (en pantallas grandes) -->
+    <template id="bitascout_login_brand" name="BitaScout: encabezado de la entrada">
+        <aside class="o_bsl_side" aria-hidden="true">
+            <div class="o_bsl_side_in">
+                <div class="o_bsl_side_brand">
+                    <img src="/scout_management/static/src/img/bitascout.png" alt=""/>
+                    <span>Bita<b>Scout</b></span>
+                </div>
+                <h2>La bitácora de tu grupo, <span>en tu celular</span>.</h2>
+                <ul>
+                    <li><i class="fa fa-home"/> Familias: ficha, pagos y avances de su scout</li>
+                    <li><i class="fa fa-compass"/> Jefes: pase de lista, programa y adelantos</li>
+                    <li><i class="fa fa-shield"/> Jefatura y tesorería: todo el grupo a la vista</li>
+                </ul>
+                <div class="o_bsl_motto">⚜ Siempre listos</div>
+            </div>
+        </aside>
+        <div class="o_scout_login_brand">
+            <img class="o_bsl_logo" src="/scout_management/static/src/img/bitascout.png" alt="BitaScout"/>
+            <div class="o_bsl_word">Bita<b>Scout</b></div>
+            <div class="o_bsl_group">
+                <img t-attf-src="/web/binary/company_logo?company={{ scout_login_company.id }}" alt=""/>
+                <span t-out="scout_login_company.name"/>
+            </div>
+            <div class="o_bsl_chips"><span>Familias</span><span>Dirigentes</span><span>Jefatura</span></div>
+        </div>
     </template>
 
     <!-- ============================================================ Banner publicitario -->

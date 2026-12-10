@@ -1,0 +1,399 @@
+// BitaScout: página pública, aviso de privacidad y entrada (colores del logo: azul marino y naranja)
+$bs-navy: #013159;
+$bs-navy-2: #0b4a80;
+$bs-navy-deep: #00213d;
+$bs-orange: #ff7208;
+$bs-orange-2: #e55f00;
+$bs-orange-soft: #fff1e6;
+$bs-paper: #f7f4ee;
+$bs-ink: #10243a;
+$bs-muted: #5a6b7d;
+$bs-line: #e4e9ef;
+$bs-head: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+// Fondo de "hojas de bitácora": renglones muy suaves
+@mixin bs-ruled($color: rgba(255, 255, 255, 0.05)) {
+    background-image: repeating-linear-gradient(180deg, transparent 0, transparent 31px, $color 31px, $color 32px);
+}
+
+.o_bs {
+    color: $bs-ink; background: #fff; font-size: 1rem; line-height: 1.55; overflow-x: hidden;
+    h1, h2, h3 { font-family: $bs-head; letter-spacing: -0.01em; }
+    a { text-decoration: none; }
+}
+.o_bs_wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+.o_bs_kicker {
+    display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    color: $bs-orange-2; margin-bottom: 0.5rem;
+}
+.o_bs_btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 0; border-radius: 999px;
+    padding: 0.8rem 1.5rem; font-weight: 800; font-size: 1rem; line-height: 1.2; transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+    &:hover { transform: translateY(-1px); }
+}
+.o_bs_btn_sm { padding: 0.5rem 1.05rem; font-size: 0.9rem; }
+.o_bs_btn_orange { background: $bs-orange; color: #fff !important; box-shadow: 0 8px 20px rgba(255, 114, 8, 0.35); &:hover { background: $bs-orange-2; } }
+.o_bs_btn_ghost { background: rgba(255, 255, 255, 0.08); color: #fff !important; border: 2px solid rgba(255, 255, 255, 0.45); }
+.o_bs_btn_navy { background: $bs-navy; color: #fff !important; }
+.o_bs_btn_whats { background: #25d366; color: #fff !important; margin: 0.5rem 0.5rem 0.5rem 0; }
+
+// ------------------------------------------------------------ Barra superior
+.o_bs_nav {
+    background: rgba(1, 49, 89, 0.97); position: sticky; top: 0; z-index: 30;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18); backdrop-filter: blur(6px);
+}
+.o_bs_nav_in { display: flex; align-items: center; justify-content: space-between; min-height: 66px; gap: 1rem; }
+.o_bs_brand {
+    display: flex; align-items: center; gap: 0.6rem; color: #fff !important; font-family: $bs-head; font-size: 1.35rem; font-weight: 500;
+    img { width: 40px; height: 40px; }
+    b { color: $bs-orange; font-weight: 800; }
+}
+.o_bs_nav_links {
+    display: flex; gap: 1.6rem; margin-left: auto; margin-right: 0.6rem;
+    a { color: rgba(255, 255, 255, 0.85) !important; font-weight: 600; font-size: 0.95rem; &:hover { color: #fff !important; } }
+}
+
+// ------------------------------------------------------------ Portada
+.o_bs_hero {
+    position: relative; color: #fff; padding: 4.5rem 0 5.5rem;
+    background:
+        radial-gradient(circle at 82% 30%, rgba(255, 114, 8, 0.28), transparent 38%),
+        radial-gradient(circle at 10% 90%, rgba(11, 74, 128, 0.9), transparent 45%),
+        linear-gradient(160deg, $bs-navy 0%, $bs-navy-deep 100%);
+    &::before { content: ''; position: absolute; inset: 0; @include bs-ruled(); pointer-events: none; }
+    &::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 70px; background: #fff;
+        clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 85%, 0 0);
+    }
+}
+.o_bs_hero_in { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
+.o_bs_pill {
+    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.9rem; border-radius: 999px;
+    background: rgba(255, 114, 8, 0.16); color: #ffb37a; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(255, 114, 8, 0.4);
+}
+.o_bs_hero h1 {
+    font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.07; font-weight: 800; margin: 1rem 0 1.1rem; color: #fff;
+    span { color: $bs-orange; }
+}
+.o_bs_lead { font-size: 1.13rem; color: rgba(255, 255, 255, 0.84); max-width: 36rem; }
+.o_bs_hero_cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.7rem 0 1.4rem; }
+.o_bs_hero_points {
+    list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; color: rgba(255, 255, 255, 0.85);
+    i { color: $bs-orange; margin-right: 0.4rem; }
+}
+.o_bs_hero_visual { position: relative; display: flex; justify-content: center; padding: 1rem 0; }
+.o_bs_hero_emblem {
+    position: absolute; width: 150px; height: 150px; top: -20px; right: 0; transform: rotate(8deg);
+    border-radius: 34px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); z-index: 2;
+}
+.o_bs_phone {
+    position: relative; width: 270px; padding: 12px; border-radius: 40px; background: #0a1828;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.08); transform: rotate(-3deg);
+}
+.o_bs_phone_screen { background: #f3f6f9; border-radius: 30px; overflow: hidden; color: $bs-ink; }
+.o_bs_ph_head {
+    background: $bs-navy; color: #fff; padding: 1.4rem 1rem 0.9rem; border-bottom: 4px solid $bs-orange;
+    small { display: block; font-size: 0.6rem; letter-spacing: 0.14em; opacity: 0.7; font-weight: 700; }
+    b { font-family: $bs-head; font-size: 1.1rem; }
+}
+.o_bs_ph_title {
+    display: flex; justify-content: space-between; padding: 0.7rem 0.9rem 0.3rem; font-weight: 800; font-size: 0.85rem;
+    span { color: $bs-orange-2; }
+}
+.o_bs_ph_grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 10px 8px; }
+.o_bs_ph_card {
+    background: #fff; border-radius: 12px; padding: 0.5rem 0.2rem; text-align: center; border: 2px solid transparent;
+    i { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 0.2rem; border-radius: 50%; font-style: normal;
+        font-weight: 800; font-size: 0.72rem; color: #fff; background: $bs-navy-2; }
+    em { font-style: normal; font-size: 0.62rem; font-weight: 700; }
+    &.ok { border-color: #bfe3c9; em { color: #2b8a4b; } }
+    &.no { border-color: #f6c9c0; i { background: #b9c3cd; } em { color: #c4452a; } }
+}
+.o_bs_ph_bar { margin: 0 10px 10px; height: 7px; border-radius: 9px; background: #dfe6ed; span { display: block; height: 100%; border-radius: 9px; background: $bs-orange; } }
+.o_bs_ph_nav { display: flex; justify-content: space-around; padding: 0.7rem 0.4rem 0.9rem; background: #fff; color: $bs-muted; border-top: 1px solid $bs-line; }
+.o_bs_float {
+    position: absolute; z-index: 3; background: #fff; color: $bs-ink; border-radius: 14px; padding: 0.55rem 0.85rem; font-size: 0.82rem;
+    font-weight: 700; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28); white-space: nowrap;
+    i { margin-right: 0.3rem; }
+}
+.o_bs_float_a { left: -10px; top: 38%; i { color: #2b8a4b; } }
+.o_bs_float_b { right: -6px; bottom: 12%; i { color: $bs-orange; } }
+
+// ------------------------------------------------------------ Franja de datos rápidos
+.o_bs_strip { position: relative; z-index: 2; margin-top: -1.5rem; }
+.o_bs_strip_in {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #fff; border-radius: 20px;
+    box-shadow: 0 18px 44px rgba(1, 49, 89, 0.14); border: 1px solid $bs-line; padding: 0.4rem;
+    > div {
+        display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: center; padding: 1rem 1.1rem;
+        & + div { border-left: 1px solid $bs-line; }
+        i { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+            background: $bs-orange-soft; color: $bs-orange-2; font-size: 1.25rem; }
+        b { font-family: $bs-head; color: $bs-navy; }
+        span { color: $bs-muted; font-size: 0.85rem; }
+    }
+}
+
+// ------------------------------------------------------------ Secciones
+.o_bs_section { padding: 5rem 0; }
+.o_bs_head {
+    text-align: center; max-width: 44rem; margin: 0 auto 2.8rem;
+    h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); font-weight: 800; color: $bs-navy; margin: 0 0 0.6rem; }
+    p { color: $bs-muted; font-size: 1.07rem; margin: 0; }
+}
+.o_bs_head_left { text-align: left; margin: 0; }
+
+// Beneficios por rol
+.o_bs_roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
+.o_bs_role {
+    position: relative; background: #fff; border: 1px solid $bs-line; border-radius: 20px; padding: 1.6rem 1.3rem 1.4rem;
+    transition: transform 0.2s, box-shadow 0.2s; overflow: hidden;
+    &::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: $bs-orange; }
+    &:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(1, 49, 89, 0.12); }
+    h3 { font-size: 1.25rem; font-weight: 800; color: $bs-navy; margin: 0.9rem 0 0.25rem; }
+    > p { color: $bs-muted; font-size: 0.92rem; margin-bottom: 0.9rem; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+    li { display: flex; gap: 0.5rem; align-items: baseline; }
+    li i { color: $bs-orange; font-size: 0.8rem; }
+}
+.o_bs_role_icon {
+    display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: $bs-navy; color: #fff; font-size: 1.45rem;
+}
+
+// Un sábado con BitaScout
+.o_bs_week { background: $bs-paper; position: relative; @include bs-ruled(rgba(1, 49, 89, 0.05)); }
+.o_bs_timeline {
+    list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; position: relative;
+    &::before { content: ''; position: absolute; left: 8%; right: 8%; top: 22px; border-top: 3px dashed rgba(255, 114, 8, 0.55); }
+    li { position: relative; background: #fff; border-radius: 18px; padding: 3.2rem 1.3rem 1.4rem; box-shadow: 0 10px 28px rgba(1, 49, 89, 0.08); margin-top: 22px; }
+    b { display: block; font-family: $bs-head; font-size: 1.15rem; color: $bs-navy; margin-bottom: 0.3rem; }
+    span:last-child { color: $bs-muted; font-size: 0.93rem; }
+}
+.o_bs_tl_when {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%); background: $bs-orange; color: #fff; font-weight: 800;
+    border-radius: 999px; padding: 0.55rem 1.3rem; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: 0 0 0 6px $bs-paper;
+}
+
+// Funciones
+.o_bs_features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.o_bs_feature {
+    border-radius: 18px; padding: 1.4rem; background: #fff; border: 1px solid $bs-line; display: grid; grid-template-columns: auto 1fr;
+    column-gap: 1rem; align-items: start;
+    > i { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+          background: $bs-orange-soft; color: $bs-orange-2; font-size: 1.3rem; }
+    h3 { font-size: 1.08rem; font-weight: 700; color: $bs-navy; margin: 0.1rem 0 0.3rem; }
+    p { margin: 0; color: $bs-muted; font-size: 0.92rem; }
+}
+
+// Ventajas
+.o_bs_dark {
+    color: #fff; position: relative;
+    background: radial-gradient(circle at 90% 10%, rgba(255, 114, 8, 0.2), transparent 35%), linear-gradient(160deg, $bs-navy 0%, $bs-navy-deep 100%);
+    .o_bs_head h2 { color: #fff; }
+    .o_bs_kicker { color: #ffb37a; }
+}
+.o_bs_compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.o_bs_before, .o_bs_after {
+    border-radius: 20px; padding: 1.6rem 1.6rem 1.3rem;
+    h3 { font-size: 1.2rem; font-weight: 800; margin: 0 0 1rem; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+    li { position: relative; padding-left: 1.6rem; }
+    li::before { position: absolute; left: 0; top: 0; font-family: FontAwesome; }
+}
+.o_bs_before {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.72);
+    h3 { color: rgba(255, 255, 255, 0.85); i { color: #ff8f7a; } }
+    li::before { content: '\f00d'; color: #ff8f7a; }
+}
+.o_bs_after {
+    background: #fff; color: $bs-ink; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+    h3 { color: $bs-navy; i { color: #2b8a4b; } }
+    li::before { content: '\f00c'; color: $bs-orange; }
+}
+.o_bs_plus {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2.2rem;
+    > div { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; }
+    i { grid-row: span 2; color: $bs-orange; font-size: 1.5rem; margin-top: 0.15rem; }
+    b { font-family: $bs-head; font-size: 1.05rem; }
+    span { color: rgba(255, 255, 255, 0.75); font-size: 0.92rem; }
+}
+
+// Cómo empezar
+.o_bs_steps {
+    list-style: none; counter-reset: bsstep; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem;
+    li { counter-increment: bsstep; background: $bs-paper; border-radius: 18px; padding: 1.4rem 1.2rem; }
+    li::before {
+        content: counter(bsstep); display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; margin-bottom: 0.8rem;
+        background: $bs-navy; color: #fff; font-family: $bs-head; font-weight: 800; font-size: 1.15rem;
+    }
+    b { display: block; font-family: $bs-head; color: $bs-navy; font-size: 1.1rem; }
+    span { color: $bs-muted; font-size: 0.92rem; }
+}
+
+// Preguntas frecuentes
+.o_bs_faq_section { background: $bs-paper; }
+.o_bs_faq_in { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 3rem; align-items: start; }
+.o_bs_faq {
+    display: grid; gap: 0.7rem;
+    details { background: #fff; border-radius: 16px; border: 1px solid $bs-line; padding: 1rem 1.2rem; }
+    summary {
+        cursor: pointer; list-style: none; font-weight: 700; color: $bs-navy; display: flex; justify-content: space-between; gap: 1rem;
+        &::-webkit-details-marker { display: none; }
+        &::after { content: '+'; color: $bs-orange; font-size: 1.3rem; line-height: 1; font-weight: 800; }
+    }
+    details[open] summary::after { content: '−'; }
+    p { margin: 0.7rem 0 0; color: $bs-muted; }
+}
+
+// Contacto
+.o_bs_contact { background: linear-gradient(180deg, #fff 0%, $bs-orange-soft 100%); }
+.o_bs_contact_in { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 3rem; align-items: start; }
+.o_bs_contact_text h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; color: $bs-navy; }
+.o_bs_contact_text p { color: $bs-muted; }
+.o_bs_contact_mail { display: inline-flex; gap: 0.4rem; align-items: center; color: $bs-navy; font-weight: 700; }
+.o_bs_signature { margin-top: 1.5rem; padding-top: 1rem; border-top: 2px dashed #f1c9a8; color: $bs-navy; font-weight: 700; }
+.o_bs_form_card { background: #fff; border-radius: 22px; padding: 1.6rem; box-shadow: 0 24px 60px rgba(1, 49, 89, 0.14); }
+.o_bs_form {
+    display: grid; gap: 0.85rem;
+    label { display: grid; gap: 0.3rem; font-weight: 700; color: $bs-navy; font-size: 0.9rem; flex: 1; }
+    input[type=text], input[type=email], input[type=tel], select, textarea {
+        width: 100%; border: 1px solid #ccd6e0; border-radius: 12px; padding: 0.6rem 0.75rem; font-weight: 400; color: $bs-ink; background: #fff;
+        &:focus { outline: none; border-color: $bs-orange; box-shadow: 0 0 0 3px rgba(255, 114, 8, 0.18); }
+    }
+}
+.o_bs_row { display: flex; gap: 0.9rem; }
+.o_bs_checks {
+    border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem;
+    legend { font-weight: 700; color: $bs-navy; font-size: 0.9rem; margin-bottom: 0.35rem; }
+    label { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; font-weight: 600; background: $bs-paper;
+            border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+}
+.o_bs_hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+.o_bs_errors { background: #fcf1f1; border: 1px solid #e7a3a3; color: #a33; border-radius: 10px; padding: 0.6rem 0.8rem; font-weight: 600; }
+.o_bs_privacy { color: $bs-muted; text-align: center; a { color: $bs-navy; font-weight: 700; } }
+.o_bs_sent {
+    text-align: center; padding: 2rem 1rem;
+    > i { font-size: 3rem; color: #2b8a4b; }
+    h3 { color: $bs-navy; font-weight: 800; margin-top: 0.6rem; }
+    p { color: $bs-muted; }
+}
+
+// Pie
+.o_bs_footer { background: $bs-navy-deep; color: rgba(255, 255, 255, 0.8); padding: 2rem 0; border-top: 4px solid $bs-orange; }
+.o_bs_footer_in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; }
+.o_bs_footer_brand {
+    display: flex; align-items: center; gap: 0.7rem;
+    img { width: 44px; height: 44px; }
+    b { display: block; font-family: $bs-head; color: #fff; font-size: 1.2rem; font-weight: 500; span { color: $bs-orange; font-weight: 800; } }
+    small { opacity: 0.75; }
+}
+.o_bs_footer_links { display: flex; flex-wrap: wrap; gap: 1.3rem; a { color: #fff !important; font-weight: 600; } }
+.o_bs_footer_by { width: 100%; text-align: center; opacity: 0.6; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+
+// Aviso de privacidad
+.o_bs_legal {
+    max-width: 760px;
+    h1 { font-size: 2rem; font-weight: 800; color: $bs-navy; margin-bottom: 1.2rem; }
+    .o_bs_legal_body { color: $bs-ink; margin-bottom: 2rem; p { margin-bottom: 1rem; } a { color: $bs-orange-2; font-weight: 700; } }
+}
+
+// ------------------------------------------------------------ Celular y tableta
+@media (max-width: 991px) {
+    .o_bs_nav_links { display: none; }
+    .o_bs_hero { padding: 3rem 0 4.5rem; }
+    .o_bs_hero_in { grid-template-columns: 1fr; gap: 2.5rem; }
+    .o_bs_hero_emblem { width: 110px; height: 110px; right: 6%; }
+    .o_bs_strip_in { grid-template-columns: 1fr 1fr; > div:nth-child(3) { border-left: 0; } > div:nth-child(n+3) { border-top: 1px solid $bs-line; } }
+    .o_bs_roles, .o_bs_steps { grid-template-columns: 1fr 1fr; }
+    .o_bs_features, .o_bs_plus { grid-template-columns: 1fr 1fr; }
+    .o_bs_faq_in, .o_bs_contact_in { grid-template-columns: 1fr; gap: 1.8rem; }
+}
+@media (max-width: 640px) {
+    .o_bs_section { padding: 3.5rem 0; }
+    .o_bs_brand { font-size: 1.15rem; img { width: 34px; height: 34px; } }
+    .o_bs_hero_cta .o_bs_btn { width: 100%; }
+    .o_bs_phone { width: 240px; }
+    .o_bs_float_a { left: 0; }
+    .o_bs_float_b { right: 0; }
+    .o_bs_strip_in { grid-template-columns: 1fr; > div + div { border-left: 0; border-top: 1px solid $bs-line; } }
+    .o_bs_roles, .o_bs_steps, .o_bs_features, .o_bs_plus, .o_bs_compare { grid-template-columns: 1fr; }
+    .o_bs_timeline { grid-template-columns: 1fr; gap: 2rem; &::before { display: none; } }
+    .o_bs_row { flex-direction: column; }
+    .o_bs_footer_in { flex-direction: column; text-align: center; }
+}
+
+// ------------------------------------------------------------ Entrada (inicio de sesión) con la imagen de BitaScout
+// Solo cuando no es la entrada de Red Seguro Scout (que tiene su propia imagen).
+#wrapwrap:has(.o_scout_login_brand):not(:has(.o_rss_login_brand)) {
+    background:
+        radial-gradient(circle at 85% 12%, rgba(255, 114, 8, 0.25), transparent 40%),
+        linear-gradient(160deg, $bs-navy 0%, $bs-navy-deep 100%) !important;
+    > header, > footer { display: none !important; }
+    main { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 16px; }
+    &::before { content: ''; position: fixed; inset: 0; @include bs-ruled(); pointer-events: none; }
+    .o_database_list { position: relative; z-index: 1; max-width: 410px !important; background: transparent !important; }
+    .o_database_list > .card-body {
+        background: #fff; border-radius: 24px; overflow: hidden; padding: 0 1.7rem 1.4rem;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+        > .text-center.pb-3 { display: none !important; }
+        > .text-center.small.border-top { border-color: $bs-line !important; a { color: $bs-muted; } }
+    }
+    .oe_login_form, .oe_reset_password_form { max-width: none !important; }
+    .btn-primary { background: $bs-orange !important; border-color: $bs-orange !important; border-radius: 999px; font-weight: 800; padding: 0.7rem; }
+    .btn-primary:hover { background: $bs-orange-2 !important; }
+    .form-control { border-radius: 12px; padding: 0.6rem 0.8rem; &:focus { border-color: $bs-orange; box-shadow: 0 0 0 3px rgba(255, 114, 8, 0.18); } }
+    .form-label, .col-form-label { color: $bs-navy; font-weight: 700; }
+    .oe_login_form a, .oe_reset_password_form a { color: $bs-navy-2; }
+}
+.o_scout_login_brand {
+    text-align: center; margin: 0 -1.7rem 1.4rem; padding: 1.8rem 1.7rem 1.3rem; color: #fff;
+    background: linear-gradient(160deg, $bs-navy 0%, $bs-navy-2 100%); border-bottom: 4px solid $bs-orange;
+}
+.o_bsl_logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+.o_bsl_word {
+    font-family: $bs-head; font-size: 1.9rem; font-weight: 500; margin-top: 0.6rem; line-height: 1;
+    b { color: $bs-orange; font-weight: 800; }
+}
+.o_bsl_group {
+    display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.85rem; background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 0.25rem 0.85rem 0.25rem 0.3rem; font-weight: 700; font-size: 0.86rem;
+    img { width: 26px; height: 26px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; }
+}
+.o_bsl_chips {
+    display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.75rem;
+    span { font-size: 0.7rem; font-weight: 700; color: #ffd3b0; border: 1px solid rgba(255, 179, 122, 0.45); border-radius: 99px; padding: 0.08rem 0.6rem; }
+}
+.o_scout_login_foot {
+    text-align: center; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed $bs-line; font-size: 0.86rem; color: $bs-muted;
+}
+.o_bsl_links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 0.4rem; a { color: $bs-navy !important; font-weight: 700; } }
+
+// Panel lateral con los beneficios (solo pantallas grandes)
+.o_bsl_side { display: none; }
+@media (min-width: 992px) {
+    #wrapwrap:has(.o_scout_login_brand):not(:has(.o_rss_login_brand)) main {
+        > .container { max-width: none; width: 50vw; margin: 0 0 0 50vw; display: flex; justify-content: center; }
+        .o_database_list { margin: 0 !important; width: 100%; }
+    }
+    #wrapwrap:not(:has(.o_rss_login_brand)) .o_bsl_side {
+        display: flex; position: fixed; left: 0; top: 0; bottom: 0; width: 50vw; align-items: center; padding: 0 4vw 0 7vw; color: #fff;
+    }
+    .o_bsl_side_in { max-width: 470px; }
+    .o_bsl_side_brand {
+        display: flex; align-items: center; gap: 0.8rem; font-family: $bs-head; font-size: 1.8rem; font-weight: 500;
+        img { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); }
+        b { color: $bs-orange; font-weight: 800; }
+    }
+    .o_bsl_side h2 {
+        font-family: $bs-head; font-size: 2.6rem; line-height: 1.1; font-weight: 800; margin: 2rem 0 1.5rem; color: #fff;
+        span { color: $bs-orange; }
+    }
+    .o_bsl_side ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.85rem; font-size: 1.05rem; color: rgba(255, 255, 255, 0.85); }
+    .o_bsl_side li i { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; margin-right: 0.6rem;
+        background: rgba(255, 114, 8, 0.18); color: $bs-orange; }
+    .o_bsl_motto { margin-top: 2rem; color: #ffb37a; font-weight: 800; letter-spacing: 0.05em; }
+    // En pantallas grandes el encabezado de la tarjeta se simplifica (el panel ya muestra la marca)
+    .o_scout_login_brand .o_bsl_chips { display: none; }
+}

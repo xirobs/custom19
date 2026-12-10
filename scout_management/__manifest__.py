@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Gestión de Grupo Scout',
-    'version': '19.0.4.53.0',
+    'version': '19.0.4.55.0',
     'summary': 'Grupo scout sobre Contactos, Calendario, Contabilidad y Conversaciones: miembros, actividades, asistencia, adelantos, actas, tesorería y portal para padres',
     'description': """
 Gestión de Grupo Scout
@@ -117,6 +117,7 @@ Ver static/description/index.html para la ficha completa y doc/ para el manual d
             'scout_management/static/src/js/scout_app_install.js',
             'scout_management/static/src/scss/scout_portal.scss',
             'scout_management/static/src/scss/scout_promo.scss',
+            'scout_management/static/src/scss/bitascout.scss',
             'scout_management/static/src/js/scout_council_core.js',
             'scout_management/static/src/js/scout_council.js',
             'scout_management/static/src/scss/scout_council.scss',

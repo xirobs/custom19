@@ -78,7 +78,7 @@ class ScoutTreasuryLedger(models.AbstractModel):
         """Referencias de pagos que NO son del grupo aunque entren por la misma cuenta de Mercado Pago
         (p. ej. Red Seguro Scout: "RSV-"). Se configura en el parámetro scout_management.treasury_foreign_prefixes
         (separado por comas)."""
-        value = self.env['ir.config_parameter'].sudo().get_param('scout_management.treasury_foreign_prefixes', 'RSV-')
+        value = self.env['ir.config_parameter'].sudo().get_param('scout_management.treasury_foreign_prefixes', 'RSV-,RSS-')
         return [p.strip() for p in (value or '').split(',') if p.strip()]
 
     @api.model

@@ -152,8 +152,14 @@ class ResCompanyPromo(models.Model):
                                        help='Número a 10 dígitos; aparece como botón en la página de la plataforma.')
     scout_promo_brand = fields.Char(string='Quién ofrece la plataforma',
                                     default='Jhuliana Delgado · Consultoría Odoo')
-    scout_promo_login = fields.Boolean(string='Entrada con diseño scout', default=True,
-                                       help='Da el diseño del grupo a la página de inicio de sesión.')
+    scout_promo_login = fields.Boolean(string='Entrada con diseño BitaScout', default=True,
+                                       help='Da la imagen de BitaScout (con el logo del grupo) a la página de inicio de sesión.')
+    scout_promo_home = fields.Boolean(string='Mostrar BitaScout al entrar al sitio', default=True,
+                                      help='Quien abre la dirección del sitio sin haber iniciado sesión ve la página de '
+                                           'BitaScout (beneficios, funciones y contacto) con el botón Entrar.')
+    scout_privacy_notice = fields.Html(string='Aviso de privacidad',
+                                       help='Texto del aviso en /bitascout/aviso-de-privacidad. Vacío = aviso básico con '
+                                            'el nombre y el correo del grupo.')
 
     scout_app_active = fields.Boolean(string='Se puede instalar como app', default=True,
                                       help='Jefes y familias pueden poner el ícono del grupo en su celular.')

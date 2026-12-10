@@ -285,9 +285,14 @@
                             <field name="scout_promo_whatsapp" placeholder="10 dígitos"/>
                             <field name="scout_promo_brand"/>
                             <field name="scout_promo_login"/>
-                            <div colspan="2" class="text-muted small">La página pública está en /plataforma-scout. Las solicitudes llegan a
+                            <field name="scout_promo_home"/>
+                            <div colspan="2" class="text-muted small">La página pública de BitaScout está en /bitascout y el aviso de
+                                privacidad en /bitascout/aviso-de-privacidad. Las solicitudes llegan a
                                 Configuración → Plataforma y publicidad, y al correo indicado. Los banners de los portales se
                                 administran en el mismo menú.</div>
+                        </group>
+                        <group string="Aviso de privacidad (BitaScout)">
+                            <field name="scout_privacy_notice" nolabel="1" colspan="2" placeholder="Vacío = aviso básico con el nombre y el correo del grupo"/>
                         </group>
                         <group string="Inteligencia artificial (leer programas en PDF o imagen)">
                             <field name="scout_ai_provider"/>
