@@ -835,7 +835,8 @@
                 </div>
             </div>
             <section class="o_it_tiles">
-                <t t-foreach="nav" t-as="n">
+                <t t-set="home_order" t-value="['collection', 'renewal', 'anniversary', 'crm', 'portfolio', 'emission', 'procedure', 'claim', 'hospital']"/>
+                <t t-foreach="sorted(nav, key=lambda x: home_order.index(x[0]) if x[0] in home_order else 99)" t-as="n">
                     <t t-if="n[0] not in ('stats', 'messages', 'firstyear')">
                     <t t-set="c" t-value="cards.get(n[0], {})"/>
                     <a t-att-href="block_url[n[0]] + ((('&amp;' if '?' in block_url[n[0]] else '?') + scope_q) if scope_q and n[0] not in ('collection', 'renewal', 'anniversary') else '')" t-attf-class="o_it_tile o_it_tile_#{n[0]}">
