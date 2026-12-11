@@ -24,4 +24,12 @@
         <field name="website_meta_title">Nosotros | Kodira Solutions</field>
         <field name="website_meta_description">Consultoría funcional y técnica en Odoo con 25 años de experiencia en proyectos ERP.</field>
     </record>
+    <record id="page_historias" model="website.page">
+        <field name="url">/historias-de-exito</field>
+        <field name="is_published">True</field>
+        <field name="view_id" ref="website_kodira.historias"/>
+        <field name="track">True</field>
+        <field name="website_meta_title">Historias de éxito | Kodira Solutions</field>
+        <field name="website_meta_description">Bitácora Scout, Red Seguro Scout, gestión de seguros y consultoría Odoo con RESOLV y WPS para empresa internacional.</field>
+    </record>
 </odoo>

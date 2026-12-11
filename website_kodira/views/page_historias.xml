@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="historias" name="Kodira - Historias de éxito">
+<t t-call="website.layout">
+<t t-set="pageName" t-value="'kodira_historias'"/>
+<t t-set="wa" t-value="'https://wa.me/522216209805?text=Hola%20Kodira%2C%20quiero%20agendar%20mi%20diagn%C3%B3stico%20gratis'"/>
+<div id="wrap" class="oe_structure o_kodira">
+
+<section class="kd-page-hero" data-snippet="s_kodira_page_hero" data-name="Encabezado">
+    <span class="kd-pixel kd-pixel-1"/><span class="kd-pixel kd-pixel-3"/>
+    <div class="container text-center">
+        <span class="kd-eyebrow">Historias de éxito</span>
+        <h1 class="kd-display kd-display-sm">Proyectos reales, funcionando en Odoo</h1>
+        <p class="kd-lead mx-auto">Plataformas propias en producción y consultoría para una empresa internacional: así se ve Kodira trabajando.</p>
+    </div>
+</section>
+
+<section class="kd-section" data-snippet="s_kodira_casos" data-name="Casos">
+    <div class="container">
+
+        <!-- Caso 1: Bitácora Scout -->
+        <div class="kd-case">
+            <div class="kd-case-visual kd-case-v1">
+                <i class="fa fa-compass"/>
+                <strong>Bitácora Scout</strong>
+                <span>Odoo 19 · Plataforma propia</span>
+            </div>
+            <div class="kd-case-body">
+                <span class="kd-tag">Organizaciones · Grupos scouts</span>
+                <h2 class="kd-h3">Bitácora Scout: la administración completa de un grupo scout</h2>
+                <p><strong>El reto:</strong> registros en papel, asistencia en hojas sueltas, avances difíciles de seguir y una tesorería que vivía en hojas de cálculo.</p>
+                <p><strong>La solución:</strong> un módulo a la medida sobre Odoo 19 con registro de miembros y documentos, asistencia por sección, progresión y especialidades, tesorería, calendario de actividades, actas de consejo, portal para dirigentes instalable en el celular y portal para familias.</p>
+                <ul class="kd-list kd-list-check kd-list-sm">
+                    <li>En producción con el Grupo Scout 7 Ethnos.</li>
+                    <li>Dirigentes toman asistencia y registran avances desde el celular.</li>
+                    <li>Las familias consultan el progreso de sus scouts en su propio portal.</li>
+                </ul>
+                <div class="kd-case-tags"><span>Módulo a la medida</span><span>Portal web</span><span>Contabilidad</span><span>App instalable</span></div>
+            </div>
+        </div>
+
+        <!-- Caso 2: Red Seguro Scout -->
+        <div class="kd-case kd-case-rev">
+            <div class="kd-case-visual kd-case-v2">
+                <i class="fa fa-shield"/>
+                <strong>Red Seguro Scout</strong>
+                <span>«Rumbo Seguro»</span>
+            </div>
+            <div class="kd-case-body">
+                <span class="kd-tag">Seguros · Red de grupos scouts</span>
+                <h2 class="kd-h3">Red Seguro Scout: el seguro de accidentes de varios grupos en una sola plataforma</h2>
+                <p><strong>El reto:</strong> cada grupo daba de alta a sus asegurados por su cuenta, con listas por correo y pagos difíciles de conciliar.</p>
+                <p><strong>La solución:</strong> una plataforma compartida en Odoo donde cada grupo, con su propio acceso, registra a sus asegurados y paga en línea, separada por completo de las finanzas de cada grupo.</p>
+                <ul class="kd-list kd-list-check kd-list-sm">
+                    <li>Altas y control de asegurados por grupo, con roles de jefe, secretario y tesorero.</li>
+                    <li>Pagos en línea ligados a cada registro.</li>
+                    <li>Aviso de privacidad visible en todo momento.</li>
+                </ul>
+                <div class="kd-case-tags"><span>Multigrupo</span><span>Pagos en línea</span><span>Portal web</span></div>
+                <a href="https://redscouts.services" target="_blank" rel="noopener">Visitar redscouts.services <i class="fa fa-external-link ms-1"/></a>
+            </div>
+        </div>
+
+        <!-- Caso 3: Gestión de seguros -->
+        <div class="kd-case">
+            <div class="kd-case-visual kd-case-v3">
+                <i class="fa fa-umbrella"/>
+                <strong>Vive Seguro</strong>
+                <span>Gestión de seguros en Odoo 19</span>
+            </div>
+            <div class="kd-case-body">
+                <span class="kd-tag">Seguros · Despacho de agentes</span>
+                <h2 class="kd-h3">Vive Seguro: el CRM de un despacho de asesores de seguros</h2>
+                <p><strong>El reto:</strong> la cartera de pólizas se consultaba en el portal de la aseguradora y el seguimiento de cobranza, renovaciones y trámites dependía de hojas de cálculo y mensajes.</p>
+                <p><strong>La solución:</strong> un módulo de gestión de seguros con importación de la cartera desde el portal de la aseguradora y un portal para el equipo con tableros de trabajo.</p>
+                <ul class="kd-list kd-list-check kd-list-sm">
+                    <li>CRM, emisiones, cobranza, aniversarios y renovaciones en un solo lugar.</li>
+                    <li>Trámites, siniestros y programaciones hospitalarias con seguimiento por etapas.</li>
+                    <li>Mensajes masivos a clientes y estadísticas de la cartera.</li>
+                </ul>
+                <div class="kd-case-tags"><span>Módulo a la medida</span><span>Importación de datos</span><span>Portal del equipo</span></div>
+            </div>
+        </div>
+
+        <!-- Caso 4: RESOLV y WPS -->
+        <div class="kd-case kd-case-rev">
+            <div class="kd-case-visual kd-case-v4">
+                <i class="fa fa-globe"/>
+                <strong>RESOLV · WPS</strong>
+                <span>Consultoría Odoo internacional</span>
+            </div>
+            <div class="kd-case-body">
+                <span class="kd-tag">Consultoría · Empresa internacional</span>
+                <h2 class="kd-h3">Consultoría con RESOLV y WPS: implementaciones para empresa internacional</h2>
+                <p><strong>El reto:</strong> una operación con presencia en México y Estados Unidos que necesitaba integrar sus áreas en Odoo con procesos claros en ambos lados de la frontera.</p>
+                <p><strong>La solución:</strong> consultoría funcional y técnica liderando la implementación en las áreas comercial, contable, de fabricación, compras e inventario.</p>
+                <ul class="kd-list kd-list-check kd-list-sm">
+                    <li>Levantamiento de procesos y diseño de la solución por área.</li>
+                    <li>Configuración, desarrollos a la medida y pruebas con usuarios.</li>
+                    <li>Capacitación y acompañamiento en la puesta en marcha.</li>
+                </ul>
+                <div class="kd-case-tags"><span>Ventas</span><span>Contabilidad</span><span>Fabricación</span><span>Compras</span><span>Inventario</span></div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="kd-cta" data-snippet="s_kodira_cta" data-name="Llamado a la acción">
+    <span class="kd-pixel kd-pixel-5"/><span class="kd-pixel kd-pixel-6"/>
+    <div class="container text-center">
+        <h2 class="kd-h2">¿Tu empresa puede ser la siguiente historia?</h2>
+        <p class="kd-lead mx-auto">Cuéntanos qué proceso te quita más tiempo y te decimos cómo resolverlo en Odoo.</p>
+        <div class="kd-actions justify-content-center">
+            <a class="btn kd-btn kd-btn-primary" t-att-href="wa" target="_blank" rel="noopener"><i class="fa fa-whatsapp me-2"/>Agenda tu diagnóstico gratis</a>
+        </div>
+    </div>
+</section>
+
+</div>
+</t>
+</template>
+</odoo>

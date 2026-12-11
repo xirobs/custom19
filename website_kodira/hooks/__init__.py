@@ -13,6 +13,14 @@ EMPTY = '__empty__'
 MENU_REDIRECTS = {
     '/our-services': '/servicios',
     '/about-us': '/nosotros',
+    '/customers': '/historias-de-exito',
+    '/success-stories': '/historias-de-exito',
+}
+# Menús que se reconocen por nombre (la plantilla puede usar otra URL)
+MENU_NAME_REDIRECTS = {
+    'historias': '/historias-de-exito',
+    'success': '/historias-de-exito',
+    'casos de éxito': '/historias-de-exito',
 }
 
 # Teléfono de ejemplo de las plantillas de Odoo -> teléfono de Kodira
@@ -81,11 +89,20 @@ def _setup_pages_logo_menus(env, website, icp):
     for menu in menus:
         _backup(icp, f'{key}.menu.{menu.id}', menu.url)
         menu.url = MENU_REDIRECTS[menu.url]
+    for menu in env['website.menu'].sudo().search([('website_id', '=', website.id)]):
+        name = (menu.name or '').lower()
+        for word, url in MENU_NAME_REDIRECTS.items():
+            if word in name and menu.url != url:
+                _backup(icp, f'{key}.menu.{menu.id}', menu.url)
+                menu.url = url
+                break
 
     top_menu = website.menu_id
     if top_menu:
         existing = set(env['website.menu'].sudo().search([('website_id', '=', website.id)]).mapped('url'))
-        for url, name, seq in (('/servicios', 'Servicios', 20), ('/nosotros', 'Nosotros', 40)):
+        for url, name, seq in (('/servicios', 'Servicios', 20),
+                               ('/historias-de-exito', 'Historias de éxito', 30),
+                               ('/nosotros', 'Nosotros', 40)):
             if url not in existing:
                 new_menu = env['website.menu'].sudo().create({
                     'name': name,
