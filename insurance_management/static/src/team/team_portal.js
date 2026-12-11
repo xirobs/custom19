@@ -576,7 +576,32 @@ function setupMessages(root) {
     if (form) {
         const boxes = () => [...form.querySelectorAll("input[name='partner_ids']:not(:disabled)")];
         const count = form.querySelector(".o_it_msg_count");
-        const submit = form.querySelector("button[type='submit']");
+        const submit = form.querySelector(".o_it_msg_preview");
+        const okMail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v || "").trim());
+        form.querySelectorAll(".o_it_mail_edit").forEach((btn) =>
+            btn.addEventListener("click", () => {
+                const box = btn.closest(".o_it_msg_mail");
+                const input = box.querySelector(".o_it_mail_in");
+                input.disabled = false;
+                input.classList.remove("d-none");
+                box.querySelector(".o_it_mail_txt").classList.add("d-none");
+                btn.classList.add("d-none");
+                input.focus();
+            })
+        );
+        form.querySelectorAll(".o_it_mail_in").forEach((input) =>
+            input.addEventListener("input", () => {
+                const row = input.closest(".o_it_msg_row");
+                const check = row.querySelector("input[name='partner_ids']");
+                const valid = okMail(input.value);
+                input.classList.toggle("is-invalid", !!input.value.trim() && !valid);
+                if (row.classList.contains("o_it_nomail")) {
+                    check.disabled = !valid;
+                    check.checked = valid;
+                }
+                refresh();
+            })
+        );
         const refresh = () => {
             const n = boxes().filter((b) => b.checked).length;
             if (count) {
@@ -587,6 +612,14 @@ function setupMessages(root) {
             }
         };
         form.addEventListener("change", refresh);
+        form.addEventListener("submit", (ev) => {
+            const bad = [...form.querySelectorAll(".o_it_mail_in:not(:disabled)")].find((i) => i.value.trim() && !okMail(i.value));
+            if (bad) {
+                ev.preventDefault();
+                bad.classList.add("is-invalid");
+                bad.focus();
+            }
+        });
         form.querySelectorAll("[data-check]").forEach((btn) =>
             btn.addEventListener("click", () => {
                 boxes().forEach((b) => (b.checked = btn.dataset.check === "all"));

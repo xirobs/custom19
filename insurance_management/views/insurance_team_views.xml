@@ -231,6 +231,12 @@
                     <field name="procedure_count" widget="statinfo" string="Trámites"/>
                 </button>
             </div>
+            <div name="button_box" position="before">
+                <field name="has_open_procedure" invisible="1"/>
+                <div class="alert alert-info mb-2" role="status" invisible="not has_open_procedure">
+                    <i class="fa fa-clipboard"/> En trámite: <field name="open_procedure_label" class="fw-bold" readonly="1"/>
+                </div>
+            </div>
             <field name="user_id" position="after">
                 <field name="team_user_id" widget="many2one_avatar_user"/>
                 <field name="emission_stage"/>

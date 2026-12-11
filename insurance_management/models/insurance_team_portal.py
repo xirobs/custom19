@@ -84,7 +84,7 @@ class InsuranceTeamPortal(models.AbstractModel):
 
     @api.model
     def sees_all(self):
-        return bool(self._user().sudo().ins_portal_all)
+        return True  # todo el equipo ve lo de todos
 
     @api.model
     def _agency(self):

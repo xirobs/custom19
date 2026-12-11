@@ -20,6 +20,7 @@
                         <input type="checkbox" id="vs_menu" class="vs_menu_toggle" aria-label="Abrir menú"/>
                         <label for="vs_menu" class="vs_menu_btn" aria-hidden="true"><i class="fa fa-bars"/></label>
                         <nav class="vs_links" aria-label="Secciones">
+                            <a href="/seguros">Portal informativo</a>
                             <a href="#seguros">Seguros</a>
                             <a href="#acompanamiento">Acompañamiento</a>
                             <a href="#como">Cómo trabajamos</a>
@@ -262,6 +263,7 @@
                             <div><b>Vive Seguro</b><small>Respaldo Patrimonial · Asesores de Seguros</small></div>
                         </div>
                         <div class="vs_footer_links">
+                            <a href="/seguros">Portal informativo</a>
                             <a href="#seguros">Seguros</a>
                             <a href="#plataforma">Para asesores</a>
                             <a href="#contacto">Contacto</a>

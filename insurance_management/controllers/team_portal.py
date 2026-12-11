@@ -334,7 +334,7 @@ class InsuranceTeamPortal(http.Controller):
                             can_portfolio=request.env.user._ins_portal_can("portfolio"))
 
     # ------------------------------------------------------------------ mensajes masivos
-    MESSAGE_FILTERS = ("ramo", "producto", "estatus", "q")
+    MESSAGE_FILTERS = ("ramo", "producto", "estatus", "q", "correo")
 
     @http.route(["/equipo/mensajes"], type="http", auth="user", website=True, methods=["GET"])
     def team_messages(self, canal="correo", **kw):
@@ -364,6 +364,20 @@ class InsuranceTeamPortal(http.Controller):
             back = {k: post.get(k) for k in self.MESSAGE_FILTERS if post.get(k)}
             return self._back("/equipo/mensajes", error=_msg(e), **back)
         return request.redirect("/equipo/mensajes/%s" % msg.id)
+
+    @http.route(["/equipo/mensajes/correos"], type="http", auth="user", website=True, methods=["POST"])
+    def team_message_emails(self, **post):
+        if redirect := self._guard("messages"):
+            return redirect
+        post = dict(post)
+        back = {k: post.get(k) for k in self.MESSAGE_FILTERS if post.get(k)}
+        svc = self._svc()
+        try:
+            n = svc.message_save_emails(self._scope(svc), post)
+        except ERRORS as e:
+            return self._back("/equipo/mensajes", error=_msg(e), **back)
+        ok = ("%s correo(s) guardado(s) en el contacto." % n) if n else "No había correos nuevos que guardar."
+        return self._back("/equipo/mensajes", ok=ok, **back)
 
     @http.route(["/equipo/mensajes/<int:msg_id>"], type="http", auth="user", website=True, methods=["GET"])
     def team_message(self, msg_id, **kw):
@@ -667,9 +681,17 @@ class InsuranceTeamPortal(http.Controller):
         current_type = proc.type_id.id if proc else (int(tipo) if tipo and tipo.isdigit() else 0)
         if rehab and not proc:
             current_type = svc.rehab_type().id
+        prefill, origin = None, request.params.get("origen")
+        origin = origin if origin in ("renovaciones", "aniversarios") else None
+        poliza = request.params.get("poliza")
+        if not proc and poliza and str(poliza).isdigit():
+            try:
+                prefill = svc.followup_policy("renewal" if origin != "aniversarios" else "anniversary", int(poliza))
+            except ERRORS:
+                prefill = None
         return self._render("insurance_management.team_procedure_new", self._proc_page(proc, rehab),
                             cat=svc.catalogs(), policies=[], proc=proc, form=values or {},
-                            current_type=current_type, rehab=rehab)
+                            current_type=current_type, rehab=rehab, prefill=prefill, origin=origin)
 
     @http.route(["/equipo/tramites/nuevo"], type="http", auth="user", website=True, methods=["GET"])
     def team_procedure_new(self, rehab=None, **kw):
@@ -686,6 +708,8 @@ class InsuranceTeamPortal(http.Controller):
         except ERRORS as e:
             return self._back("/equipo/tramites/nuevo" + ("?rehab=1" if post.get("rehab") else ""), error=_msg(e))
         msg = _("Rehabilitación registrada: %s") if proc.is_rehab else _("Trámite registrado: %s")
+        if post.get("origen") in ("renovaciones", "aniversarios"):
+            return self._back("/equipo/%s" % post["origen"], ok=msg % "%s · %s" % (proc.display_name, proc.policy_number or proc.partner_id.name or ""))
         return self._back("/equipo/tramites/%s" % proc.id, ok=msg % "%s · %s" % (proc.display_name, proc.policy_number or proc.partner_id.name or ""))
 
     @http.route(["/equipo/tramites/<int:proc_id>/editar"], type="http", auth="user", website=True, methods=["GET"])
@@ -966,8 +990,9 @@ class InsuranceTeamPortal(http.Controller):
                      "followup": p.renewal_followup} for p in svc.renewal_policies(search=q)]
         else:
             rows = svc.anniversary_rows(search=q)
+        procs = svc.followup_procedures([r["policy"] for r in rows]) if rows else {}
         return self._render("insurance_management.team_followups", block, rows=rows, block=block, q=q or "",
-                            **self._log_values())
+                            open_procs=procs, **self._log_values())
 
     @http.route(["/equipo/renovaciones/<int:policy_id>/registro", "/equipo/aniversarios/<int:policy_id>/registro"],
                 type="http", auth="user", website=True, methods=["POST"])

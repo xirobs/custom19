@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Vive Seguro",
-    "version": "19.0.14.0.0",
+    "version": "19.0.14.3.0",
     "author": "Jhuliana Delgado",
     "maintainer": "Jhuliana Delgado",
     "website": "",
@@ -45,6 +45,7 @@ Ver static/description/index.html para la ficha completa.
         "data/cron_data.xml",
         "data/insurance_mail_templates.xml",
         "data/insurance_automation_data.xml",
+        "data/insurance_news_data.xml",
         "data/insurance_team_data.xml",
         "report/insurance_policy_report.xml",
         "report/insurance_policy_templates.xml",
@@ -78,6 +79,8 @@ Ver static/description/index.html para la ficha completa.
         "views/insurance_collection_board_views.xml",
         "views/insurance_policy_form_simple.xml",
         "views/website_home_templates.xml",
+        "views/website_portal_templates.xml",
+        "views/insurance_news_views.xml",
         "views/team_portal_templates.xml",
     ],
     "demo": [
@@ -97,6 +100,7 @@ Ver static/description/index.html para la ficha completa.
         "web.assets_frontend": [
             "insurance_management/static/src/team/team_portal.scss",
             "insurance_management/static/src/site/vive_seguro_site.scss",
+            "insurance_management/static/src/site/vive_seguro_portal.scss",
             "insurance_management/static/src/team/team_portal.js",
         ],
     },

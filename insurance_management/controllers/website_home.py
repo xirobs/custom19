@@ -11,7 +11,9 @@
 import logging
 import re
 
-from odoo import _, http
+from urllib.parse import quote
+
+from odoo import _, fields, http
 from odoo.http import request
 from odoo.addons.web.controllers.home import Home
 from odoo.addons.web.controllers.webmanifest import WebManifest
@@ -44,10 +46,12 @@ def _public_home_enabled():
 
 class ViveSeguroHome(Home):
 
-    @http.route("/", type="http", auth="none")
+    # mismo tipo de ruta que la portada de «Sitio web» (auth="public"): con auth="none" el usuario quedaba
+    # vacío y la portada del sitio fallaba con «Expected singleton: res.users()» al tener sesión iniciada
+    @http.route("/", type="http", auth="public", website=True, sitemap=True)
     def index(self, s_action=None, db=None, **kw):
         if not request.session.uid and _public_home_enabled():
-            return request.redirect("/vive-seguro")
+            return request.redirect("/seguros")
         return super().index(s_action=s_action, db=db, **kw)
 
     def _login_redirect(self, uid, redirect=None):
@@ -79,9 +83,57 @@ class ViveSeguroSite(http.Controller):
         values.update(extra)
         return values
 
+    NEWS_SECTIONS = [
+        ("seguros", "Seguros", "Aseguradoras, reformas y tus pólizas"),
+        ("salud", "Salud", "Prevención, bienestar y salud pública"),
+        ("finanzas", "Finanzas", "Tu dinero, ahorro y economía"),
+    ]
+    NEWS_ICONS = {"seguros": "fa-shield", "salud": "fa-heartbeat", "finanzas": "fa-line-chart", "guia": "fa-book"}
+    MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+              "noviembre", "diciembre"]
+    DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+    def _news_values(self, **extra):
+        months = self.MONTHS
+        fdate = lambda d: "%s de %s de %s" % (d.day, months[d.month - 1], d.year) if d else ""
+        today = fields.Date.context_today(request.env["res.users"].sudo())
+        values = self._site_values(
+            sections=self.NEWS_SECTIONS, icons=self.NEWS_ICONS, fdate=fdate, mode="front", section=False,
+            page_title=False, url_quote=quote,
+            today_label="%s %s" % (self.DAYS[today.weekday()].capitalize(), fdate(today)),
+        )
+        values.update(extra)
+        return values
+
+    @http.route(["/seguros"], type="http", auth="public", website=True, sitemap=True)
+    def portal(self, seccion=None, **kw):
+        """Portada informativa: noticias de salud, seguros y finanzas, y el anuncio del programa Vive Seguro."""
+        News = request.env["insurance.news"].sudo()
+        labels = {k: l for k, l, _d in self.NEWS_SECTIONS}
+        if seccion in labels:
+            return request.render("insurance_management.vs_portal", self._news_values(
+                mode="section", section=seccion, section_label=labels[seccion], page_title=labels[seccion],
+                news=News.portal_news(seccion)))
+        return request.render("insurance_management.vs_portal", self._news_values(news=News.portal_news(limit=60)))
+
+    @http.route(["/seguros/noticia/<string:slug>"], type="http", auth="public", website=True, sitemap=False)
+    def news_article(self, slug, **kw):
+        match = re.search(r"(\d+)$", slug or "")
+        article = request.env["insurance.news"].sudo().browse(int(match.group(1))).exists() if match else None
+        if not article or not article.published:
+            return request.redirect("/seguros")
+        related = request.env["insurance.news"].portal_news(limit=8) - article
+        share_url = request.httprequest.url_root.rstrip("/") + "/seguros/noticia/" + article.slug
+        return request.render("insurance_management.vs_portal", self._news_values(
+            mode="article", article=article, related=related[:6], page_title=article.name, news=related,
+            share_url=share_url))
+
     @http.route(["/vive-seguro"], type="http", auth="public", website=True, sitemap=True)
-    def landing(self, enviado=None, **kw):
-        return request.render("insurance_management.vs_landing", self._site_values(sent=bool(enviado)))
+    def landing(self, enviado=None, interes=None, **kw):
+        extra = {"sent": bool(enviado)}
+        if interes and any(k == interes for k, _l, _n in INTERESTS):
+            extra["form"] = {"interes": interes}
+        return request.render("insurance_management.vs_landing", self._site_values(**extra))
 
     @http.route(["/vive-seguro/contacto"], type="http", auth="public", website=True, methods=["POST"], csrf=True)
     def contact(self, **post):

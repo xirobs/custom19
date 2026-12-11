@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== Portada informativa: «Vive informado. Vive protegido.» ===================== -->
+    <template id="vs_portal" name="Vive Seguro: portada informativa">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title" t-value="(page_title + ' · ' if page_title else '') + 'Vive Seguro · Vive informado, vive protegido'"/>
+            <t t-set="body_classname" t-value="'o_vs_site_body'"/>
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"/>
+            <div class="o_vs_portal">
+                <!-- Barra superior -->
+                <div class="vp_topbar">
+                    <div class="vp_wrap vp_topbar_in">
+                        <span><i class="fa fa-calendar-o"/> <t t-out="today_label"/> · Noticias de salud, seguros y finanzas en México</span>
+                        <div class="vp_topbar_links">
+                            <a href="/vive-seguro">Conoce Vive Seguro</a>
+                            <a href="/web/login" class="vp_top_login"><i class="fa fa-lock"/> Acceso asesores</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cabecera -->
+                <header class="vp_head">
+                    <div class="vp_wrap vp_head_in">
+                        <a href="/seguros" class="vp_brand" aria-label="Vive Seguro, inicio">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="46" height="46"/>
+                            <span><b>Vive<em>Seguro</em></b><small>Vive informado · Vive protegido</small></span>
+                        </a>
+                        <input type="checkbox" id="vp_menu" class="vp_menu_toggle" aria-label="Abrir menú"/>
+                        <label for="vp_menu" class="vp_menu_btn" aria-hidden="true"><i class="fa fa-bars"/></label>
+                        <nav class="vp_nav" aria-label="Secciones">
+                            <a href="/seguros" t-attf-class="#{'active' if mode == 'front' else ''}">Portada</a>
+                            <a href="/seguros?seccion=seguros" t-attf-class="#{'active' if section == 'seguros' else ''}">Seguros</a>
+                            <a href="/seguros?seccion=salud" t-attf-class="#{'active' if section == 'salud' else ''}">Salud</a>
+                            <a href="/seguros?seccion=finanzas" t-attf-class="#{'active' if section == 'finanzas' else ''}">Finanzas</a>
+                            <a href="/seguros#guias">Vive protegido</a>
+                            <a href="/vive-seguro" class="vp_nav_hl">Vive Seguro</a>
+                            <a href="/vive-seguro#contacto" class="vp_btn vp_btn_sm vp_btn_grad">Hablar con un asesor</a>
+                        </nav>
+                    </div>
+                </header>
+
+                <!-- Portada: noticias -->
+                <t t-set="all_news" t-value="news"/>
+                <t t-set="lead" t-value="all_news.filtered('featured')[:1] or all_news[:1]"/>
+                <t t-set="rest" t-value="(all_news - lead).sorted('date', reverse=True)"/>
+                <section t-if="mode == 'front'" class="vp_front">
+                    <div class="vp_wrap vp_front_grid">
+                        <article t-if="lead" class="vp_lead_story">
+                            <a t-att-href="'/seguros/noticia/%s' % lead.slug" class="vp_lead_link">
+                                <div t-attf-class="vp_visual vp_visual_lg vp_c_#{lead.category}">
+                                    <img t-if="lead.image" t-att-src="'/web/image/insurance.news/%s/image/1200x700' % lead.id" alt="" loading="eager"/>
+                                    <i t-else="" t-attf-class="fa #{icons.get(lead.category)}" aria-hidden="true"/>
+                                    <span class="vp_visual_tag" t-out="lead.category_label"/>
+                                </div>
+                                <span class="vp_kicker">En portada · <t t-out="lead.category_label"/></span>
+                                <h1 t-out="lead.name"/>
+                                <p class="vp_lead" t-out="lead.summary"/>
+                                <span class="vp_meta"><t t-out="fdate(lead.date)"/><t t-if="lead.source_name"> · Fuente: <t t-out="lead.source_name"/></t></span>
+                                <span class="vp_readmore">Leer la nota <i class="fa fa-arrow-right"/></span>
+                            </a>
+                        </article>
+                        <aside class="vp_front_side">
+                        <a href="/vive-seguro" class="vp_side_promo">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="52" height="52"/>
+                            <b>Vive Seguro para asesores</b>
+                            <span>Cartera, cobranza, CRM, trámites y siniestros en una sola app.</span>
+                            <em>Conocer el programa <i class="fa fa-arrow-right"/></em>
+                        </a>
+                        <div class="vp_latest" aria-label="Lo más reciente">
+                            <h2>Lo más reciente</h2>
+                            <ol>
+                                <li t-foreach="rest[:5]" t-as="n">
+                                    <a t-att-href="'/seguros/noticia/%s' % n.slug">
+                                        <span t-attf-class="vp_dot vp_c_#{n.category}" t-out="n.category_label"/>
+                                        <b t-out="n.name"/>
+                                        <small t-out="fdate(n.date)"/>
+                                    </a>
+                                </li>
+                            </ol>
+                        </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- Nota -->
+                <article t-if="mode == 'article'" class="vp_section vp_article">
+                    <div class="vp_wrap vp_article_grid">
+                        <div class="vp_article_main">
+                            <a t-att-href="'/seguros?seccion=%s' % article.category" class="vp_back"><i class="fa fa-arrow-left"/> <t t-out="article.category_label"/></a>
+                            <span t-attf-class="vp_dot vp_c_#{article.category}" t-out="article.category_label"/>
+                            <h1 t-out="article.name"/>
+                            <p class="vp_lead" t-out="article.summary"/>
+                            <p class="vp_meta"><t t-out="fdate(article.date)"/><t t-if="article.source_name"> · Fuente: <t t-out="article.source_name"/></t></p>
+                            <div t-attf-class="vp_visual vp_visual_lg vp_c_#{article.category}" t-if="article.image">
+                                <img t-if="article.image" t-att-src="'/web/image/insurance.news/%s/image/1200x700' % article.id" alt=""/>
+                                <i t-else="" t-attf-class="fa #{icons.get(article.category)}" aria-hidden="true"/>
+                            </div>
+                            <div class="vp_article_body" t-out="article.body"/>
+                            <a t-if="article.source_url" t-att-href="article.source_url" target="_blank" rel="noopener" class="vp_source">
+                                <i class="fa fa-external-link"/> Leer la nota completa en <t t-out="article.source_name or 'la fuente original'"/>
+                            </a>
+                            <div class="vp_share">
+                                <span>Compartir:</span>
+                                <a t-att-href="'https://wa.me/?text=' + url_quote(article.name + ' ' + share_url)" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp"><i class="fa fa-whatsapp"/></a>
+                                <a t-att-href="'https://www.facebook.com/sharer/sharer.php?u=' + url_quote(share_url)" target="_blank" rel="noopener" aria-label="Compartir en Facebook"><i class="fa fa-facebook"/></a>
+                                <a t-att-href="'https://www.linkedin.com/sharing/share-offsite/?url=' + url_quote(share_url)" target="_blank" rel="noopener" aria-label="Compartir en LinkedIn"><i class="fa fa-linkedin"/></a>
+                            </div>
+                        </div>
+                        <aside class="vp_article_side">
+                            <a href="/vive-seguro" class="vp_side_promo">
+                                <img src="/insurance_management/static/description/icon.png" alt="" width="52" height="52"/>
+                                <b>¿Eres asesor de seguros?</b>
+                                <span>Con Vive Seguro llevas cartera, cobranza, CRM, trámites y siniestros en una sola app.</span>
+                                <em>Conocer Vive Seguro <i class="fa fa-arrow-right"/></em>
+                            </a>
+                            <div class="vp_latest">
+                                <h2>Más noticias</h2>
+                                <ol>
+                                    <li t-foreach="related" t-as="n">
+                                        <a t-att-href="'/seguros/noticia/%s' % n.slug">
+                                            <span t-attf-class="vp_dot vp_c_#{n.category}" t-out="n.category_label"/>
+                                            <b t-out="n.name"/>
+                                            <small t-out="fdate(n.date)"/>
+                                        </a>
+                                    </li>
+                                </ol>
+                            </div>
+                        </aside>
+                    </div>
+                </article>
+
+                <!-- Anuncio del programa (visible desde la primera vista) -->
+                <section class="vp_wrap">
+                    <a href="/vive-seguro" class="vp_promo" aria-label="Conoce Vive Seguro, la plataforma para asesores">
+                        <span class="vp_promo_badge">Para asesores y agencias</span>
+                        <span class="vp_promo_txt"><b>Vive Seguro</b>: cartera, cobranza, CRM, trámites y siniestros en una sola app.</span>
+                        <span class="vp_promo_go">Conocer el programa <i class="fa fa-arrow-right"/></span>
+                    </a>
+                </section>
+
+                <!-- Secciones -->
+                <section t-if="mode == 'front'" class="vp_section vp_sections">
+                    <div class="vp_wrap vp_cols">
+                        <div t-foreach="sections" t-as="sec" class="vp_col">
+                            <t t-set="items" t-value="all_news.filtered(lambda n: n.category == sec[0])"/>
+                            <header t-attf-class="vp_col_head vp_c_#{sec[0]}">
+                                <h2 t-out="sec[1]"/>
+                                <small t-out="sec[2]"/>
+                            </header>
+                            <t t-if="items">
+                                <a t-att-href="'/seguros/noticia/%s' % items[0].slug" class="vp_col_top">
+                                    <div t-attf-class="vp_visual vp_c_#{sec[0]}">
+                                        <img t-if="items[0].image" t-att-src="'/web/image/insurance.news/%s/image/800x500' % items[0].id" alt="" loading="lazy"/>
+                                        <i t-else="" t-attf-class="fa #{icons.get(sec[0])}" aria-hidden="true"/>
+                                    </div>
+                                    <h3 t-out="items[0].name"/>
+                                    <p t-out="items[0].summary"/>
+                                </a>
+                                <a t-foreach="items[1:3]" t-as="n" t-att-href="'/seguros/noticia/%s' % n.slug" class="vp_col_item">
+                                    <h4 t-out="n.name"/>
+                                    <small t-out="fdate(n.date)"/>
+                                </a>
+                            </t>
+                            <p t-else="" class="vp_empty">Pronto publicaremos notas de esta sección.</p>
+                            <a t-att-href="'/seguros?seccion=%s' % sec[0]" class="vp_col_more">Más de <t t-out="sec[1].lower()"/> <i class="fa fa-angle-right"/></a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Una sección -->
+                <section t-if="mode == 'section'" class="vp_section">
+                    <div class="vp_wrap">
+                        <div class="vp_sec_head">
+                            <a href="/seguros" class="vp_back"><i class="fa fa-arrow-left"/> Portada</a>
+                            <h1 class="vp_sec_title" t-out="section_label"/>
+                        </div>
+                        <div class="vp_list">
+                            <a t-foreach="all_news" t-as="n" t-att-href="'/seguros/noticia/%s' % n.slug" class="vp_list_item">
+                                <div t-attf-class="vp_visual vp_c_#{n.category}">
+                                    <img t-if="n.image" t-att-src="'/web/image/insurance.news/%s/image/800x500' % n.id" alt="" loading="lazy"/>
+                                    <i t-else="" t-attf-class="fa #{icons.get(n.category)}" aria-hidden="true"/>
+                                </div>
+                                <div>
+                                    <small class="vp_meta"><t t-out="fdate(n.date)"/><t t-if="n.source_name"> · <t t-out="n.source_name"/></t></small>
+                                    <h3 t-out="n.name"/>
+                                    <p t-out="n.summary"/>
+                                </div>
+                            </a>
+                            <p t-if="not all_news" class="vp_empty">Aún no hay notas en esta sección.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Guías -->
+                <section t-if="mode == 'front'" id="guias" class="vp_section vp_section_soft">
+                    <div class="vp_wrap">
+                        <div class="vp_sec_head">
+                            <span class="vp_kicker">Vive protegido · Guías esenciales</span>
+                            <h2>Lo que conviene saber antes de que lo necesites</h2>
+                            <p>Toca cada guía para leerla completa.</p>
+                        </div>
+                        <div class="vp_guides">
+                            <details id="g-deducible" class="vp_guide" open="open">
+                                <summary><span class="vp_tag">Gastos médicos</span><h3>Deducible, coaseguro y tope: cómo se reparte un gasto médico</h3></summary>
+                                <div class="vp_guide_body">
+                                    <p><b>Deducible</b>: la cantidad fija que pagas al inicio de cada padecimiento antes de que la aseguradora empiece a pagar.
+                                        <b>Coaseguro</b>: el porcentaje del gasto (ya descontado el deducible) que también te corresponde. <b>Tope de coaseguro</b>:
+                                        el máximo que llegarías a pagar por coaseguro en ese padecimiento, si tu plan lo incluye.</p>
+                                    <div class="vp_example">
+                                        <b>Ejemplo ilustrativo</b> (cifras inventadas, solo para entender el cálculo):
+                                        <ul>
+                                            <li>Gasto total cubierto: $200,000</li>
+                                            <li>Deducible: $20,000 → quedan $180,000</li>
+                                            <li>Coaseguro de 10 %: $18,000 a tu cargo (si el tope fuera menor, pagarías solo el tope)</li>
+                                            <li>Tú pagas $38,000 y la aseguradora $162,000</li>
+                                        </ul>
+                                    </div>
+                                    <p>Un deducible más alto suele bajar la prima, pero sube lo que pagas al usarlo. Revisa ambos con tu asesor antes de decidir.</p>
+                                </div>
+                            </details>
+                            <details id="g-siniestro" class="vp_guide">
+                                <summary><span class="vp_tag">Hospitalización</span><h3>Qué hacer ante una hospitalización o accidente</h3></summary>
+                                <div class="vp_guide_body">
+                                    <ol>
+                                        <li><b>Avisa a tu asesor y a la aseguradora</b> lo antes posible; en una cirugía programada, antes de internarte.</li>
+                                        <li><b>Ten a la mano</b> tu número de póliza, identificación y el informe médico.</li>
+                                        <li><b>Pregunta por el pago directo</b> si el hospital está en la red de tu plan: la aseguradora paga al hospital y tú solo cubres deducible y coaseguro.</li>
+                                        <li><b>Si pagas tú (reembolso)</b>, guarda facturas a tu nombre, recetas, estudios e informes; se entregan junto con los formatos de la aseguradora.</li>
+                                        <li><b>Da seguimiento</b> al folio del trámite hasta que quede autorizado o pagado.</li>
+                                    </ol>
+                                    <p>En Vive Seguro tu asesor registra cada paso y te avisa en cuanto hay respuesta.</p>
+                                </div>
+                            </details>
+                            <details id="g-suma" class="vp_guide">
+                                <summary><span class="vp_tag">Vida</span><h3>¿Cuánta suma asegurada de vida necesito?</h3></summary>
+                                <div class="vp_guide_body">
+                                    <p>Piensa en lo que tu familia necesitaría si faltara tu ingreso. Una forma práctica de estimarlo es sumar:</p>
+                                    <ul>
+                                        <li>Los gastos del hogar de los años que tus dependientes necesitarían apoyo.</li>
+                                        <li>Las deudas que quedarían pendientes (hipoteca, auto, créditos).</li>
+                                        <li>Metas importantes, como la educación de tus hijos.</li>
+                                        <li>Menos los ahorros y seguros que ya tienes.</li>
+                                    </ul>
+                                    <p>Revisa la cifra cuando cambie tu vida: matrimonio, nacimiento de un hijo, compra de casa o un nuevo negocio. Y mantén a tus beneficiarios actualizados.</p>
+                                </div>
+                            </details>
+                            <details id="g-renovar" class="vp_guide">
+                                <summary><span class="vp_tag">Renovación</span><h3>Renovar tu póliza sin sorpresas</h3></summary>
+                                <div class="vp_guide_body">
+                                    <ul>
+                                        <li><b>Revisa la nueva prima</b> antes de la fecha de vencimiento; en gastos médicos suele cambiar con la edad y el costo de la atención médica.</li>
+                                        <li><b>Confirma tu forma de pago</b> y que la tarjeta o cuenta domiciliada siga vigente para que no se interrumpa la cobertura.</li>
+                                        <li><b>Valora ajustes</b>: deducible, suma asegurada o coberturas adicionales, según tu situación actual.</li>
+                                        <li><b>No dejes vencer la póliza</b>: renovar a tiempo ayuda a conservar la antigüedad y lo que ya tienes cubierto.</li>
+                                    </ul>
+                                </div>
+                            </details>
+                            <details class="vp_guide">
+                                <summary><span class="vp_tag">Gastos médicos</span><h3>Preexistencias y periodos de espera</h3></summary>
+                                <div class="vp_guide_body">
+                                    <p>Una <b>preexistencia</b> es un padecimiento que ya tenías, diagnosticado o con síntomas, antes de contratar. Muchas pólizas lo excluyen o lo cubren con condiciones.
+                                        Algunos padecimientos tienen un <b>periodo de espera</b>: se cubren solo después de cierto tiempo con la póliza vigente.</p>
+                                    <p>Declara siempre tu historial con la verdad en la solicitud: ocultar información puede hacer que un reclamo no proceda. Contratar joven y sano, y no dejar vencer la póliza, es la mejor estrategia.</p>
+                                </div>
+                            </details>
+                            <details class="vp_guide">
+                                <summary><span class="vp_tag">Ahorro</span><h3>Ahorro para el retiro con un seguro: cómo pensarlo</h3></summary>
+                                <div class="vp_guide_body">
+                                    <ul>
+                                        <li><b>Empieza con tiempo</b>: el plazo es tu mejor aliado; aportaciones pequeñas y constantes hacen la diferencia.</li>
+                                        <li><b>Define tu meta</b>: cuánto quieres tener y a qué edad, para elegir el plazo y la aportación.</li>
+                                        <li><b>Infórmate de los beneficios fiscales</b>: algunos planes de retiro pueden tener tratamiento fiscal preferente; confírmalo con tu asesor y tu contador.</li>
+                                        <li><b>Respeta el plan</b>: retirar antes de tiempo puede tener penalizaciones.</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Antes de contratar -->
+                <section t-if="mode == 'front'" id="antes" class="vp_section">
+                    <div class="vp_wrap vp_split">
+                        <div>
+                            <span class="vp_kicker">Antes de contratar</span>
+                            <h2>Tu lista para elegir bien</h2>
+                            <p>Seis preguntas que conviene responder con tu asesor antes de firmar.</p>
+                            <a href="/vive-seguro#contacto" class="vp_btn vp_btn_grad mt-2">Resolverlas con un asesor <i class="fa fa-arrow-right"/></a>
+                        </div>
+                        <ul class="vp_checklist">
+                            <li><i class="fa fa-check"/><span><b>¿Qué quiero proteger?</b> Salud, ingreso familiar, ahorro o patrimonio.</span></li>
+                            <li><i class="fa fa-check"/><span><b>¿Cuánto puedo pagar</b> cada mes o año sin descuidar otras metas?</span></li>
+                            <li><i class="fa fa-check"/><span><b>¿Qué no cubre?</b> Lee las exclusiones y los periodos de espera.</span></li>
+                            <li><i class="fa fa-check"/><span><b>¿Cómo se usa?</b> Pago directo, reembolso, red de hospitales y teléfonos de atención.</span></li>
+                            <li><i class="fa fa-check"/><span><b>¿Quiénes son mis beneficiarios</b> y están bien escritos sus datos?</span></li>
+                            <li><i class="fa fa-check"/><span><b>¿Quién me acompaña</b> en pagos, trámites y renovaciones?</span></li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Glosario -->
+                <section t-if="mode == 'front'" id="glosario" class="vp_section vp_section_soft">
+                    <div class="vp_wrap">
+                        <div class="vp_sec_head">
+                            <span class="vp_kicker">Glosario</span>
+                            <h2>Palabras que vas a escuchar</h2>
+                        </div>
+                        <dl class="vp_glossary">
+                            <div><dt>Prima</dt><dd>Lo que pagas por tu seguro, de forma anual, semestral, trimestral o mensual.</dd></div>
+                            <div><dt>Suma asegurada</dt><dd>La cantidad máxima que la aseguradora pagaría según tu póliza.</dd></div>
+                            <div><dt>Deducible</dt><dd>La parte fija del gasto que pagas tú antes de que pague la aseguradora.</dd></div>
+                            <div><dt>Coaseguro</dt><dd>El porcentaje del gasto que te corresponde después del deducible.</dd></div>
+                            <div><dt>Beneficiario</dt><dd>La persona que recibe el pago de un seguro de vida.</dd></div>
+                            <div><dt>Carátula</dt><dd>La hoja principal de tu póliza con los datos, coberturas y vigencia.</dd></div>
+                            <div><dt>Vigencia</dt><dd>El periodo en el que tu póliza está activa.</dd></div>
+                            <div><dt>Endoso</dt><dd>Un cambio formal a la póliza: datos, beneficiarios o coberturas.</dd></div>
+                            <div><dt>Siniestro</dt><dd>El evento cubierto que da lugar a un reclamo: enfermedad, accidente o fallecimiento.</dd></div>
+                            <div><dt>Periodo de gracia</dt><dd>Los días después del vencimiento del pago en los que todavía puedes pagar sin perder la cobertura.</dd></div>
+                        </dl>
+                    </div>
+                </section>
+
+                <!-- Vive Seguro: el programa -->
+                <section t-if="mode != 'article'" id="vive-seguro" class="vp_program">
+                    <div class="vp_wrap">
+                        <div class="vp_program_top">
+                            <div>
+                                <span class="vp_kicker vp_kicker_light">Tecnología para profesionales del seguro</span>
+                                <h2>¿Qué es <em>Vive Seguro</em>?</h2>
+                                <p class="vp_lead_light">Es la plataforma con la que asesores y agencias llevan su negocio completo: clientes, pólizas, cobranza,
+                                    prospectos, trámites, siniestros y su equipo, en una sola app que se usa desde el celular o la computadora.</p>
+                                <div class="vp_hero_cta">
+                                    <a href="/vive-seguro" class="vp_btn vp_btn_white">Conoce el programa <i class="fa fa-arrow-right"/></a>
+                                    <a href="/web/login" class="vp_btn vp_btn_ghost"><i class="fa fa-lock"/> Iniciar sesión</a>
+                                </div>
+                            </div>
+                            <div class="vp_benefits">
+                                <div><i class="fa fa-clock-o"/><b>Ahorra horas</b><span>Recordatorios, avisos y seguimiento automáticos.</span></div>
+                                <div><i class="fa fa-check-square-o"/><b>Nada se olvida</b><span>Cada pago, trámite y renovación con su fecha y responsable.</span></div>
+                                <div><i class="fa fa-users"/><b>Todo el equipo, al día</b><span>Lo que se hace en la oficina se ve en el celular de cada asesor.</span></div>
+                                <div><i class="fa fa-line-chart"/><b>Decide con datos</b><span>Metas, cobranza y primer año en tiempo real.</span></div>
+                            </div>
+                        </div>
+                        <h3 class="vp_program_h3">Funciones principales</h3>
+                        <div class="vp_features">
+                            <div><i class="fa fa-briefcase"/><b>Cartera y pólizas</b><span>Ficha completa de cada póliza, asegurados, documentos y carátulas.</span></div>
+                            <div><i class="fa fa-money"/><b>Cobranza con semáforo</b><span>Avisos por WhatsApp y correo, recibos y pagos confirmados.</span></div>
+                            <div><i class="fa fa-handshake-o"/><b>CRM de prospectos</b><span>Del primer contacto a la emisión, con etapas a tu medida.</span></div>
+                            <div><i class="fa fa-clipboard"/><b>Trámites y rehabilitaciones</b><span>Tableros para arrastrar, con folio de la aseguradora.</span></div>
+                            <div><i class="fa fa-hospital-o"/><b>Siniestros y hospitalizaciones</b><span>Del aviso a la autorización, con todos los archivos del caso.</span></div>
+                            <div><i class="fa fa-calendar"/><b>Agenda del equipo</b><span>Actividades, citas e invitados como en un calendario.</span></div>
+                            <div><i class="fa fa-bullhorn"/><b>Mensajes masivos</b><span>Felicitaciones, recordatorios y comunicados con historial.</span></div>
+                            <div><i class="fa fa-bar-chart"/><b>Estadísticas y primer año</b><span>Metas, ranking de asesores y proyección de bonos.</span></div>
+                        </div>
+                        <a href="/vive-seguro" class="vp_program_link">Ver todos los detalles de Vive Seguro <i class="fa fa-arrow-right"/></a>
+                    </div>
+                </section>
+
+                <!-- Asesoría -->
+                <section class="vp_section">
+                    <div class="vp_wrap">
+                        <div class="vp_cta_box">
+                            <div>
+                                <h2>¿Tienes dudas sobre tu seguro?</h2>
+                                <p>Te asesoramos sin costo: revisamos tu póliza actual o te ayudamos a elegir una nueva.</p>
+                            </div>
+                            <div class="vp_hero_cta">
+                                <a href="/vive-seguro#contacto" class="vp_btn vp_btn_grad">Quiero que me contacten</a>
+                                <a t-if="wa_url" t-att-href="wa_url" target="_blank" rel="noopener" class="vp_btn vp_btn_wa"><i class="fa fa-whatsapp"/> Escríbenos</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="vp_footer">
+                    <div class="vp_wrap vp_footer_in">
+                        <div class="vp_footer_brand">
+                            <img src="/insurance_management/static/description/icon.png" alt="" width="44" height="44"/>
+                            <div><b>Vive Seguro</b><small>Información · Protección · Tecnología</small></div>
+                        </div>
+                        <nav class="vp_footer_links" aria-label="Pie de página">
+                            <a href="/seguros?seccion=seguros">Seguros</a>
+                            <a href="/seguros?seccion=salud">Salud</a>
+                            <a href="/seguros?seccion=finanzas">Finanzas</a>
+                            <a href="/seguros#guias">Guías</a>
+                            <a href="/vive-seguro">Vive Seguro para asesores</a>
+                            <a href="/vive-seguro#contacto">Contacto</a>
+                            <a href="/web/login">Acceso asesores</a>
+                        </nav>
+                        <p class="vp_disclaimer">Las noticias son resúmenes propios; cada una enlaza a su fuente original. La información es de carácter general y no sustituye las condiciones generales de tu póliza.
+                            Si tienes una queja con una institución financiera, puedes acudir a la CONDUSEF.</p>
+                        <small>© <t t-out="datetime.date.today().year"/> <t t-out="company.name or 'Respaldo Patrimonial · Asesores de Seguros'"/></small>
+                    </div>
+                </footer>
+                <a t-if="wa_url" t-att-href="wa_url" target="_blank" rel="noopener" class="vp_wa_float" aria-label="Escríbenos por WhatsApp"><i class="fa fa-whatsapp"/></a>
+                <script>
+                    // el menú del celular se cierra al elegir una sección
+                    document.querySelectorAll(".vp_nav a").forEach(function (a) {
+                        a.addEventListener("click", function () { var t = document.getElementById("vp_menu"); if (t) { t.checked = false; } });
+                    });
+                    // al abrir una guía desde «Lo más consultado», se despliega
+                    document.querySelectorAll(".vp_most a").forEach(function (a) {
+                        a.addEventListener("click", function () { var d = document.querySelector(a.getAttribute("href")); if (d) { d.open = true; } });
+                    });
+                </script>
+            </div>
+        </t>
+    </template>
+</odoo>

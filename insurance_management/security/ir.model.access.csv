@@ -86,3 +86,4 @@ access_insurance_smnyl_receipt_user,insurance.smnyl.receipt user,model_insurance
 access_insurance_smnyl_receipt_import_user,insurance.smnyl.receipt.import user,model_insurance_smnyl_receipt_import,group_insurance_user,1,1,1,1
 access_insurance_board_column_user,insurance.board.column user,model_insurance_board_column,group_insurance_user,1,1,1,1
 access_insurance_board_column_portal,insurance.board.column portal,model_insurance_board_column,base.group_portal,1,0,0,0
+access_insurance_news_user,insurance.news user,model_insurance_news,group_insurance_user,1,1,1,1

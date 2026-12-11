@@ -60,7 +60,46 @@ class InsuranceTeamPortalMessages(models.AbstractModel):
                 "policies": ", ".join(sorted({p.name for p in pols if p.name})),
                 "products": ", ".join(sorted({(p.offer_id.name or p.policy_type_id.name or "") for p in pols} - {""})),
             })
+        mail_filter = filters.get("correo")
+        if mail_filter == "con":
+            rows = [r for r in rows if r["valid"]]
+        elif mail_filter == "sin":
+            rows = [r for r in rows if not r["valid"]]
         return rows
+
+    @api.model
+    def message_save_emails(self, scope, post):
+        """Guarda en el contacto los correos escritos en la lista (campos email_<id>).
+        Solo clientes de la cartera visible para el usuario. Devuelve cuántos cambió."""
+        self._check("messages")
+        Mass = self.env["insurance.mass.message"]
+        wanted = {}
+        for key, value in (post or {}).items():
+            if key.startswith("email_") and key[6:].isdigit():
+                value = " ".join(str(value or "").split())
+                if value:
+                    wanted[int(key[6:])] = value
+        if not wanted:
+            return 0
+        filters = {k: post.get(k) for k in ("ramo", "producto", "estatus", "q") if post.get(k)}
+        filters.pop("q", None)
+        allowed = {row["partner"].id: row["partner"] for row in self.message_audience(scope, filters)}
+        bad = [v for v in wanted.values() if not Mass.valid_email(v)]
+        if bad:
+            raise UserError(_("Correo no válido: %s", ", ".join(bad[:3])))
+        user = self._user()
+        changed = 0
+        for pid, email in wanted.items():
+            partner = allowed.get(pid)
+            if not partner or (partner.email or "").strip().lower() == email.lower():
+                continue
+            old = (partner.email or "").strip()
+            partner.sudo().write({"email": email})
+            partner.sudo().message_post(
+                body=_("Correo actualizado desde Mensajes masivos: %(old)s → %(new)s", old=old or _("sin correo"), new=email),
+                subtype_xmlid="mail.mt_note", author_id=user.partner_id.id)
+            changed += 1
+        return changed
 
     @api.model
     def message_catalogs(self):
@@ -74,6 +113,7 @@ class InsuranceTeamPortalMessages(models.AbstractModel):
     @api.model
     def message_create(self, scope, post, files=None):
         self._check("messages")
+        self.message_save_emails(scope, post)
         subject = " ".join((post.get("subject") or "").split())[:200]
         text = (post.get("body") or "").strip()
         if not subject or not text:

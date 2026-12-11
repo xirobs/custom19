@@ -19,6 +19,7 @@
                 <field name="partner_id"/>
                 <field name="insured_partner_id" optional="hide"/>
                 <field name="name"/>
+                <field name="open_procedure_label" optional="show" widget="badge" decoration-info="open_procedure_label"/>
                 <field name="insurance_company_id"/>
                 <field name="agent_id"/>
                 <field name="duration_months"/>
@@ -505,6 +506,7 @@
                 <filter name="with_phone" string="Con teléfono" domain="[('partner_id.phone', '!=', False)]"/>
                 <filter name="without_phone" string="Sin teléfono" domain="[('partner_id.phone', '=', False)]"/>
                 <filter name="renewed" string="Renovadas (con póliza nueva)" domain="[('renewal_policy_ids', '!=', False)]"/>
+                <filter name="open_procedure" string="Con trámite abierto" domain="[('has_open_procedure', '=', True)]"/>
                 <separator/>
                 <filter name="draft" string="Borrador" domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Activas" domain="[('state', '=', 'confirmed')]"/>

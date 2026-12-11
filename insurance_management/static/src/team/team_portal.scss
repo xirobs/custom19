@@ -681,7 +681,15 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
         &.o_it_off { opacity: 0.55; cursor: default; }
         &.o_it_done { background: #effaf5; } }
     .o_it_msg_who { flex: 1; min-width: 0; b { display: block; color: $it-ink; } small { display: block; color: $it-muted; overflow-wrap: anywhere; } }
-    .o_it_msg_mail { color: $it-muted; font-size: 0.88rem; overflow-wrap: anywhere; text-align: right; max-width: 45%; }
+    .o_it_msg_mail { color: $it-muted; font-size: 0.88rem; overflow-wrap: anywhere; text-align: right; max-width: 45%;
+        display: flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: wrap;
+        .o_it_mail_in { width: 240px; max-width: 100%; }
+        @media (max-width: 575px) { max-width: 100%; flex-basis: 100%; justify-content: flex-start; text-align: left;
+            .o_it_mail_in { width: 100%; } } }
+    .o_it_msg_row { flex-wrap: wrap; label.o_it_msg_who { margin: 0; cursor: pointer; } }
+    .o_it_msg_row.o_it_nomail { background: #fffaf0; }
+    .o_it_mail_edit { border: 0; background: none; color: #7a1fa2; padding: 0.15rem 0.35rem; border-radius: 6px;
+        &:hover { background: $it-bg; } }
     .o_it_warn_t { color: $it-warn; font-weight: 700; }
     .o_it_msg_note ul { margin: 0; padding-left: 1.1rem; li { margin-bottom: 0.45rem; } }
     .o_it_mail_preview { border: 1px solid $it-line; border-radius: 14px; overflow: hidden; }
@@ -917,4 +925,9 @@ $it-shadow: 0 1px 2px rgba(59, 47, 150, 0.06), 0 6px 20px rgba(59, 47, 150, 0.07
     .o_it_search_more { margin: -0.4rem 0 0.9rem; font-size: 0.85rem; a { color: $it-deep; font-weight: 600; } }
     .o_it_filters > summary { cursor: pointer; list-style: none; margin: 0; &::-webkit-details-marker { display: none; } }
     .o_it_missing { color: #b42318; font-weight: 600; }
+}
+
+.o_ins_team {
+    .o_it_pill_proc { border-radius: 10px; background: #eef2ff; color: #3730a3; text-decoration: none; font-weight: 700;
+        &:hover { background: #e0e7ff; color: #312e81; } }
 }

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Notas iniciales (diciembre 2026). Resúmenes propios con su fuente; se editan o archivan en
+         Vive Seguro › Configuración › Noticias del sitio web. -->
+    <record id="news_senado_reforma_gmm" model="insurance.news">
+        <field name="name">El Senado aprueba en lo general la reforma a los seguros de gastos médicos mayores</field>
+        <field name="category">seguros</field>
+        <field name="date">2026-12-09</field>
+        <field name="featured" eval="True"/>
+        <field name="summary">Con 120 votos, el pleno avaló la reforma que busca más transparencia en primas y cobros, portabilidad de pólizas y protección para adultos mayores. Los cambios propuestos al texto podrían devolverla a la Cámara de Diputados.</field>
+        <field name="body"><![CDATA[
+<p>El pleno del Senado aprobó en lo general, por unanimidad y con 120 votos, la reforma en materia de seguros de gastos médicos mayores. Antes, las comisiones unidas de Hacienda y de Estudios Legislativos habían avalado la minuta enviada por la Cámara de Diputados.</p>
+<p>Entre los derechos que plantea para las personas aseguradas están la <b>portabilidad</b> (cambiar de aseguradora sin perder antigüedad, periodos de espera ni beneficios, si se cumplen las condiciones), la posibilidad de que <b>personas de 60 años o más</b> ajusten su póliza a sus posibilidades, <b>más transparencia</b> en los gastos probables y estados de cuenta desglosados, y mayores atribuciones para la Condusef.</p>
+<p>Durante la discusión se presentaron reservas para modificar artículos, entre ellas sobre la atención de urgencias y límites de edad para contratar y renovar. Si el Senado aprueba cambios al texto, la reforma debe regresar a la Cámara de Diputados antes de entrar en vigor.</p>
+<p><b>¿Qué significa para tu póliza hoy?</b> Mientras la reforma no se publique, tus condiciones actuales siguen vigentes. Revisa con tu asesor tu próxima renovación.</p>
+]]></field>
+        <field name="source_name">Infobae México</field>
+        <field name="source_url">https://www.infobae.com/mexico/2026/12/09/senado-aprueba-por-unanimidad-reforma-a-seguros-de-gastos-medicos-con-120-votos-a-favor/</field>
+    </record>
+
+    <record id="news_diputados_reforma_gmm" model="insurance.news">
+        <field name="name">Diputados aprueban cambios para transparentar las alzas en seguros médicos</field>
+        <field name="category">seguros</field>
+        <field name="date">2026-12-01</field>
+        <field name="summary">La reforma aprobada con 386 votos obliga a las aseguradoras a explicar cómo calculan los aumentos de prima y crea la portabilidad de pólizas. La AMIS advirtió que algunas medidas podrían encarecer los seguros.</field>
+        <field name="body"><![CDATA[
+<p>La Cámara de Diputados aprobó con 386 votos una reforma a los seguros de gastos médicos. Entre sus puntos: las aseguradoras deberán <b>transparentar la metodología de los aumentos de prima</b> (variables, rangos de edad y montos máximos), habrá multas si se modifican coberturas o primas de forma unilateral y se incorpora la <b>portabilidad</b> de pólizas sin perder antigüedad.</p>
+<p>También plantea que las personas de 60 años o más puedan pedir, antes de renovar, cambios en deducible, coaseguro, suma asegurada y red hospitalaria sin perder antigüedad, y que las aseguradoras cuenten con programas de prevención.</p>
+<p>La Asociación Mexicana de Instituciones de Seguros (AMIS) expresó preocupación: considera que ampliar beneficios sin prever su financiamiento podría traducirse en primas más altas y menos opciones, sobre todo para adultos mayores, y pidió valorar alternativas técnicas.</p>
+]]></field>
+        <field name="source_name">El CEO</field>
+        <field name="source_url">https://elceo.com/negocios/amis-advierte-riesgos-tras-aprobacion-reforma-seguros-gastos-medicos/</field>
+    </record>
+
+    <record id="news_sheinbaum_hacienda" model="insurance.news">
+        <field name="name">Sheinbaum pide a Hacienda revisar con las aseguradoras los aumentos en gastos médicos</field>
+        <field name="category">seguros</field>
+        <field name="date">2026-12-02</field>
+        <field name="summary">La presidenta solicitó analizar qué parte de las alzas se debe a los cambios fiscales y cuál a otros factores, y escuchar a las aseguradoras antes de concluir la reforma.</field>
+        <field name="body"><![CDATA[
+<p>En su conferencia matutina del 2 de diciembre, la presidenta Claudia Sheinbaum pidió al secretario de Hacienda y a la Consejería Jurídica establecer comunicación con las aseguradoras para revisar los aumentos en los seguros de gastos médicos mayores.</p>
+<p>Recordó que existe una controversia sobre el tratamiento del IVA en las operaciones de las aseguradoras, a la que las compañías atribuyen parte del encarecimiento, y pidió determinar qué parte de las alzas se explica por esos cambios y cuál por otros factores. Aclaró que la reforma surgió del Poder Legislativo y que su petición no busca frenarla.</p>
+]]></field>
+        <field name="source_name">Publimetro México</field>
+        <field name="source_url">https://www.publimetro.com.mx/nacional/2026/12/02/sheinbaum-aumento-seguros-gastos-medicos-mayores/</field>
+    </record>
+
+    <record id="news_utilidad_gmm" model="insurance.news">
+        <field name="name">Siniestros más caros: la utilidad en gastos médicos cae 52.3 % y las renovaciones suben en promedio 25 %</field>
+        <field name="category">seguros</field>
+        <field name="date">2026-11-30</field>
+        <field name="summary">Con datos de la CNSF al tercer trimestre, el costo de los siniestros creció 11.5 % frente a 5.9 % de las primas. La inflación médica y el IVA presionan el ramo.</field>
+        <field name="body"><![CDATA[
+<p>Según cifras de la Comisión Nacional de Seguros y Fianzas (CNSF) al cierre del tercer trimestre de 2026, la utilidad de las aseguradoras en gastos médicos mayores cayó 52.3 % anual. De enero a septiembre, el costo de los siniestros creció 11.5 %, mientras que las primas aumentaron 5.9 %, y las reclamaciones subieron 6 %.</p>
+<p>La CNSF atribuye la presión principalmente a la mayor severidad de los siniestros, ligada al encarecimiento de los servicios médicos y al efecto del IVA. Datos de la Amasfac citados en la nota indican que las renovaciones subieron en promedio 25 % y que algunos asegurados no pudieron renovar.</p>
+<p><b>Consejo Vive Seguro:</b> antes de dejar vencer tu póliza, pregunta por opciones como ajustar deducible o coaseguro para conservar tu antigüedad.</p>
+]]></field>
+        <field name="source_name">Expansión</field>
+        <field name="source_url">https://expansion.mx/economia/2026/11/30/seguro-de-gastos-medicos-reporta-caida-en-utilidades-de-52-3-impactan-inflacion-elevada-y-siniestros-mas-caros</field>
+    </record>
+
+    <record id="news_influenza" model="insurance.news">
+        <field name="name">Influenza: 1,488 contagios y 21 defunciones en lo que va de la temporada invernal</field>
+        <field name="category">salud</field>
+        <field name="date">2026-12-08</field>
+        <field name="featured" eval="True"/>
+        <field name="summary">La influenza B predomina en 70 % de los casos confirmados. La vacunación gratuita contra influenza, COVID-19, neumococo y VSR sigue disponible hasta marzo.</field>
+        <field name="body"><![CDATA[
+<p>De acuerdo con la Secretaría de Salud, desde el inicio de la temporada invernal 2026-2027 se han confirmado 1,488 contagios de influenza y 21 defunciones, con 24,723 casos sospechosos de enfermedad respiratoria viral analizados. La influenza B representa 70 % de los casos confirmados.</p>
+<p>Las entidades con más casos son Ciudad de México, Puebla, Estado de México, Yucatán y Nuevo León. La infección afecta más a personas de 80 años o más y también a menores de un año.</p>
+<p>La Campaña Nacional de Vacunación Invernal es gratuita, comenzó el 12 de octubre y sigue hasta marzo. Está dirigida a niñas y niños de 6 meses a 5 años, personas adultas mayores, personas con enfermedades crónicas o inmunodeprimidas, embarazadas y personal de salud.</p>
+]]></field>
+        <field name="source_name">Excélsior</field>
+        <field name="source_url">https://www.excelsior.com.mx/nacional/influenza-mexico-temporada-invernal-2026-muertes-contagios-cdmx</field>
+    </record>
+
+    <record id="news_vacunacion" model="insurance.news">
+        <field name="name">Campaña de vacunación invernal: meta de 50 millones de dosis</field>
+        <field name="category">salud</field>
+        <field name="date">2026-10-19</field>
+        <field name="summary">Incluye vacunas contra influenza estacional y COVID-19, y como acciones complementarias neumococo y virus sincicial respiratorio para embarazadas.</field>
+        <field name="body"><![CDATA[
+<p>La Campaña Nacional de Vacunación Invernal 2026-2027 tiene una meta de 50 millones de dosis de vacunas contra influenza estacional y COVID-19. La vacuna contra neumococo y la del virus sincicial respiratorio (VSR), esta última para mujeres embarazadas que cumplan los criterios, son acciones complementarias.</p>
+<p>Se da prioridad a niñas y niños, mujeres embarazadas, personas adultas mayores y personal de salud. Consulta en tu centro de salud o unidad médica las fechas y requisitos de tu entidad.</p>
+]]></field>
+        <field name="source_name">Publimetro México</field>
+        <field name="source_url">https://www.publimetro.com.mx/noticias/2026/10/20/vacunacion-invernal-2026-2027-en-mexico-aplicaran-50-millones-de-dosis-contra-influenza-y-covid-19/</field>
+    </record>
+
+    <record id="news_inflacion" model="insurance.news">
+        <field name="name">La inflación sube a 3.96 % en la primera quincena de noviembre</field>
+        <field name="category">finanzas</field>
+        <field name="date">2026-11-25</field>
+        <field name="featured" eval="True"/>
+        <field name="summary">Es la quinta quincena consecutiva al alza, cerca del límite superior del rango de Banxico. Verduras y electricidad, entre lo que más subió.</field>
+        <field name="body"><![CDATA[
+<p>El Inegi reportó una inflación anual de 3.96 % en la primera quincena de noviembre de 2026, con un aumento quincenal de 0.54 %. La inflación subyacente se ubicó en 3.68 % y la no subyacente en 4.90 %.</p>
+<p>Entre lo que más subió en la quincena están el tomate verde, el jitomate, el chile poblano y la electricidad, esta última por el fin del subsidio de verano en varias ciudades. El objetivo de Banxico es 3 % con un margen de un punto, por lo que la cifra está cerca del límite superior.</p>
+<p><b>Para tu bolsillo:</b> con precios al alza, revisa que tus sumas aseguradas y tu ahorro para el retiro sigan siendo suficientes.</p>
+]]></field>
+        <field name="source_name">Grupo Animal</field>
+        <field name="source_url">https://grupoanimal.mx/explicaciones/inflacion-mexico-noviembre-2026-meta-banxico</field>
+    </record>
+
+    <record id="news_aguinaldo" model="insurance.news">
+        <field name="name">¿Ya recibiste tu aguinaldo? Cinco claves para que no se esfume en diciembre</field>
+        <field name="category">finanzas</field>
+        <field name="date">2026-12-06</field>
+        <field name="summary">Cerca de 30 % del gasto mensual con tarjeta se concentra en la semana posterior al pago del aguinaldo. Apartar para deudas, imprevistos y metas de 2027, entre las recomendaciones.</field>
+        <field name="body"><![CDATA[
+<p>Con el aumento de compras en diciembre, especialistas recomiendan planear el uso del aguinaldo: atender primero necesidades pendientes como atención médica o reparaciones, comparar precios y garantías, reservar dinero para metas de 2027, invertir en mejoras que reduzcan el consumo de agua o luz y apartar una parte para deudas, gastos de enero y emergencias.</p>
+<p>Según datos de la financiera Vexi citados en la nota, cerca de 30 % del gasto mensual con tarjetas de crédito se concentra en la semana posterior al pago del aguinaldo.</p>
+<p><b>Idea Vive Seguro:</b> usar una parte del aguinaldo para adelantar la prima anual de tu seguro puede ahorrarte recargos por pago fraccionado. Pregúntale a tu asesor.</p>
+]]></field>
+        <field name="source_name">Publimetro México</field>
+        <field name="source_url">https://www.publimetro.com.mx/noticias/2026/12/06/ya-recibiste-tu-aguinaldo-cinco-claves-para-que-tu-dinero-no-se-esfume-en-diciembre/</field>
+    </record>
+</odoo>

@@ -1135,6 +1135,13 @@
                             <option t-foreach="mcat['estatus']" t-as="r" t-att-value="r[0]" t-att-selected="r[0] == (filters.get('estatus') or 'vigentes') or None" t-out="r[1]"/>
                         </select>
                     </div>
+                    <div t-if="canal != 'whatsapp'" class="o_it_field"><label for="mf_mail">Correo</label>
+                        <select id="mf_mail" name="correo" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="con" t-att-selected="filters.get('correo') == 'con' or None">Con correo</option>
+                            <option value="sin" t-att-selected="filters.get('correo') == 'sin' or None">Sin correo</option>
+                        </select>
+                    </div>
                     <div class="o_it_field"><label for="mf_q">Buscar</label>
                         <input id="mf_q" name="q" class="form-control" t-att-value="filters.get('q') or ''" placeholder="Cliente, póliza o correo"/>
                     </div>
@@ -1161,13 +1168,27 @@
                             <button type="button" class="btn btn-sm o_it_btn_light" data-check="none">Quitar todos</button>
                         </div>
                     </div>
+                    <p t-if="len(rows) - len(with_mail)" class="o_it_hint mb-2"><i class="fa fa-info-circle"/> Escribe el correo de los clientes que no lo tienen: se marcan solos y el correo se guarda en su contacto al pasar a la vista previa o con «Guardar correos». Usa <i class="fa fa-pencil"/> para corregir uno existente.</p>
                     <div class="o_it_msg_list">
-                        <label t-foreach="rows" t-as="r" t-attf-class="o_it_msg_row #{'o_it_off' if not r['valid'] else ''}">
-                            <input type="checkbox" name="partner_ids" t-att-value="r['partner'].id" t-att-checked="r['valid'] or None" t-att-disabled="not r['valid'] or None"/>
-                            <span class="o_it_msg_who"><b t-out="r['partner'].name"/><small t-out="r['products'] or r['policies']"/></span>
-                            <span class="o_it_msg_mail" t-out="r['email'] or 'Sin correo'"/>
-                        </label>
+                        <div t-foreach="rows" t-as="r" t-attf-class="o_it_msg_row #{'o_it_nomail' if not r['valid'] else ''}">
+                            <input type="checkbox" name="partner_ids" t-att-id="'mp_%s' % r['partner'].id" t-att-value="r['partner'].id" t-att-checked="r['valid'] or None" t-att-disabled="not r['valid'] or None"/>
+                            <label class="o_it_msg_who" t-att-for="'mp_%s' % r['partner'].id"><b t-out="r['partner'].name"/><small t-out="r['products'] or r['policies']"/></label>
+                            <span class="o_it_msg_mail">
+                                <t t-if="r['valid']">
+                                    <span class="o_it_mail_txt" t-out="r['email']"/>
+                                    <button type="button" class="o_it_mail_edit" title="Corregir correo" aria-label="Corregir correo"><i class="fa fa-pencil"/></button>
+                                    <input type="email" class="form-control form-control-sm o_it_mail_in d-none" disabled="disabled" t-att-name="'email_%s' % r['partner'].id" t-att-value="r['email']" t-att-aria-label="'Correo de %s' % r['partner'].name"/>
+                                </t>
+                                <t t-else="">
+                                    <small t-if="r['email']" class="o_it_warn_t d-block">No válido: <t t-out="r['email']"/></small>
+                                    <input type="email" class="form-control form-control-sm o_it_mail_in" t-att-name="'email_%s' % r['partner'].id" placeholder="Agregar correo" t-att-aria-label="'Correo de %s' % r['partner'].name"/>
+                                </t>
+                            </span>
+                        </div>
                         <p t-if="not rows" class="o_it_empty_line">No hay clientes con este filtro.</p>
+                    </div>
+                    <div t-if="rows" class="o_it_actions mt-2">
+                        <button type="submit" class="btn btn-sm o_it_btn_light" formaction="/equipo/mensajes/correos" formnovalidate="formnovalidate"><i class="fa fa-save"/> Guardar correos</button>
                     </div>
                 </section>
                 <section class="o_it_panel">
@@ -1189,7 +1210,7 @@
                         </div>
                     </div>
                     <div t-if="not mail_ready['company_email']" class="alert alert-warning" role="alert"><i class="fa fa-exclamation-triangle"/> Falta el correo de la empresa (Ajustes › Empresa): se usa como remitente.</div>
-                    <button type="submit" class="btn o_it_btn o_it_btn_big" t-att-disabled="not with_mail or None"><i class="fa fa-eye"/> Vista previa</button>
+                    <button type="submit" class="btn o_it_btn o_it_btn_big o_it_msg_preview" t-att-disabled="not with_mail or None"><i class="fa fa-eye"/> Vista previa</button>
                     <small class="text-muted d-block mt-2">Antes de enviar verás cómo le llega a un cliente y a cuántos se enviará.</small>
                 </section>
             </form>
@@ -1832,11 +1853,13 @@
         <t t-call="insurance_management.team_layout">
             <t t-set="p" t-value="proc"/>
             <t t-set="noun" t-value="'rehabilitación' if rehab else 'trámite'"/>
-            <a t-att-href="('/equipo/tramites/%s' % p.id) if p else ('/equipo/tramites' if blocks.get('procedure') else '/equipo/cobranza')" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="('Volver a la %s' % noun if rehab else 'Volver al trámite') if p else ('Trámites' if blocks.get('procedure') else 'Cobranza')"/></a>
+            <a t-att-href="('/equipo/tramites/%s' % p.id) if p else (('/equipo/%s' % origin) if origin else ('/equipo/tramites' if blocks.get('procedure') else '/equipo/cobranza'))" class="o_it_back"><i class="fa fa-arrow-left"/> <t t-out="('Volver a la %s' % noun if rehab else 'Volver al trámite') if p else (('Volver a %s' % ('Renovaciones' if origin == 'renovaciones' else 'Aniversarios')) if origin else ('Trámites' if blocks.get('procedure') else 'Cobranza'))"/></a>
+            <div t-if="prefill" class="alert alert-info" role="status"><i class="fa fa-link"/> Cambio solicitado en la <t t-out="'renovación' if origin != 'aniversarios' else 'revisión de aniversario'"/> de <b t-out="prefill.partner_id.name"/> · póliza <b t-out="prefill.name"/>. El trámite queda ligado a la póliza y se verá en <t t-out="'Renovaciones' if origin != 'aniversarios' else 'Aniversarios'"/>.</div>
             <h1 class="o_it_h1" t-out="(('Editar %s: %s') % (noun, p.display_type_name)) if p else ('Nueva rehabilitación' if rehab else 'Nuevo trámite')"/>
             <form t-att-action="('/equipo/tramites/%s/editar' % p.id) if p else '/equipo/tramites/nuevo'" method="post" enctype="multipart/form-data" class="o_it_panel o_it_form">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input t-if="rehab" type="hidden" name="rehab" value="1"/>
+                <input t-if="origin" type="hidden" name="origen" t-att-value="origin"/>
                 <input t-if="rehab" type="hidden" name="type_id" t-att-value="current_type"/>
                 <div t-if="rehab" class="alert alert-warning o_it_req_rehab" role="status"><i class="fa fa-refresh"/> <b>Rehabilitación:</b> <t t-out="cat['procedure_types'].filtered(lambda x: x.id == current_type).requirements or ''"/></div>
                 <p t-if="not rehab" class="o_it_pick_title">¿Qué trámite es?</p>
@@ -1860,8 +1883,8 @@
                              data-fill-contractor="#tr_client" data-fill-insured="#tr_insured" data-fill-phone="#tr_phone">
                             <input id="tr_policy" name="policy_text" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
                                    placeholder="Elige de la lista o escribe el número de póliza"
-                                   t-att-value="p and (p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or p.manual_policy_number) or ''"/>
-                            <input type="hidden" name="policy_id" class="o_it_combo_id" t-att-value="p and p.policy_id.id or ''"/>
+                                   t-att-value="p and (p.policy_id and ('%s · %s' % (p.policy_id.name, p.policy_id.partner_id.name)) or p.manual_policy_number) or (prefill and '%s · %s' % (prefill.name, prefill.partner_id.name)) or ''"/>
+                            <input type="hidden" name="policy_id" class="o_it_combo_id" t-att-value="p and p.policy_id.id or (prefill and prefill.id) or ''"/>
                             <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
                         </div>
                         <small class="text-muted">Al elegir la póliza se llenan el contratante, el asegurado y el teléfono. ¿Es de otra aseguradora o aún no está en Vive Seguro? Escribe su número tal cual y se conserva.</small>
@@ -1869,18 +1892,18 @@
                     <div class="o_it_field"><label for="tr_client">Contratante</label>
                         <div class="o_it_combo" data-kind="partner" t-att-data-block="'rehab' if rehab else 'procedure'" data-fill-phone="#tr_phone">
                             <input id="tr_client" name="client" class="form-control o_it_combo_input" autocomplete="off" role="combobox" aria-expanded="false"
-                                   t-att-value="p and p.partner_id.name or ''" placeholder="Toca para ver los contratantes o escribe el nombre"/>
+                                   t-att-value="p and p.partner_id.name or (prefill and prefill.partner_id.name) or ''" placeholder="Toca para ver los contratantes o escribe el nombre"/>
                             <ul class="o_it_combo_list" role="listbox" hidden="hidden"/>
                         </div>
                     </div>
                     <div class="o_it_field"><label for="tr_insured">Asegurado</label><input id="tr_insured" name="insured_name" class="form-control o_it_insured" t-att-value="p and p.insured_name or ''" placeholder="Nombre del asegurado"/></div>
-                    <div class="o_it_field"><label for="tr_phone">Teléfono</label><input id="tr_phone" name="phone" type="tel" class="form-control"/></div>
+                    <div class="o_it_field"><label for="tr_phone">Teléfono</label><input id="tr_phone" name="phone" type="tel" class="form-control" t-att-value="(prefill and prefill.partner_id._insurance_phone()) or ''"/></div>
                     <div class="o_it_field"><label for="tr_folio">Folio de la aseguradora</label><input id="tr_folio" name="insurer_folio" class="form-control" t-att-value="p and p.insurer_folio or ''"/></div>
                     <div class="o_it_field"><label for="tr_start">Fecha de inicio</label><input id="tr_start" name="date_start" type="date" class="form-control" t-att-value="(p and p.date_start or today) and (p and p.date_start or today).isoformat()"/></div>
                     <div class="o_it_field"><label for="tr_deadline">Fecha límite</label><input id="tr_deadline" name="date_deadline" type="date" class="form-control" t-att-value="p and p.date_deadline and p.date_deadline.isoformat() or ''"/><small class="text-muted">Vacía = inicio + plazo del trámite</small></div>
                     <div class="o_it_field o_it_wide"><label for="tr_desc">¿Qué pide el cliente?</label>
                         <div class="o_it_voice">
-                            <textarea id="tr_desc" name="description" rows="3" class="form-control" t-out="p and p.description or ''"/>
+                            <textarea id="tr_desc" name="description" rows="3" class="form-control" t-out="p and p.description or (prefill and ('Cambio solicitado en la renovación: ' if origin != 'aniversarios' else 'Cambio solicitado en el aniversario: ')) or ''"/>
                             <button type="button" class="o_it_mic" data-target="tr_desc" title="Dictar"><i class="fa fa-microphone"/></button>
                         </div>
                     </div>
@@ -3051,6 +3074,10 @@
                             <span t-attf-class="o_it_pill #{'o_it_pill_bad' if r['days'] &lt;= 7 else ('o_it_pill_warn' if r['days'] &lt;= 30 else '')}"
                                   t-out="('Vencida hace %s días' % -r['days'] if r['days'] &lt; 0 else ('Hoy' if r['days'] == 0 else 'En %s días' % r['days'])) if is_renewal else ('Hoy' if r['days'] == 0 else ('Hace %s días' % -r['days'] if r['days'] &lt; 0 else 'En %s días' % r['days']))"/>
                             <span t-if="r['followup']" class="o_it_pill o_it_pill_ok" t-out="dict(followup_states).get(r['followup'])"/>
+                            <t t-foreach="(open_procs or {}).get(p.id) or []" t-as="tp">
+                                <a t-if="blocks.get('procedure')" t-att-href="'/equipo/tramites/%s' % tp['id']" class="o_it_pill o_it_pill_proc" t-att-title="'Folio %s' % tp['folio']"><i class="fa fa-clipboard"/> En trámite: <t t-out="tp['name']"/> · <t t-out="tp['stage']"/></a>
+                                <span t-else="" class="o_it_pill o_it_pill_proc"><i class="fa fa-clipboard"/> En trámite: <t t-out="tp['name']"/> · <t t-out="tp['stage']"/></span>
+                            </t>
                         </div>
                         <div class="o_it_row_meta">
                             <t t-out="p.name"/> · <t t-out="p.offer_id.name or p.policy_type_id.name"/><t t-if="p.insurance_company_id"> · <t t-out="p.insurance_company_id.name"/></t>
@@ -3066,6 +3093,7 @@
                         <t t-set="ph" t-value="p.partner_id._insurance_phone()"/>
                         <a t-if="ph" t-att-href="'tel:%s' % ph" class="btn btn-sm o_it_btn_light"><i class="fa fa-phone"/> <span>Llamar</span></a>
                         <a t-if="ph" t-att-href="svc.wa_link(ph, ('Hola %s, su póliza %s vence el %s. Le comparto las opciones para renovarla.' if is_renewal else 'Hola %s, su póliza %s cumple un año más el %s. Me gustaría revisar con usted sus beneficios.') % ((p.partner_id.name or '').split(' ')[0], p.name, r['date'].strftime('%d/%m/%Y') if r['date'] else ''))" t-att-data-log="'insurance.policy,%s' % p.id" target="_blank" class="btn btn-sm o_it_btn_wa"><i class="fa fa-whatsapp"/> <span>WhatsApp</span></a>
+                        <a t-if="blocks.get('procedure')" t-att-href="'/equipo/tramites/nuevo?poliza=%s&amp;origen=%s' % (p.id, 'renovaciones' if is_renewal else 'aniversarios')" class="btn btn-sm o_it_btn_light"><i class="fa fa-clipboard"/> <span>Solicitar cambio</span></a>
                         <details class="o_it_pay o_it_task_log">
                             <summary class="btn btn-sm o_it_btn"><i class="fa fa-pencil"/> Registrar avance</summary>
                             <t t-call="insurance_management.team_log_form">

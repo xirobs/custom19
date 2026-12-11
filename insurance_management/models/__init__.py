@@ -44,3 +44,5 @@ from . import insurance_team_policy_edit
 from . import insurance_board_column
 from . import insurance_team_stages
 from . import insurance_team_policy_filter
+from . import insurance_news
+from . import insurance_renewal_procedure

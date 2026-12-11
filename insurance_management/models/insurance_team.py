@@ -97,19 +97,35 @@ class ResUsers(models.Model):
         compute="_compute_ins_portal_access",
     )
 
-    @api.depends(*["ins_portal_%s" % b for b in PORTAL_BLOCKS])
+    @api.depends(*["ins_portal_%s" % b for b in PORTAL_BLOCKS], "ins_agent_ids")
     def _compute_ins_portal_access(self):
         for user in self:
-            user.ins_portal_access = any(user["ins_portal_%s" % b] for b in PORTAL_BLOCKS)
+            user.ins_portal_access = bool(user.ins_agent_ids) or any(user["ins_portal_%s" % b] for b in PORTAL_BLOCKS)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        users = super().create(vals_list)
+        users._ins_portal_grant_all()
+        return users
+
+    def write(self, vals):
+        res = super().write(vals)
+        if any(k.startswith("ins_portal_") for k in vals) and not self.env.context.get("ins_grant_all"):
+            self._ins_portal_grant_all()
+        return res
+
+    def _ins_portal_grant_all(self):
+        """Quien entra al equipo recibe todas las áreas y ve lo de todos (se deja marcado en su usuario)."""
+        flags = {"ins_portal_%s" % b: True for b in PORTAL_BLOCKS}
+        flags["ins_portal_all"] = True
+        for user in self.sudo():
+            if user.ins_portal_access and any(not user[k] for k in flags):
+                user.with_context(ins_grant_all=True).write(flags)
 
     def _ins_portal_can(self, block):
+        """Regla de la agencia: cada miembro del equipo ve todo, de todos y de cualquier área."""
         self.ensure_one()
-        if block == "rehab":
-            # Las rehabilitaciones se ven y se manejan desde Trámites y desde Cobranza.
-            return bool(self.sudo().ins_portal_procedure or self.sudo().ins_portal_collection)
-        if block == "messages":
-            return bool(self.sudo().ins_portal_access)
-        return bool(self.sudo()["ins_portal_%s" % block])
+        return bool(self.sudo().ins_portal_access)
 
     def action_insurance_make_portal(self):
         """Convierte un usuario interno en usuario de portal (Odoo 19 ya no muestra el tipo de usuario).
